@@ -28,13 +28,13 @@ module_prepare() ( # <submodule> [ignored-submodule..]
     echo "=>  Starting ${name} build"
     echo "==>  Initializing ${name} submodule"
     if [ $# -gt 0 ] ; then
-	(set -x; git submodule update --init "${dir}")
+	(set -x; cy_init_submodule "${RDIR}" "${dir}")
         while [ -n "$1" ] ; do
 	    (set -x; git -C "${dir}" config submodule."${1}".update none)
             shift
         done
     fi
-    (set -x; git submodule update --init --recursive "${dir}")
+    (set -x; cy_init_submodule "${RDIR}" --recursive "${dir}")
 )
 
 module_run() ( # <submodule> <command..>

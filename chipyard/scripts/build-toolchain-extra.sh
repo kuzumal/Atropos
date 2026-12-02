@@ -67,6 +67,9 @@ export RISCV="$RISCV"
 cd "${RDIR}"
 
 SRCDIR="$(pwd)/toolchains/${TOOLCHAIN}"
+if [ ! -e "${RDIR}/.git" ] && [ "${TOOLCHAIN}" = "riscv-tools" ]; then
+    mkdir -p "${SRCDIR}"
+fi
 [ -d "${SRCDIR}" ] || die "unsupported toolchain: ${TOOLCHAIN}"
 . ./scripts/build-util.sh
 
@@ -91,7 +94,7 @@ module_all riscv-tests --prefix="${RISCV}/riscv${XLEN}-unknown-elf" --with-xlen=
 echo '==> Installing espresso logic minimizer'
 (
     cd $RDIR
-    git submodule update --init --checkout generators/constellation
+    cy_init_submodule "$RDIR" --checkout generators/constellation
     cd generators/constellation
     scripts/install-espresso.sh $RISCV
 )
@@ -104,15 +107,17 @@ CC= CXX= SRCDIR="$(pwd)/toolchains" module_all libgloss --prefix="${RISCV}/riscv
 cd $RDIR
 if [ $TOOLCHAIN == "riscv-tools" ]; then
     echo '==> Installing gemmini spike extensions'
-    git submodule update --init generators/gemmini
+    cy_init_submodule "$RDIR" generators/gemmini
     cd generators/gemmini
-    git submodule update --init software/libgemmini
+    if [ -e .git ]; then
+        git submodule update --init software/libgemmini
+    fi
     make -C $RDIR/generators/gemmini/software/libgemmini install
 fi
 
 echo '==>  Installing DRAMSim2 Shared Library'
 cd $RDIR
-git submodule update --init tools/DRAMSim2
+cy_init_submodule "$RDIR" tools/DRAMSim2
 cd tools/DRAMSim2
 make clean
 make libdramsim.so
@@ -120,14 +125,14 @@ cp libdramsim.so $RISCV/lib/
 
 echo '==>  Installing uart_tsi bringup utility'
 cd $RDIR
-git submodule update --init generators/testchipip
+cy_init_submodule "$RDIR" generators/testchipip
 cd generators/testchipip/uart_tsi
 make
 cp uart_tsi $RISCV/bin
 
 echo '==>  Installing spike-devices'
 cd $RDIR
-git submodule update --init toolchains/riscv-tools/riscv-spike-devices
+cy_init_submodule "$RDIR" toolchains/riscv-tools/riscv-spike-devices
 cd toolchains/riscv-tools/riscv-spike-devices
 make install
 

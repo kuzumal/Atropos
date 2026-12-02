@@ -313,7 +313,7 @@ def withInitCheck(p: Project, genDirName: String): Project = {
   val checkTask = Def.task {
     val root = (ThisBuild / baseDirectory).value
     val dir = root / s"generators/$genDirName"
-    val looksInitialized = (dir / ".git").exists
+    val looksInitialized = (dir / ".git").exists || (dir / "src").exists || Option(dir.listFiles()).exists(_.nonEmpty)
     if (!dir.exists || !looksInitialized) {
       sys.error(
         s"Generator '$genDirName' is not initialized at '" + dir.getAbsolutePath +

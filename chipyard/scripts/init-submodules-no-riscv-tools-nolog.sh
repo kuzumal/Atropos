@@ -24,7 +24,8 @@ error_handler() {
 }
 
 # Set the trap for catching errors - call the error_handler and pass in the line number on any non-zero exit status
-trap 'error_handler $LINENO "$submodule_name"' ERR
+submodule_name=""
+trap 'error_handler $LINENO "${submodule_name:-}"' ERR
 
 function usage
 {
@@ -209,111 +210,150 @@ cd "$RDIR"
         done
     }
 
-    _skip() { git config --local "submodule.${1}.update" none ; }
-    _unskip() { git config --local --unset-all "submodule.${1}.update" || : ; }
+    if [ -e "$RDIR/.git" ]; then
+        _skip() { git config --local "submodule.${1}.update" none ; }
+        _unskip() { git config --local --unset-all "submodule.${1}.update" || : ; }
 
-    trap 'git_submodule_exclude _unskip' EXIT INT TERM
-    (
-        set -x
-        git_submodule_exclude _skip
-        git submodule update --init --recursive || exit 1
-    )
+        trap 'git_submodule_exclude _unskip' EXIT INT TERM
+        (
+            set -x
+            git_submodule_exclude _skip
+            git submodule update --init --recursive || exit 1
+        )
+    else
+        # Embedded Chipyard directory without its own .git: initialize all
+        # non-excluded submodules from .gitmodules using pinned SHAs while
+        # preserving any already-vendored directories (e.g. custom rocket-chip / icenet).
+        while IFS= read -r subpath; do
+            case "$subpath" in
+                toolchains/*-tools/*|toolchains/libgloss|\
+                generators/cva6|generators/ibex|generators/riscv-sodor|generators/vexiiriscv|\
+                generators/ara|generators/caliptra-aes-acc|generators/compress-acc|\
+                generators/nvdla|generators/mempress|generators/gemmini|generators/fft-generator|\
+                generators/radiance|generators/rocket-chip|generators/saturn|generators/tacit|\
+                sims/firesim|software/nvdla-workload|software/coremark|software/firemarshal|\
+                software/spec2017|software/zephyrproject/zephyr|tools/dsptools|\
+                tools/rocket-dsp-utils|tools/circt|vlsi/hammer-mentor-plugins)
+                    continue
+                    ;;
+            esac
+            submodule_name="$subpath"
+            cy_init_submodule "$RDIR" --recursive "$subpath" || exit 1
+        done < <(git config -f "$RDIR/.gitmodules" --get-regexp '^submodule\..*\.path$' | awk '{print $2}')
+    fi
 )
 
 (
     if [[ "$ENABLE_CVA6" -eq 1 ]] ; then
         submodule_name="generators/cva6"
-        git submodule update --init generators/cva6 || exit 1
-        git -C generators/cva6 submodule update --init src/main/resources/cva6/vsrc/cva6 || exit 1
-        git -C generators/cva6/src/main/resources/cva6/vsrc/cva6 submodule update --init src/axi || exit 1
-        git -C generators/cva6/src/main/resources/cva6/vsrc/cva6 submodule update --init src/axi_riscv_atomics || exit 1
-        git -C generators/cva6/src/main/resources/cva6/vsrc/cva6 submodule update --init src/common_cells || exit 1
-        git -C generators/cva6/src/main/resources/cva6/vsrc/cva6 submodule update --init src/fpga-support || exit 1
-        git -C generators/cva6/src/main/resources/cva6/vsrc/cva6 submodule update --init src/riscv-dbg || exit 1
-        git -C generators/cva6/src/main/resources/cva6/vsrc/cva6 submodule update --init src/register_interface || exit 1
-        git -C generators/cva6/src/main/resources/cva6/vsrc/cva6 submodule update --init --recursive src/fpu || exit 1
+        cy_init_submodule "$RDIR" generators/cva6 || exit 1
+        if [ -e generators/cva6/.git ]; then
+            git -C generators/cva6 submodule update --init src/main/resources/cva6/vsrc/cva6 || exit 1
+            git -C generators/cva6/src/main/resources/cva6/vsrc/cva6 submodule update --init src/axi || exit 1
+            git -C generators/cva6/src/main/resources/cva6/vsrc/cva6 submodule update --init src/axi_riscv_atomics || exit 1
+            git -C generators/cva6/src/main/resources/cva6/vsrc/cva6 submodule update --init src/common_cells || exit 1
+            git -C generators/cva6/src/main/resources/cva6/vsrc/cva6 submodule update --init src/fpga-support || exit 1
+            git -C generators/cva6/src/main/resources/cva6/vsrc/cva6 submodule update --init src/riscv-dbg || exit 1
+            git -C generators/cva6/src/main/resources/cva6/vsrc/cva6 submodule update --init src/register_interface || exit 1
+            git -C generators/cva6/src/main/resources/cva6/vsrc/cva6 submodule update --init --recursive src/fpu || exit 1
+        fi
     fi
 
     if [[ "$ENABLE_NVDLA" -eq 1 ]] ; then
         submodule_name="generators/nvdla"
-        git submodule update --init generators/nvdla || exit 1
-        git -C generators/nvdla submodule update --init src/main/resources/hw || exit 1
+        cy_init_submodule "$RDIR" generators/nvdla || exit 1
+        if [ -e generators/nvdla/.git ]; then
+            git -C generators/nvdla submodule update --init src/main/resources/hw || exit 1
+        fi
     fi
 
     if [[ "$ENABLE_ARA" -eq 1 ]] ; then
-	git submodule update --init generators/ara || exit 1
-	git -C generators/ara submodule update --init ara || exit 1
+        cy_init_submodule "$RDIR" generators/ara || exit 1
+        if [ -e generators/ara/.git ]; then
+            git -C generators/ara submodule update --init ara || exit 1
+        fi
     fi
 
     if [[ "$ENABLE_CALIPTRA" -eq 1 ]] ; then
-	git submodule update --init generators/caliptra-aes-acc || exit 1
+        cy_init_submodule "$RDIR" generators/caliptra-aes-acc || exit 1
     fi
 
     if [[ "$ENABLE_FFT" -eq 1 ]] ; then
-	git submodule update --init generators/fft-generator || exit 1
+        cy_init_submodule "$RDIR" generators/fft-generator || exit 1
     fi
 
     if [[ "$ENABLE_RADIANCE" -eq 1 ]] ; then
-	git submodule update --init --recursive generators/radiance || exit 1
+        cy_init_submodule "$RDIR" --recursive generators/radiance || exit 1
     fi
 
     if [[ "$ENABLE_COMPRESSACC" -eq 1 ]] ; then
-	git submodule update --init generators/compress-acc || exit 1
+        cy_init_submodule "$RDIR" generators/compress-acc || exit 1
     fi
 
     if [[ "$ENABLE_MEMPRESS" -eq 1 ]] ; then
-	git submodule update --init generators/mempress || exit 1
+        cy_init_submodule "$RDIR" generators/mempress || exit 1
     fi
 
     if [[ "$ENABLE_SATURN" -eq 1 ]] ; then
-	git submodule update --init --recursive generators/saturn || exit 1
+        cy_init_submodule "$RDIR" --recursive generators/saturn || exit 1
     fi
 
     if [[ "$ENABLE_SODOR" -eq 1 ]] ; then
-	git submodule update --init generators/riscv-sodor || exit 1
+        cy_init_submodule "$RDIR" generators/riscv-sodor || exit 1
     fi
 
     if [[ "$ENABLE_IBEX" -eq 1 ]] ; then
-	git submodule update --init --recursive generators/ibex || exit 1
+        cy_init_submodule "$RDIR" --recursive generators/ibex || exit 1
     fi
 
     if [[ "$ENABLE_VEXIIRISCV" -eq 1 ]] ; then
-	git submodule update --init generators/vexiiriscv || exit 1
-        git -C generators/vexiiriscv submodule update --init VexiiRiscv || exit 1
-        git -C generators/vexiiriscv/VexiiRiscv submodule update --init ext/SpinalHDL || exit 1
-        git -C generators/vexiiriscv/VexiiRiscv submodule update --init ext/rvls || exit 1
+        cy_init_submodule "$RDIR" generators/vexiiriscv || exit 1
+        if [ -e generators/vexiiriscv/.git ]; then
+            git -C generators/vexiiriscv submodule update --init VexiiRiscv || exit 1
+            git -C generators/vexiiriscv/VexiiRiscv submodule update --init ext/SpinalHDL || exit 1
+            git -C generators/vexiiriscv/VexiiRiscv submodule update --init ext/rvls || exit 1
+        fi
     fi
 
     if [[ "$ENABLE_TACIT" -eq 1 ]] ; then
-	git submodule update --init generators/tacit || exit 1
+        cy_init_submodule "$RDIR" generators/tacit || exit 1
     fi
 
     if [[ "$ENABLE_GEMMINI" -eq 1 ]] ; then
         submodule_name="generators/gemmini"
-        git submodule update --init generators/gemmini || exit 1
-        git -C generators/gemmini/ submodule update --init --recursive software/gemmini-rocc-tests || exit 1
+        cy_init_submodule "$RDIR" generators/gemmini || exit 1
+        if [ -e generators/gemmini/.git ]; then
+            git -C generators/gemmini/ submodule update --init software/gemmini-rocc-tests || exit 1
+            if [ -e generators/gemmini/software/gemmini-rocc-tests/.git ]; then
+                git -C generators/gemmini/software/gemmini-rocc-tests submodule update --init --recursive riscv-tests || exit 1
+                git -C generators/gemmini/software/gemmini-rocc-tests submodule update --init --recursive rocc-software || \
+                    echo "[warn] optional submodule rocc-software unavailable upstream (ibm/rocc-software 404); skipping"
+            fi
+        fi
     fi
 
     # Non-recursive clone
     submodule_name="generators/rocket-chip"
-    git submodule update --init generators/rocket-chip || exit 1
+    cy_init_submodule "$RDIR" generators/rocket-chip || exit 1
 
     # Minimal non-recursive clone to initialize sbt dependencies
     submodule_name="sims/firesim"
-    git submodule update --init sims/firesim || exit 1
-    git config --local submodule.sims/firesim.update none
+    cy_init_submodule "$RDIR" sims/firesim || exit 1
+    if [ -e "$RDIR/.git" ]; then
+        git config --local submodule.sims/firesim.update none
+    fi
 
     # Non-recursive clone
     submodule_name="tools/rocket-dsp-utils"
-    git submodule update --init tools/rocket-dsp-utils || exit 1
+    cy_init_submodule "$RDIR" tools/rocket-dsp-utils || exit 1
 
     # Non-recursive clone
     submodule_name="tools/dsptools"
-    git submodule update --init tools/dsptools || exit 1
+    cy_init_submodule "$RDIR" tools/dsptools || exit 1
 
     # Only shallow clone needed for basic SW tests
     submodule_name="software/firemarshal"
-    git submodule update --init software/firemarshal || exit 1
+    cy_init_submodule "$RDIR" software/firemarshal || exit 1
 )
 
 # Configure firemarshal to know where our firesim installation is

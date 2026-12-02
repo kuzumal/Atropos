@@ -55,8 +55,7 @@ fi
 
 echo "Cloning CIRCT"
 (
-    cd $RDIR/tools
-    git submodule update --init --progress circt
+    cy_init_submodule "$RDIR" --progress tools/circt
 )
 echo "Cloning CIRCT/LLVM"
 (
