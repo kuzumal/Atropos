@@ -4,7 +4,7 @@
 set -e
 set -o pipefail
 
-RDIR=$(git rev-parse --show-toplevel)
+RDIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
 if [ -z "${RISCV}" ] ; then
     ! [ -r "${RDIR}/env.sh" ] || . "${RDIR}/env.sh"

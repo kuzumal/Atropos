@@ -5,7 +5,7 @@
 set -e
 set -o pipefail
 
-CYDIR=$(git rev-parse --show-toplevel)
+CYDIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
 cd "$CYDIR"
 
