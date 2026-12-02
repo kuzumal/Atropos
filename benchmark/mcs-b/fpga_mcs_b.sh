@@ -2,8 +2,9 @@
 set -euo pipefail
 RUN_ID="${1:-manual}"
 
-BENCHMARK="/root/Threadlet-AE/mcs-b/mcs_b_fig13"
-RESULT_DIR="/root/Threadlet-AE/result/fig13/raw/mcs-b"
+GUEST_AE_DIR="${GUEST_AE_DIR:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)}"
+BENCHMARK="${GUEST_AE_DIR}/mcs-b/mcs_b_fig13"
+RESULT_DIR="${GUEST_AE_DIR}/result/fig13/raw/mcs-b"
 RESULT_FILE="${RESULT_DIR}/runs.csv"
 RESULT_CANDIDATE="${RESULT_FILE}.candidate"
 RUN_OUTPUT="${RESULT_DIR}/mcs-b-run.candidate"

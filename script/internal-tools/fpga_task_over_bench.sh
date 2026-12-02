@@ -1,12 +1,13 @@
 #!/bin/sh
 
+GUEST_AE_DIR="${GUEST_AE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 THREADS_LIST=(2 4 8)
 
-mkdir -p /root/Threadlet-AE/result
+mkdir -p "${GUEST_AE_DIR}/result"
 
 for i in "${THREADS_LIST[@]}"
 do
-  insmod "/root/Threadlet-AE/task_over/switch_${i}.ko"
+  insmod "${GUEST_AE_DIR}/task_over/switch_${i}.ko"
   sleep 0.5
   rmmod switch.ko
 
@@ -18,7 +19,7 @@ do
     read -r sched cs throughput bd_sched bd_cs <<< "$parsed_values"
 
     echo "***Task_over Bench***: sched: ${sched}%, cs: ${cs}%, throughput: $throughput, bd_sched: $bd_sched, bd_cs: $bd_cs"
-    echo "$sched, $cs, $throughput, $bd_sched, $bd_cs" > "/root/Threadlet-AE/result/switch_${i}"
+    echo "$sched, $cs, $throughput, $bd_sched, $bd_cs" > "${GUEST_AE_DIR}/result/switch_${i}"
 
   else
     echo "Not found"

@@ -1,11 +1,12 @@
 #!/bin/sh
 
-mkdir -p /root/Threadlet-AE/result
+GUEST_AE_DIR="${GUEST_AE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
+mkdir -p "${GUEST_AE_DIR}/result"
 
-echo "metric,time" > /root/Threadlet-AE/result/fig7.csv
+echo "metric,time" > "${GUEST_AE_DIR}/result/fig7.csv"
 
 # Get context switch & Sched result
-insmod "/root/Threadlet-AE/task_over/switch_8.ko"
+insmod "${GUEST_AE_DIR}/task_over/switch_8.ko"
 sleep 0.5
 rmmod switch.ko
 block=$(dmesg | grep -E "sched :|cs :|throughput:|break down" | tail -n 5)
@@ -17,14 +18,14 @@ if [ -n "$block" ]; then
   # echo "***Task_over Bench***: sched: ${sched}%, cs: ${cs}%, throughput: $throughput, bd_sched: $bd_sched, bd_cs: $bd_cs"
   # echo "$sched, $cs, $throughput, $bd_sched, $bd_cs" > "/root/Threadlet-AE/result/switch_${i}"
   # echo "$i,$sched,$cs,$throuput" >> /root/Threadlet-AE/result/fig7.csv
-  echo "context_switch,$bd_cs" >> /root/Threadlet-AE/result/fig7.csv
-  echo "scheduling,$bd_sched" >> /root/Threadlet-AE/result/fig7.csv
+  echo "context_switch,$bd_cs" >> "${GUEST_AE_DIR}/result/fig7.csv"
+  echo "scheduling,$bd_sched" >> "${GUEST_AE_DIR}/result/fig7.csv"
 else
   echo "Not found"
 fi
 
 # Get T-T and D-T notification
-insmod "/root/Threadlet-AE/ipi/ipi.ko"
+insmod "${GUEST_AE_DIR}/ipi/ipi.ko"
 
 # We can not sleep here due to avoid interference 
 # So we wait in the host to perform rmmod

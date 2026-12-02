@@ -1,8 +1,10 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -eo pipefail
 
-# chipyard home
-export CHIPYARD_HOME=~/Threadlet-AE/chipyard
-export FIREMARSHAL_HOME=$CHIPYARD_HOME/software/firemarshal
-export FIRESIM_HOME=$CHIPYARD_HOME/sims/firesim
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/../env.sh"
 
-cd $FIRESIM_HOME && source sourceme-manager.sh && firesim kill
+atropos_setup_ssh_agent
+cd "${FIRESIM_HOME}"
+source sourceme-manager.sh --skip-ssh-setup
+firesim kill

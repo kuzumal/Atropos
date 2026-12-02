@@ -2,8 +2,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-AE_DIR="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
-EVAL_DIR="${AE_DIR}/loomOS/eval"
+source "${SCRIPT_DIR}/env.sh"
+EVAL_DIR="${ASTER_HOME}/eval"
 RESULT_DIR="${AE_DIR}/result/fig10"
 
 mkdir -p "${RESULT_DIR}"

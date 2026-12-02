@@ -1,9 +1,17 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-export AE_HOME=~/Threadlet-AE
-export CHIPYRAD_HOME=$AE_HOME/chipyard
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/../../script/env.sh"
+cd "${SCRIPT_DIR}"
 
-source $CHIPYRAD_HOME/env.sh && riscv64-unknown-linux-gnu-gcc ./interrupt.c -o interrupt
+set +eu
+source "${CHIPYARD_HOME}/env.sh"
+set -euo pipefail
+source "${SCRIPT_DIR}/../../script/env.sh"
 
-make
-cp interrupt build/ && cp sys_interrupt_helper.ko build/
+mkdir -p build
+riscv64-unknown-linux-gnu-gcc ./interrupt.c -o interrupt
+make LINUXSRC="${LINUXSRC}"
+cp interrupt build/
+cp sys_interrupt_helper.ko build/

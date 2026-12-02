@@ -27,14 +27,7 @@ restore_config() {
 trap restore_config EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-python3 - "${SCRIPT_DIR}/tmp.yaml" "${CONFIG_PATH}/config_runtime.yaml" "${FIRESIM_RUNS_DIR}" <<'PY_CONFIG'
-import re, sys
-from pathlib import Path
-text = Path(sys.argv[1]).read_text()
-text, count = re.subn(r'(?m)^(\s*default_simulation_dir:)\s*.*$', lambda m: m[1] + ' ' + sys.argv[3], text)
-if count != 1: raise SystemExit('expected one default_simulation_dir')
-Path(sys.argv[2]).write_text(text)
-PY_CONFIG
+atropos_render_firesim_yaml "${SCRIPT_DIR}/tmp.yaml" "${CONFIG_PATH}/config_runtime.yaml"
 
 # Modify your tmp.json
 cp "${SCRIPT_DIR}/tmp_fig13.json" "${FIREMARSHAL_HOME}/boards/firechip/base-workloads/${MYBASE}"
@@ -48,28 +41,17 @@ cd "${FIREMARSHAL_HOME}"
 
 
 echo "---- Stage 3: Deliver the image and bitstream to FPGA"
-if [[ -z "${SSH_AUTH_SOCK:-}" ]]; then eval "$(ssh-agent -s)"; fi
-ssh-add "${FIRESIM_SSH_KEY}"
+atropos_setup_ssh_agent
 sudo chmod 666 /dev/xdma*
 cd "${FIRESIM_HOME}"
 source sourceme-manager.sh --skip-ssh-setup
+source "${SCRIPT_DIR}/../../script/internal-tools/env_fig13.sh"
 cd "${FIRESIM_HOME}"
-firesim infrasetup -a "${CY_DIR}/sims/firesim-staging/sample_config_hwdb.yaml" -r "${CY_DIR}/sims/firesim-staging/sample_config_build_recipes.yaml"
+firesim infrasetup -a "${FIRESIM_HWDB}" -r "${FIRESIM_BUILD_RECIPES}"
 
 
-echo "---- Setting up tap0 network interface"
-if ! ip link show tap0 >/dev/null 2>&1; then
-    sudo ip tuntap add mode tap dev tap0 user "$USER"
-fi
-sudo ip link set tap0 up
-sudo ip addr replace 172.16.0.1/16 dev tap0
-sudo ifconfig tap0 hw ether 8e:6b:35:04:00:00
-sudo sysctl -w net.ipv6.conf.tap0.disable_ipv6=1
-
-sudo sysctl -w net.ipv4.ip_forward=1
-sudo iptables -A FORWARD -i eno1 -o tap0 -m state --state RELATED,ESTABLISHED -j ACCEPT
-sudo iptables -A FORWARD -i tap0 -o eno1 -j ACCEPT
-sudo iptables -t nat -A POSTROUTING -o eno1 -j MASQUERADE
+echo "---- Setting up ${TAP_IFACE} network interface"
+atropos_setup_tap_network 0
 
 TOOLS_DIR=$FIRESIM_HOME/tools
 INFRASETUP_DIR=$FIRESIM_HOME/target-design/switch/$(ls $FIRESIM_HOME/target-design/switch/ -t | head -n 1)
@@ -86,4 +68,4 @@ scp "${INFRASETUP_DIR}/switch0" "localhost:${FIRESIM_RUNS_DIR}/switch_slot_0/swi
 
 echo "---- Open another terminal and enter \"screen -r fsim0\""
 cd "${FIRESIM_HOME}"
-firesim runworkload -a "${CY_DIR}/sims/firesim-staging/sample_config_hwdb.yaml" -r "${CY_DIR}/sims/firesim-staging/sample_config_build_recipes.yaml"
+firesim runworkload -a "${FIRESIM_HWDB}" -r "${FIRESIM_BUILD_RECIPES}"

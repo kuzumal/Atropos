@@ -8,8 +8,12 @@ HOSTFWD_PORT1=${HOSTFWD_PORT1:-12280}  # mapped to guest :8080 in QEMU
 HOSTFWD_PORT2=${HOSTFWD_PORT2:-9299}   # optional for guest→host tests (TCP)
 HOSTFWD_PORT_UDP_BASE=${HOSTFWD_PORT_UDP_BASE:-12281} # Base UDP port to expose (range BASE..BASE+9)
 
-# Use current repo as workspace inside container
-WORKDIR=$(pwd)
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+[[ -f "${SCRIPT_DIR}/../script/env.sh" ]] && source "${SCRIPT_DIR}/../script/env.sh"
+
+# Use loomOS repository directory as workspace inside container
+WORKDIR="${WORKDIR:-${ASTER_HOME:-${SCRIPT_DIR}}}"
+DOCKER_IMAGE="${DOCKER_IMAGE:-asterinas/threadlet:2.0}"
 
 # Run the container with explicit port mappings instead of --network=host,
 # so that services in the guest (forwarded by QEMU to 127.0.0.1:$HOSTFWD_PORTx)
@@ -27,4 +31,4 @@ sudo docker run -it \
   -p ${HOSTFWD_PORT2}:${HOSTFWD_PORT2} \
   "${UDP_PORT_FLAGS[@]}" \
   -v "${WORKDIR}:/root/asterinas" \
-  asterinas/threadlet:2.0
+  "${DOCKER_IMAGE}"

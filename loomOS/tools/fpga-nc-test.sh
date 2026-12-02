@@ -1,8 +1,11 @@
 #!/bin/bash
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+[[ -f "${SCRIPT_DIR}/../../script/env.sh" ]] && source "${SCRIPT_DIR}/../../script/env.sh"
+
 # --- 配置目标 ---
-TARGET_IP="172.16.0.2"
-TARGET_PORT=11133
+TARGET_IP="${FPGA_IP:-172.16.0.2}"
+TARGET_PORT="${TARGET_PORT:-11133}"
 # --- ---
 
 STRING_LENGTH=27

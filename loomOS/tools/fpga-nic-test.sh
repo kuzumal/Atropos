@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-IFACE="tap0"
-DEST_MAC="00:12:6D:00:00:02"
-DEST_IP="172.16.0.2"
-SRC_IP="172.16.0.1"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+[[ -f "${SCRIPT_DIR}/../../script/env.sh" ]] && source "${SCRIPT_DIR}/../../script/env.sh"
+
+IFACE="${TAP_IFACE:-tap0}"
+DEST_MAC="${FPGA_MAC:-00:12:6D:00:00:02}"
+DEST_IP="${FPGA_IP:-172.16.0.2}"
+SRC_IP="${TAP_IP:-172.16.0.1}"
 
 while getopts ":i:m:D:S:M:h" opt; do
   case $opt in

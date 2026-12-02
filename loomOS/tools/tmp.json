@@ -1,15 +1,15 @@
 {
   "name" : "asterinasThreadlet-base",
   "asterinas" : {
-      "source" : "/home/qxh/asterinas_threadlet"
+      "source" : "__ASTER_HOME__"
   },
   "firmware" : {
-      "opensbi-src" : "/home/qxh/asterinas_threadlet/opensbi"
+      "opensbi-src" : "__ASTER_HOME__/opensbi"
   },
-  "fdt_path": "/home/qxh/asterinas_threadlet/tools/threadlet_intr_scheduling_4c.dtb",
+  "fdt_path": "__ASTER_HOME__/tools/threadlet_intr_scheduling_4c.dtb",
   "overlay" : "overlay",
   "host-init" : "host-init.sh",
-  "base-img": "/home/qxh/CHIPYARD_TEST/chipyard/software/firemarshal/images/firechip/br.7251/br.7251.img",
+  "base-img": "__LOOMOS_BASE_IMG__",
   "files" : [
       [ "trigger/start", "/usr/bin/firesim-start-trigger"],
       [ "trigger/end", "/usr/bin/firesim-end-trigger"]

@@ -53,7 +53,7 @@ if [[ "${FIG13_SHELL_READY:-0}" != 1 ]]; then
     screen -S "${SESSION_NAME}" -X stuff $'root\n'
     wait_for_pattern '^# ?$' 60
 fi
-screen -S "${SESSION_NAME}" -X stuff "/root/Threadlet-AE/tool/${GUEST} ${RUN_ID}"$'\n'
+screen -S "${SESSION_NAME}" -X stuff "GUEST_AE_DIR=${GUEST_AE_DIR} ${GUEST_AE_DIR}/tool/${GUEST} ${RUN_ID}"$'\n'
 wait_for_pattern "^===${MARKER}_END:${RUN_ID}===$" "${RUN_TIMEOUT_SECONDS}"
 
 python3 - "${SYSTEM}" "${RAW_LOG}" "${RAW_CSV}" "${MARKER}" "${RUN_ID}" "${SCRIPT_DIR}" <<'PY'

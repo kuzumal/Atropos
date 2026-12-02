@@ -4,3 +4,8 @@ __pycache__/
 *.py[cod]
 /.final-audit/
 /.release-audit/
+.vscode/
+/env.local.sh
+script/internal-tools/config_runtime*.yaml.cp
+loomOS/tools/tmp_*.json
+loomOS/tools/boot_fpga*.log

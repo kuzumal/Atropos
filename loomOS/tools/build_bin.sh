@@ -1,5 +1,9 @@
-export ASTER_TARGER_PATH=../target/osdk
-export ASTER_TARGER_RISCV_PATH=../target/riscv64gc-unknown-none-elf/release-lto
-export RISCV_TOOl=/home/qxh/opt/riscv/riscv64/bin
-$RISCV_TOOl/riscv64-unknown-elf-objcopy -O binary $ASTER_TARGER_PATH/aster-nix-osdk-bin.qemu_elf $ASTER_TARGER_PATH/aster-nix-osdk-bin.bin
-# $RISCV_TOOl/riscv64-unknown-elf-objcopy -O binary $ASTER_TARGER_RISCV_PATH/aster-nix-osdk-bin $ASTER_TARGER_RISCV_PATH/aster-nix-osdk-bin.bin
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/../../script/env.sh"
+
+ASTER_TARGET_PATH="${ASTER_HOME}/target/osdk"
+OBJCOPY="$(atropos_resolve_riscv_objcopy)"
+"${OBJCOPY}" -O binary "${ASTER_TARGET_PATH}/aster-nix-osdk-bin.qemu_elf" "${ASTER_TARGET_PATH}/aster-nix-osdk-bin.bin"

@@ -1,9 +1,10 @@
 #!/bin/sh
 
+GUEST_AE_DIR="${GUEST_AE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 THREADS_LIST=(4 8 16 32)
 LOOP_COUNT=5
 
-mkdir -p /root/Threadlet-AE/result
+mkdir -p "${GUEST_AE_DIR}/result"
 
 for i in "${THREADS_LIST[@]}"
 do
@@ -13,7 +14,7 @@ do
   
   for ((j=1; j<=LOOP_COUNT; j++))
   do
-    insmod "/root/Threadlet-AE/mutex/mutex_${i}.ko"
+    insmod "${GUEST_AE_DIR}/mutex/mutex_${i}.ko"
     sleep 1
     rmmod mutex.ko
 
@@ -39,16 +40,16 @@ do
     final_throughput=$((sum_throughput / valid_count))
 
     echo "***Mutex Bench***: avg_time: $final_avg_time, throughput: $final_throughput"
-    echo "$i,$final_avg_time,$final_throughput" > "/root/Threadlet-AE/result/mutex_${i}"
+    echo "$i,$final_avg_time,$final_throughput" > "${GUEST_AE_DIR}/result/mutex_${i}"
   else
     echo "Not found"
-    echo "N/A, N/A" > "/root/Threadlet-AE/result/mutex_${i}"
+    echo "N/A, N/A" > "${GUEST_AE_DIR}/result/mutex_${i}"
   fi
 
 done
 
-echo "threads_per_cpu,latency_cycles,throughput_per_1m_cycles" > /root/Threadlet-AE/result/mutex_result
+echo "threads_per_cpu,latency_cycles,throughput_per_1m_cycles" > "${GUEST_AE_DIR}/result/mutex_result"
 for i in "${THREADS_LIST[@]}"
 do
-  cat "/root/Threadlet-AE/result/mutex_${i}" >> /root/Threadlet-AE/result/mutex_result
+  cat "${GUEST_AE_DIR}/result/mutex_${i}" >> "${GUEST_AE_DIR}/result/mutex_result"
 done

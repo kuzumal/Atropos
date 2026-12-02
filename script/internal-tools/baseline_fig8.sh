@@ -1,8 +1,10 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-export FPGA_IMG=/home/qxh/FIRESIM_RUNS_DIR/sim_slot_0/br-base0-br-base.img
-export MOUNT_POINT=/home/qxh/FIRESIM_RUNS_DIR/mnt
-export AE_HOME=/home/qxh/Threadlet-AE
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/../env.sh"
+
+export FPGA_IMG="${FIRESIM_RUNS_DIR}/sim_slot_0/br-base0-br-base.img"
+export MOUNT_POINT="${FIRESIM_RUNS_DIR}/mnt"
 RAW_LOG=/tmp/threadlet-ae-fig8
 
 extract_figure8_csv() {
@@ -68,22 +70,22 @@ screen -S fsim0 -X stuff "root\n"
 sleep 2
 
 # Running the benchmark on fpga-linux
-screen -S fsim0 -X stuff "/root/Threadlet-AE/tool/fpga_fig8.sh\n"
+screen -S fsim0 -X stuff "GUEST_AE_DIR=${GUEST_AE_DIR} ${GUEST_AE_DIR}/tool/fpga_fig8.sh\n"
 
 # Waiting for the result
 sleep 120
 
 # get the screenshot and parse the result
 screen -S fsim0 -X width 300
-screen -S fsim0 -X stuff "cat /root/Threadlet-AE/result/fig8.csv\n"
+screen -S fsim0 -X stuff "cat ${GUEST_AE_DIR}/result/fig8.csv\n"
 sleep 2
 screen -S fsim0 -X hardcopy "$RAW_LOG"
 if ! extract_figure8_csv "$RAW_LOG" "$AE_HOME/result/fig8/baseline.csv"; then
   echo "Failed to extract Figure 8 baseline CSV from $RAW_LOG" >&2
   tail -n 30 "$RAW_LOG" >&2
-  /home/qxh/Threadlet-AE/script/internal-tools/kill_fpga.sh
+  "${SCRIPT_DIR}/kill_fpga.sh"
   exit 1
 fi
 
 # shut down fpga
-/home/qxh/Threadlet-AE/script/internal-tools/kill_fpga.sh
+"${SCRIPT_DIR}/kill_fpga.sh"

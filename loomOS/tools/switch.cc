@@ -269,9 +269,13 @@ int main(int argc, char *argv[]) {
 #undef PORTSETUPCONFIG
 
 #ifdef CAPTURE
-  capture = fopen("/home/qxh/asterinas_threadlet/tools/capture.txt", "w");
+  const char *capture_path = getenv("CAPTURE_FILE");
+  if (capture_path == NULL || capture_path[0] == '\0') {
+    capture_path = "capture.txt";
+  }
+  capture = fopen(capture_path, "w");
   if (capture == NULL) {
-    fprintf(stderr, "failed to open capture file");
+    fprintf(stderr, "failed to open capture file: %s\n", capture_path);
     exit(1);
   }
 #endif

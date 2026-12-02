@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 RUN_ID="${1:-manual}"
-RESULT_DIR=/root/Threadlet-AE/result/fig13/raw/mutex
+GUEST_AE_DIR="${GUEST_AE_DIR:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)}"
+RESULT_DIR="${GUEST_AE_DIR}/result/fig13/raw/mutex"
 RESULT_FILE="${RESULT_DIR}/runs-${RUN_ID}.csv"
 mkdir -p "${RESULT_DIR}"
 printf '%s\n' 'status,threads_per_cpu,total_workers,run,latency_cycles,throughput_ops_per_second' >"${RESULT_FILE}"
@@ -17,7 +18,7 @@ for threads_per_cpu in 1 2 4 8; do
     total_workers=$((threads_per_cpu * 4))
     for run in 1 2 3 4 5; do
         before=$(dmesg | grep -c 'Total lock handover count:' || true)
-        insmod "/root/Threadlet-AE/mutex/mutex_${total_workers}.ko"
+        insmod "${GUEST_AE_DIR}/mutex/mutex_${total_workers}.ko"
         sleep 1
         rmmod mutex
         after=$(dmesg | grep -c 'Total lock handover count:' || true)

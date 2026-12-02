@@ -1,91 +1,88 @@
-#!/bin/bash
-
+#!/usr/bin/env bash
+set -eo pipefail
 
 # *** This script is for running Linux ***
-# *** If you want to run LoomOS, refer to the $Threadlet-HOME/loomOS/eval ***
+# *** If you want to run LoomOS, refer to ${ASTER_HOME}/eval ***
 
-# chipyard home
-export CHIPYARD_HOME=~/Threadlet-AE/chipyard
-export FIREMARSHAL_HOME=$CHIPYARD_HOME/software/firemarshal
-export FIRESIM_HOME=$CHIPYARD_HOME/sims/firesim
-export CONFIG_PATH=/home/qxh/CHIPYARD_TEST/chipyard/sims/firesim/deploy/
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/../env.sh"
 
-# linux img home
-export VMLINUX_PATH=$CHIPYARD_HOME/software/firemarshal/images/firechip/br-base
-export MOUNTPOINT=$VMLINUX_PATH/../mnt
-export FPGA_HOME=$VMLINUX_PATH/../mnt/root/
+[[ -f "${FPGA_IMG}" ]] || { echo "[error] missing image: ${FPGA_IMG}" >&2; exit 1; }
 
-export THREADLET_HOME=~/Threadlet-AE
-export BENCHMARK_HOME=~/Threadlet-AE/benchmark
-
-cd /home/qxh/.ssh && ssh-agent -s > AGENT_VARS
-cd /home/qxh/.ssh && source AGENT_VARS
-cd /home/qxh/.ssh && ssh-add firesim.pem
+atropos_setup_ssh_agent
 sudo chmod 666 /dev/xdma*
-cd $FIRESIM_HOME && source sourceme-manager.sh --skip-ssh-setup
+cd "${FIRESIM_HOME}"
+source sourceme-manager.sh --skip-ssh-setup
+source "${SCRIPT_DIR}/../env.sh"
+
+MOUNTED=0
+CONFIG_SAVED=0
+cleanup() {
+    local status=$?
+    trap - EXIT
+    if (( MOUNTED )); then sudo umount "${MOUNTPOINT}" || true; fi
+    if (( CONFIG_SAVED )) && [[ -f "${SCRIPT_DIR}/config_runtime.yaml.cp" ]]; then
+        cp "${SCRIPT_DIR}/config_runtime.yaml.cp" "${CONFIG_PATH}/config_runtime.yaml"
+    fi
+    exit "${status}"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # Linux configuration
-cp $CONFIG_PATH/config_runtime.yaml $THREADLET_HOME/script/internal-tools/config_runtime.yaml.cp
-cp $THREADLET_HOME/script/internal-tools/linux.yaml $CONFIG_PATH/config_runtime.yaml
+if [[ -f "${CONFIG_PATH}/config_runtime.yaml" ]]; then
+    cp "${CONFIG_PATH}/config_runtime.yaml" "${SCRIPT_DIR}/config_runtime.yaml.cp"
+    CONFIG_SAVED=1
+fi
+atropos_render_firesim_yaml "${SCRIPT_DIR}/linux.yaml" "${CONFIG_PATH}/config_runtime.yaml"
 
 # Preparing the img running on fpga-os
-sudo mount $VMLINUX_PATH/br-base.img $MOUNTPOINT
-mkdir -p $FPGA_HOME/Threadlet-AE
-mkdir -p $FPGA_HOME/Threadlet-AE/tool
+GUEST_STAGE_DIR="${MOUNTPOINT}${GUEST_AE_DIR}"
+mkdir -p "${MOUNTPOINT}"
+sudo mount "${FPGA_IMG}" "${MOUNTPOINT}"
+MOUNTED=1
+sudo mkdir -p "${GUEST_STAGE_DIR}" "${GUEST_STAGE_DIR}/tool"
 
 # Copy tool scripts to fpga
-export FPGA_BENCH_SCRIPT=$THREADLET_HOME/script/internal-tools
-cp $FPGA_BENCH_SCRIPT/fpga* $FPGA_HOME/Threadlet-AE/tool
+FPGA_BENCH_SCRIPT="${SCRIPT_DIR}"
+sudo cp "${FPGA_BENCH_SCRIPT}"/fpga* "${GUEST_STAGE_DIR}/tool/"
 
 # Copy all the benchmarks to fpga
-mkdir -p $FPGA_HOME/Threadlet-AE/mutex
-export MUTEX_BENCHMARK=$BENCHMARK_HOME/mutex/build
-cp $MUTEX_BENCHMARK/* $FPGA_HOME/Threadlet-AE/mutex
+sudo mkdir -p "${GUEST_STAGE_DIR}/mutex"
+sudo cp "${BENCHMARK_HOME}/mutex/build/"* "${GUEST_STAGE_DIR}/mutex/"
 
-mkdir -p $FPGA_HOME/Threadlet-AE/task_over
-export TASK_BENCHMARK=$BENCHMARK_HOME/task_over/build
-cp $TASK_BENCHMARK/* $FPGA_HOME/Threadlet-AE/task_over
+sudo mkdir -p "${GUEST_STAGE_DIR}/task_over"
+sudo cp "${BENCHMARK_HOME}/task_over/build/"* "${GUEST_STAGE_DIR}/task_over/"
 
-mkdir -p $FPGA_HOME/Threadlet-AE/ipi
-export IPI_BENCHMARK=$BENCHMARK_HOME/ipi/ipi.ko
-cp $IPI_BENCHMARK $FPGA_HOME/Threadlet-AE/ipi
+sudo mkdir -p "${GUEST_STAGE_DIR}/ipi"
+sudo cp "${BENCHMARK_HOME}/ipi/ipi.ko" "${GUEST_STAGE_DIR}/ipi/"
 
-mkdir -p $FPGA_HOME/Threadlet-AE/interrupt
-export INTR_BENCHMARK=$BENCHMARK_HOME/interrupt/build
-cp $INTR_BENCHMARK/* $FPGA_HOME/Threadlet-AE/interrupt
+sudo mkdir -p "${GUEST_STAGE_DIR}/interrupt"
+sudo cp "${BENCHMARK_HOME}/interrupt/build/"* "${GUEST_STAGE_DIR}/interrupt/"
 
-mkdir -p $FPGA_HOME/Threadlet-AE/network
-export INTR_BENCHMARK=$BENCHMARK_HOME/network/
-cp $INTR_BENCHMARK/*.ko $FPGA_HOME/Threadlet-AE/network
+sudo mkdir -p "${GUEST_STAGE_DIR}/network"
+sudo cp "${BENCHMARK_HOME}/network/"*.ko "${GUEST_STAGE_DIR}/network/"
 
-sudo umount $VMLINUX_PATH/../mnt
+sudo umount "${MOUNTPOINT}"
+MOUNTED=0
 
 # sync with fpga
-cd $FIRESIM_HOME && firesim infrasetup -a ${CY_DIR}/sims/firesim-staging/sample_config_hwdb.yaml -r ${CY_DIR}/sims/firesim-staging/sample_config_build_recipes.yaml
+cd "${FIRESIM_HOME}"
+firesim infrasetup -a "${FIRESIM_HWDB}" -r "${FIRESIM_BUILD_RECIPES}"
 
 # Setup the network for fpga
-TAP0_STATUS=$(ifconfig tap0 2>/dev/null)
-if [ -z "$TAP0_STATUS" ]; then
-    sudo ip tuntap add mode tap dev tap0 user $USER
-    sudo ip link set tap0 up
-    sudo ip addr add 172.16.0.1/16 dev tap0
-    sudo ifconfig tap0 hw ether 8e:6b:35:04:00:00
-    sudo sysctl -w net.ipv6.conf.tap0.disable_ipv6=1
+atropos_setup_tap_network 0
 
-    sudo sysctl -w net.ipv4.ip_forward=1
-    sudo iptables -A FORWARD -i eno1 -o tap0 -m state --state RELATED,ESTABLISHED -j ACCEPT
-    sudo iptables -A FORWARD -i tap0 -o eno1 -j ACCEPT
-    sudo iptables -t nat -A POSTROUTING -o eno1 -j MASQUERADE
-else
-    echo "tap0 is built; continue"
-fi
+TOOLS_DIR="${FIRESIM_HOME}/tools"
+INFRASETUP_DIR="${FIRESIM_HOME}/target-design/switch/$(ls "${FIRESIM_HOME}/target-design/switch/" -t | head -n 1)"
 
-TOOLS_DIR=$FIRESIM_HOME/tools
-INFRASETUP_DIR=$FIRESIM_HOME/target-design/switch/$(ls $FIRESIM_HOME/target-design/switch/ -t | head -n 1)
-
-cp $TOOLS_DIR/switchconfig.h $INFRASETUP_DIR/switchconfig.h
-cd $INFRASETUP_DIR && make && cp switch switch0
-scp $INFRASETUP_DIR/switch0 localhost:/home/qxh/FIRESIM_RUNS_DIR/switch_slot_0/switch0
+cp "${TOOLS_DIR}/switchconfig.h" "${INFRASETUP_DIR}/switchconfig.h"
+cd "${INFRASETUP_DIR}"
+make
+cp switch switch0
+scp "${INFRASETUP_DIR}/switch0" "localhost:${FIRESIM_RUNS_DIR}/switch_slot_0/switch0"
 
 # This step is for fpga setup
-cd $FIRESIM_HOME && firesim runworkload -a ${CY_DIR}/sims/firesim-staging/sample_config_hwdb.yaml -r ${CY_DIR}/sims/firesim-staging/sample_config_build_recipes.yaml
+cd "${FIRESIM_HOME}"
+firesim runworkload -a "${FIRESIM_HWDB}" -r "${FIRESIM_BUILD_RECIPES}"

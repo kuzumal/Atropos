@@ -2,8 +2,9 @@
 set -euo pipefail
 RUN_ID="${1:-manual}"
 
-BENCHMARK="/root/Threadlet-AE/mutex-userspace/argobots_fig13"
-RESULT_DIR="/root/Threadlet-AE/result/fig13/raw/argobots"
+GUEST_AE_DIR="${GUEST_AE_DIR:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)}"
+BENCHMARK="${GUEST_AE_DIR}/mutex-userspace/argobots_fig13"
+RESULT_DIR="${GUEST_AE_DIR}/result/fig13/raw/argobots"
 RESULT_FILE="${RESULT_DIR}/runs.csv"
 RESULT_CANDIDATE="${RESULT_FILE}.candidate"
 RUN_OUTPUT="${RESULT_DIR}/argobots-run.candidate"

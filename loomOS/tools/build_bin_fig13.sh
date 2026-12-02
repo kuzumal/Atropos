@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-TARGET_DIR="${SCRIPT_DIR}/../target/osdk"
-OBJCOPY="$(command -v "${RISCV_OBJCOPY:-riscv64-unknown-elf-objcopy}")"
-[[ -x "${OBJCOPY}" ]] || { echo 'RISC-V objcopy not found; set RISCV_OBJCOPY' >&2; exit 1; }
+source "${SCRIPT_DIR}/../../script/env.sh"
+
+TARGET_DIR="${ASTER_HOME}/target/osdk"
+OBJCOPY="$(atropos_resolve_riscv_objcopy)"
 "${OBJCOPY}" -O binary "${TARGET_DIR}/aster-nix-osdk-bin.qemu_elf" "${TARGET_DIR}/aster-nix-osdk-bin.bin"
