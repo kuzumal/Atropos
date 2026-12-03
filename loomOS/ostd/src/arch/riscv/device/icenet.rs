@@ -178,13 +178,11 @@ pub(crate) fn probe_fdt() {
                                 "[icenet-reg] enabling irq={} for q={}",
                                 irq_num, idx
                             );
-                            // Map: idx==2 => RX core1 on CPU1 (two-core config); others on CPU0
-                            if idx == 2 {
-                                if let Ok(cpu1) = CpuId::try_from(1usize) {
-                                    enable_external_interrupt_on(cpu1, irq_num as u16);
-                                } else {
-                                    enable_external_interrupt(irq_num as u16);
-                                }
+                            // Route all icenet IRQs to CPU1 (an AP that stays strictly in S-mode)
+                            // so interrupt-threadlet sret+switch to the icenet BH threadlet never
+                            // preempts U-mode user tasks on CPU0 (where sret would drop to U-mode).
+                            if let Ok(cpu1) = CpuId::try_from(1usize) {
+                                enable_external_interrupt_on(cpu1, irq_num as u16);
                             } else {
                                 enable_external_interrupt(irq_num as u16);
                             }

@@ -1,0 +1,23 @@
+%rename cpp_options old_cpp_options
+
+*cpp_options:
+-nostdinc -isystem /home/qxh/Atropos/loomOS/test/benchmark/nginx/build_work/musl-install/include -isystem include%s %(old_cpp_options)
+
+*cc1:
+%(cc1_cpu) -nostdinc -isystem /home/qxh/Atropos/loomOS/test/benchmark/nginx/build_work/musl-install/include -isystem include%s
+
+*link_libgcc:
+-L/home/qxh/Atropos/loomOS/test/benchmark/nginx/build_work/musl-install/lib -L .%s
+
+*libgcc:
+-lnorvc_rt -lgcc
+
+*startfile:
+/home/qxh/Atropos/loomOS/test/benchmark/nginx/build_work/musl-install/lib/crt1.o /home/qxh/Atropos/loomOS/test/benchmark/nginx/build_work/musl-install/lib/crti.o
+
+*endfile:
+/home/qxh/Atropos/loomOS/test/benchmark/nginx/build_work/musl-install/lib/crtn.o
+
+*link:
+-static -nostdlib -L/home/qxh/Atropos/loomOS/test/benchmark/nginx/build_work/musl-install/lib
+

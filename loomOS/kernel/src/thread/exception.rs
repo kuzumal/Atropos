@@ -3,7 +3,7 @@
 #![allow(unused_variables)]
 
 use aster_rights::Full;
-use ostd::{cpu::*, mm::VmSpace};
+use ostd::{cpu::*, mm::VmSpace, user::UserContextApi};
 
 use crate::{
     prelude::*,
@@ -40,7 +40,19 @@ pub fn handle_exception(ctx: &Context, context: &UserContext) {
             // ostd::early_println!("[pf] handled OK");
             return;
         } else {
-            ostd::early_println!("[pf] handler FAILED");
+            let regs = context.general_regs();
+            ostd::early_println!(
+                "[pf] handler FAILED pid={} exc={:?} addr=0x{:x} sepc=0x{:x} ra=0x{:x} sp=0x{:x} a0=0x{:x} a1=0x{:x} a2=0x{:x}",
+                ctx.process.pid(),
+                trap_info.code,
+                page_fault_info.address,
+                context.instruction_pointer(),
+                regs.ra,
+                context.stack_pointer(),
+                regs.a0,
+                regs.a1,
+                regs.a2,
+            );
         }
     }
 

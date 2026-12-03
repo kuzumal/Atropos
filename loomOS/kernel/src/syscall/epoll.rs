@@ -226,9 +226,12 @@ pub fn sys_epoll_pwait(
 }
 
 #[derive(Debug, Clone, Copy, Pod)]
-#[repr(C, packed)]
+#[cfg_attr(target_arch = "x86_64", repr(C, packed))]
+#[cfg_attr(not(target_arch = "x86_64"), repr(C))]
 struct c_epoll_event {
     events: u32,
+    #[cfg(not(target_arch = "x86_64"))]
+    _pad: u32,
     data: u64,
 }
 
@@ -236,6 +239,8 @@ impl From<&EpollEvent> for c_epoll_event {
     fn from(ep_event: &EpollEvent) -> Self {
         Self {
             events: ep_event.events.bits(),
+            #[cfg(not(target_arch = "x86_64"))]
+            _pad: 0,
             data: ep_event.user_data,
         }
     }

@@ -21,7 +21,7 @@ use crate::dma_pool::{DmaPool, DmaSegment};
 use crate::buffer::TxBuffer;
 
 const DEVICE_NAME: &str = "icenet";
-pub const NUM_CORES: usize = 2;     
+pub const NUM_CORES: usize = 4;
 const RX_RING_DEPTH: usize = 50;
 const DOORBELL_CACHELINE_BYTES: usize = 64;
 const ETH_HEADER_LEN: usize = 14;
@@ -668,10 +668,9 @@ pub fn register_if_present() {
     {
         init_poll_rpc_worker_topology();
         assert!(
-            (NIC_SOFTIRQ_BASE as usize + NUM_CORES) <= aster_softirq::SoftIrqLine::nr_lines() as usize,
-            "icenet: NIC_SOFTIRQ_BASE({}) + NUM_CORES({}) exceed softirq num({})",
+            (NIC_SOFTIRQ_BASE as usize) < aster_softirq::SoftIrqLine::nr_lines() as usize,
+            "icenet: NIC_SOFTIRQ_BASE({}) exceed softirq num({})",
             NIC_SOFTIRQ_BASE,
-            NUM_CORES,
             aster_softirq::SoftIrqLine::nr_lines()
         );
 
@@ -699,53 +698,27 @@ pub fn register_if_present() {
                 configure_polling_mode(&mmio);
             }
 
-            for q in 0..NUM_CORES {
+            {
                 use ostd::arch::boot::smp::intr_threadlet_present;
-                if intr_threadlet_present()
-                {
-                    SoftIrqLine::get(NIC_SOFTIRQ_BASE + q as u8).enable(move || {
-                        ostd::early_println!("[icenet-os] ****warning*** this should not trigger for q={}", q);
+                if intr_threadlet_present() {
+                    SoftIrqLine::get(NIC_SOFTIRQ_BASE).enable(move || {
+                        let mask = take_pending_bh_queues();
+                        for q in 0..NUM_CORES {
+                            if (mask & (1u32 << q)) != 0 {
+                                icenet_softirq_handler_for_queue(q);
+                            }
+                        }
+                    });
+                } else {
+                    SoftIrqLine::get(NIC_SOFTIRQ_BASE).enable(move || {
+                        let mask = take_pending_bh_queues();
+                        for q in 0..NUM_CORES {
+                            if (mask & (1u32 << q)) != 0 {
+                                icenet_softirq_handler_for_queue(q);
+                            }
+                        }
                     });
                 }
-                else
-                {
-                    SoftIrqLine::get(NIC_SOFTIRQ_BASE + q as u8).enable(move || {
-                    if let Some(shared) = ICENET_SHARED.get() {
-                        let mmio = &shared.mmio;
-                        if cfg!(irqdebug) {
-                            ostd::early_println!("[icenet-os] softirq enter q={}", q);
-                        }
-                        // start polling
-                        loop {
-                            
-                            let rx_cnt = shared.poll_rx_queue(q);
-                            let tx_cnt = shared.reclaim_tx();
-                            if cfg!(irqdebug) {
-                                ostd::early_println!(
-                                    "[icenet-os] softirq(q={}) processed rx={} txc={}",
-                                    q, rx_cnt, tx_cnt
-                                );
-                            }
-                            // call protocol stack if we got any RX
-                            ICENET_ACTIVE_Q.store(q);
-                            crate::handle_recv_irq(DEVICE_NAME);
-
-                            let comp_cnt_off = 0xD0 + (q * 2) + 1;
-                            let comp_cnt: u8 = mmio.read_once(comp_cnt_off).unwrap_or(0);
-                            let sw_empty = shared.rx_completed_is_empty(q);
-
-                            if comp_cnt == 0 && sw_empty {
-                                let before = mmio.read_once::<u32>(0xF0).unwrap_or(0);
-                                update_int_mask(mmio, |cur| (cur | (1u32 << (1 + q as u32))) & !0x1u32);
-                                let after = mmio.read_once::<u32>(0xF0).unwrap_or(before);
-                                if cfg!(irqdebug) { ostd::early_println!("[icenet-os] softirq(q={}) unmask RX & keep TX off 0x{:x}->0x{:x}", q, before, after); }
-                                break;
-                            }
-                        }
-                    }
-                });
-                }
-                
             }
 
 
@@ -760,8 +733,8 @@ pub fn register_if_present() {
 	                    let _after = mmio.read_once::<u32>(0xF0).unwrap_or(_before);
 	                    let q_u8 = q as u8;
 	                    if !wake_icenet_bh_threadlet(q_u8) {
-	                        // Fallback to the legacy softirq line path if the dedicated BH threadlet is not available
-	                        SoftIrqLine::get(NIC_SOFTIRQ_BASE + q_u8).raise();
+	                        ICENET_BH_PENDING_QUEUES.fetch_or(1u32 << (q_u8 as u32), Ordering::Release);
+	                        SoftIrqLine::get(NIC_SOFTIRQ_BASE).raise();
 	                    }
 	                }
 	                ostd::arch::riscv::threadlet::threadlet_syn_print(5, 1111);
@@ -792,8 +765,9 @@ pub fn enable_rx_interrupts() {
     }
     if let Some(shared) = ICENET_SHARED.get() {
         let mmio = &shared.mmio;
-        // unmask RX interrupts for all queues, keep TX masked
-        update_int_mask(mmio, |cur| (cur | 0x6) & !0x1);
+        // unmask RX interrupts for all NUM_CORES queues, keep TX masked
+        let rx_mask: u32 = ((1u32 << NUM_CORES) - 1) << 1;
+        update_int_mask(mmio, |cur| (cur | rx_mask) & !0x1);
         if cfg!(irqdebug) {
             let after = mmio.read_once::<u32>(0xF0).unwrap_or(0);
             ostd::early_println!("[icenet-os] RX interrupts enabled, INT_MASK=0x{:x}", after);
@@ -837,7 +811,7 @@ impl IceNetShared {
             rx_completed: core::array::from_fn(|_| SpinLock::new(VecDeque::new())),
             rx_completed_count: core::array::from_fn(|_| AtomicUsize::new(0)),
             tx_pending: SpinLock::new(VecDeque::new()),
-            tx_head_pad2: AtomicBool::new(false),
+            tx_head_pad2: AtomicBool::new(true),
         }
     }
 
@@ -1154,29 +1128,62 @@ impl AnyNetworkDevice for IceNetDevice {
 
 static ICENET_DEV: SpinOnce<Arc<SpinLock<IceNetDevice, LocalIrqDisabled>>> = SpinOnce::new();
 static ICENET_SHARED: SpinOnce<Arc<IceNetShared>> = SpinOnce::new();
-static ICENET_BH_THREADLET_HART: SpinOnce<u32> = SpinOnce::new();
+static ICENET_BH_THREADLET_HARTS: [core::sync::atomic::AtomicU32; NUM_CORES] = [
+    core::sync::atomic::AtomicU32::new(u32::MAX),
+    core::sync::atomic::AtomicU32::new(u32::MAX),
+    core::sync::atomic::AtomicU32::new(u32::MAX),
+    core::sync::atomic::AtomicU32::new(u32::MAX),
+];
+static ICENET_BH_PENDING_QUEUES: core::sync::atomic::AtomicU32 =
+    core::sync::atomic::AtomicU32::new(0);
 
-/// Records the hart id of the dedicated icenet bottom-half threadlet.
-///
-/// This is used by the icenet hard interrupt hook to directly wake up the bottom-half threadlet
-/// without raising a softirq line.
+/// Atomically take the bitmask of RX queues with pending work for the BH threadlet.
+pub fn take_pending_bh_queues() -> u32 {
+    ICENET_BH_PENDING_QUEUES.swap(0, Ordering::AcqRel)
+}
+
+/// Fast non-destructive check for whether any RX queue has pending BH work.
+pub fn has_pending_bh_queues() -> bool {
+    ICENET_BH_PENDING_QUEUES.load(Ordering::Acquire) != 0
+}
+
+/// Records the hart id of the dedicated icenet bottom-half threadlet for a given CPU.
+pub fn set_icenet_bh_threadlet_hart_for_cpu(cpu_id: usize, hart_id: u32) {
+    if cpu_id < NUM_CORES {
+        ICENET_BH_THREADLET_HARTS[cpu_id].store(hart_id, Ordering::Release);
+    }
+}
+
+/// Records the hart id of the dedicated icenet bottom-half threadlet on CPU 0 (legacy helper).
 pub fn set_icenet_bh_threadlet_hart(hart_id: u32) {
-    ICENET_BH_THREADLET_HART.call_once(|| hart_id);
+    set_icenet_bh_threadlet_hart_for_cpu(0, hart_id);
+}
+
+#[cfg(target_arch = "riscv64")]
+#[inline(always)]
+pub fn wake_icenet_bh_threadlet_current_cpu() -> bool {
+    use ostd::arch::riscv::threadlet;
+    use ostd::cpu::PinCurrentCpu;
+
+    let guard = ostd::trap::disable_local();
+    let cpu = guard.current_cpu().as_usize();
+    drop(guard);
+    if cpu >= NUM_CORES {
+        return false;
+    }
+    let hart = ICENET_BH_THREADLET_HARTS[cpu].load(Ordering::Acquire);
+    if hart == u32::MAX {
+        return false;
+    }
+    threadlet::threadlet_wakeup(hart);
+    true
 }
 
 #[cfg(target_arch = "riscv64")]
 #[inline(always)]
 fn wake_icenet_bh_threadlet(queue: u8) -> bool {
-    let Some(hart) = ICENET_BH_THREADLET_HART.get() else {
-        return false;
-    };
-
-    use aster_softirq::softirq_id::ICENET_SOFTIRQ_PRIO;
-    use ostd::arch::riscv::threadlet;
-    
-    threadlet::threadlet_set_a0_quiet(*hart, queue as u64);
-    threadlet::threadlet_wakeup(*hart);
-    true
+    ICENET_BH_PENDING_QUEUES.fetch_or(1u32 << (queue as u32), Ordering::Release);
+    wake_icenet_bh_threadlet_current_cpu()
 }
 
 #[cfg(not(target_arch = "riscv64"))]

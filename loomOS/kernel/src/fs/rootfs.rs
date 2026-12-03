@@ -57,15 +57,14 @@ impl<W: IoWrite> IoWrite for ProgressWriter<W> {
         // );
         self.written = self.written.saturating_add(n);
         if self.written >= self.next_report {
-
+            ostd::early_println!(
+                "[rootfs] Large file: '{}' progress {}/{} bytes",
+                self.file_name,
+                self.written,
+                self.total
+            );
+            self.next_report = (self.next_report + self.step).min(self.total);
         }
-        ostd::early_println!(
-            "[rootfs] Large file: '{}' progress {}/{} bytes",
-            self.file_name,
-            self.written,
-            self.total
-        );
-        self.next_report = (self.next_report + self.step).min(self.total);
         Ok(n)
     }
 
@@ -324,8 +323,9 @@ pub fn init(initramfs_buf: &[u8]) -> Result<()> {
         return Err(e);
     }
 
-    // Install builtin assets like busybox if provided by the boot layer.
+    // Install builtin assets like busybox and nginx if provided by the boot layer.
     install_builtin_busybox()?;
+    install_builtin_nginx()?;
 
     ostd::early_println!("[kernel] rootfs is ready");
 
@@ -414,6 +414,107 @@ fn install_builtin_busybox() -> Result<()> {
             let dentry = bin_dir
                 .new_fs_child(applet, InodeType::SymLink, InodeMode::from_bits_truncate(0o777))?;
             dentry.inode().write_link("../usr/bin/busybox")?;
+        }
+    }
+
+    Ok(())
+}
+
+/// Install builtin 0-RVC static nginx binary and ERIM benchmark payload files.
+fn install_builtin_nginx() -> Result<()> {
+    use crate::fs::utils::{InodeMode, InodeType};
+
+    let nginx = crate::builtin_nginx();
+    if nginx.is_empty() {
+        return Ok(());
+    }
+
+    let fs = FsResolver::new();
+    let ensure_dir = |path: &str| -> Result<()> {
+        if fs.lookup(&FsPath::try_from(path)?).is_ok() {
+            return Ok(());
+        }
+        let mut cur = fs.root().clone();
+        for comp in path.trim_start_matches('/').split('/') {
+            if comp.is_empty() {
+                continue;
+            }
+            let full = if cur.abs_path() == "/" {
+                format!("/{}", comp)
+            } else {
+                format!("{}/{}", cur.abs_path(), comp)
+            };
+            let next = match FsPath::try_from(full.as_str()).and_then(|p| fs.lookup(&p)) {
+                Ok(d) => d,
+                Err(_) => cur.new_fs_child(
+                    comp,
+                    InodeType::Dir,
+                    InodeMode::from_bits_truncate(0o755),
+                )?,
+            };
+            cur = next;
+        }
+        Ok(())
+    };
+
+    for dir in [
+        "/usr/local/nginx/sbin",
+        "/usr/local/nginx/conf",
+        "/usr/local/nginx/logs",
+        "/usr/local/nginx/html",
+        "/usr/local/nginx/client_body_temp",
+        "/usr/local/nginx/proxy_temp",
+        "/usr/local/nginx/fastcgi_temp",
+        "/usr/local/nginx/uwsgi_temp",
+        "/usr/local/nginx/scgi_temp",
+    ] {
+        ensure_dir(dir)?;
+    }
+
+    let sbin_dir = fs.lookup(&FsPath::try_from("/usr/local/nginx/sbin")?)?;
+    if fs.lookup(&FsPath::try_from("/usr/local/nginx/sbin/nginx")?).is_err() {
+        let dentry = sbin_dir.new_fs_child(
+            "nginx",
+            InodeType::File,
+            InodeMode::from_bits_truncate(0o755),
+        )?;
+        dentry.inode().write_bytes_at(0, nginx)?;
+        ostd::early_println!(
+            "[rootfs] installed builtin nginx: size={} bytes",
+            nginx.len()
+        );
+    }
+
+    // Convenience symlink /bin/nginx -> ../usr/local/nginx/sbin/nginx
+    let bin_dir = fs.lookup(&FsPath::try_from("/bin")?)?;
+    if fs.lookup(&FsPath::try_from("/bin/nginx")?).is_err() {
+        let dentry = bin_dir.new_fs_child(
+            "nginx",
+            InodeType::SymLink,
+            InodeMode::from_bits_truncate(0o777),
+        )?;
+        dentry.inode().write_link("../usr/local/nginx/sbin/nginx")?;
+    }
+
+    // Create ERIM static benchmark payloads: 0KB, 1KB, 2KB, 4KB, 8KB, 16KB, 32KB, 64KB, 128KB
+    let html_dir = fs.lookup(&FsPath::try_from("/usr/local/nginx/html")?)?;
+    let chunk = [b'A'; 4096];
+    for kb in [0usize, 1, 2, 4, 8, 16, 32, 64, 128] {
+        let fname = format!("{}kb.bin", kb);
+        let fpath = format!("/usr/local/nginx/html/{}", fname);
+        if fs.lookup(&FsPath::try_from(fpath.as_str())?).is_err() {
+            let dentry = html_dir.new_fs_child(
+                &fname,
+                InodeType::File,
+                InodeMode::from_bits_truncate(0o644),
+            )?;
+            let total = kb * 1024;
+            let mut off = 0usize;
+            while off < total {
+                let n = (total - off).min(chunk.len());
+                dentry.inode().write_bytes_at(off, &chunk[..n])?;
+                off += n;
+            }
         }
     }
 

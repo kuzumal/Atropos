@@ -1,0 +1,49 @@
+
+# Copyright (C) Igor Sysoev
+# Copyright (C) Nginx, Inc.
+
+
+echo $ngx_n "checking for $ngx_type size ...$ngx_c"
+
+cat << END >> $NGX_AUTOCONF_ERR
+
+----------------------------------------
+checking for $ngx_type size
+
+END
+
+ngx_size=
+
+cat << END > $NGX_AUTOTEST.c
+
+#include <sys/types.h>
+#include <sys/time.h>
+$NGX_INCLUDE_UNISTD_H
+#include <signal.h>
+#include <stdio.h>
+#include <sys/resource.h>
+$NGX_INCLUDE_INTTYPES_H
+$NGX_INCLUDE_AUTO_CONFIG_H
+
+int main(void) {
+    printf("%d", (int) sizeof($ngx_type));
+    return 0;
+}
+
+END
+
+
+
+case "$ngx_type" in
+    int) ngx_size=4 ;;
+    long) ngx_size=8 ;;
+    "long long") ngx_size=8 ;;
+    "void *") ngx_size=8 ;;
+    size_t) ngx_size=8 ;;
+    off_t) ngx_size=8 ;;
+    time_t) ngx_size=8 ;;
+    sig_atomic_t) ngx_size=4 ;;
+    *) ngx_size=8 ;;
+esac
+echo " $ngx_size bytes (cross)"
+

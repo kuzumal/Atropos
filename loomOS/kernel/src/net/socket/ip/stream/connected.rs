@@ -82,11 +82,12 @@ impl ConnectedStream {
     pub fn try_recv(
         &self,
         writer: &mut dyn MultiWrite,
-        _flags: SendRecvFlags,
+        flags: SendRecvFlags,
     ) -> Result<(usize, NeedIfacePoll)> {
+        let peek = flags.contains(SendRecvFlags::MSG_PEEK);
         let result = self.tcp_conn.recv(|socket_buffer| {
             match writer.write(&mut VmReader::from(&*socket_buffer)) {
-                Ok(len) => (len, Ok(len)),
+                Ok(len) => (if peek { 0 } else { len }, Ok(len)),
                 Err(e) => (0, Err(e)),
             }
         });

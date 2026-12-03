@@ -1,0 +1,3 @@
+
+echo "checking for system byte ordering ... little endian (cross)"
+have=NGX_HAVE_LITTLE_ENDIAN . auto/have

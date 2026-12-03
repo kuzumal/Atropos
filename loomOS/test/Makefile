@@ -19,6 +19,8 @@ INITRAMFS_IMAGE := $(BUILD_DIR)/initramfs.cpio.gz
 EXT2_IMAGE := $(BUILD_DIR)/ext2.img
 EXFAT_IMAGE := $(BUILD_DIR)/exfat.img
 BUSYBOX_RISCV64 := $(BUILD_DIR)/busybox.riscv64
+NGINX_RISCV64 := $(BUILD_DIR)/nginx.riscv64
+NGINX_OVERLAY := $(CUR_DIR)/benchmark/nginx/rootfs_overlay/usr/local/nginx
 INITRAMFS_EMPTY_DIRS := \
 	$(INITRAMFS)/root \
 	$(INITRAMFS)/tmp \
@@ -44,13 +46,18 @@ SYSCALL_TEST_DIR := $(INITRAMFS)/opt/syscall_test
 .PHONY: all
 all: build
 
-# Ensure embedded busybox is generated for riscv64 builds.
+# Ensure embedded busybox and optional ERIM nginx are generated for riscv64 builds.
 ifeq ($(ARCH), riscv64)
 BUSYBOX_NORVC := $(CUR_DIR)/../tools/busybox.norvc
 $(BUSYBOX_RISCV64): $(if $(wildcard $(BUSYBOX_NORVC)),$(BUSYBOX_NORVC),)
 	@mkdir -p $(BUILD_DIR)
 	@if [ -f $(BUSYBOX_NORVC) ]; then cp $(BUSYBOX_NORVC) $@; else cp /opt/riscv_busybox/busybox $@; fi
 	@chmod +x $@
+
+NGINX_NORVC := $(NGINX_OVERLAY)/sbin/nginx
+$(NGINX_RISCV64): $(if $(wildcard $(NGINX_NORVC)),$(NGINX_NORVC),)
+	@mkdir -p $(BUILD_DIR)
+	@if [ -f $(NGINX_NORVC) ]; then cp $(NGINX_NORVC) $@ && chmod +x $@; else : > $@; fi
 endif
 
 $(INITRAMFS)/lib: | $(VDSO_LIB)
@@ -121,8 +128,15 @@ else
 	@cp $(BUSYBOX_PATH) $@
 endif
 
+.PHONY: $(INITRAMFS)/usr/local
 $(INITRAMFS)/usr/local:
 	@mkdir -p $@
+	@if [ -d $(NGINX_OVERLAY)/conf ]; then \
+		mkdir -p $@/nginx/conf $@/nginx/html $@/nginx/logs $@/nginx/sbin; \
+		cp -f $(NGINX_OVERLAY)/conf/* $@/nginx/conf/; \
+		if [ -f $(NGINX_OVERLAY)/html/index.html ]; then cp -f $(NGINX_OVERLAY)/html/index.html $@/nginx/html/; fi; \
+		if [ -f $(NGINX_OVERLAY)/start_erim_nginx.sh ]; then cp -f $(NGINX_OVERLAY)/start_erim_nginx.sh $@/nginx/ && chmod +x $@/nginx/start_erim_nginx.sh; fi; \
+	fi
 
 .PHONY: $(INITRAMFS)/test
 $(INITRAMFS)/test:
@@ -180,7 +194,7 @@ $(EXFAT_IMAGE):
 
 .PHONY: build
 ifeq ($(ARCH), riscv64)
-build: $(BUSYBOX_RISCV64) $(INITRAMFS_IMAGE) $(EXT2_IMAGE) $(EXFAT_IMAGE)
+build: $(BUSYBOX_RISCV64) $(NGINX_RISCV64) $(INITRAMFS_IMAGE) $(EXT2_IMAGE) $(EXFAT_IMAGE)
 else
 build: $(INITRAMFS_IMAGE) $(EXT2_IMAGE) $(EXFAT_IMAGE)
 endif

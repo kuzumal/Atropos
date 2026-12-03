@@ -105,6 +105,22 @@ mod embedded_initramfs {
     pub extern "Rust" fn busybox_range() -> (*const u8, usize) {
         (BUSYBOX.as_ptr(), BUSYBOX.len())
     }
+
+    /// Optional embedded 0-RVC static nginx binary (with OpenSSL) for ERIM benchmarks.
+    pub static NGINX: &[u8] = include_bytes!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../test/build/nginx.riscv64"
+    ));
+}
+
+#[cfg(target_arch = "riscv64")]
+pub(crate) fn builtin_nginx() -> &'static [u8] {
+    embedded_initramfs::NGINX
+}
+
+#[cfg(not(target_arch = "riscv64"))]
+pub(crate) fn builtin_nginx() -> &'static [u8] {
+    &[]
 }
 
 pub mod arch;
@@ -547,6 +563,9 @@ fn ap_init() {
                             core::arch::asm!("nop", options(nomem, nostack));
                         }
                     }
+                    if cpu_id.as_usize() == 1 && aster_network::icenet::has_pending_bh_queues() {
+                        aster_network::icenet::wake_icenet_bh_threadlet_current_cpu();
+                    }
                     ap_idle_nop_loop_cnt_inc(cpu_id.as_usize());
                 }
             } else {
@@ -587,13 +606,19 @@ fn ap_init() {
         if (true)
         {   
             if !aster_network::icenet::threadlet_polling_enabled() {
-	                    let _ = ThreadOptions::threadlet_new_auto_with_arg(
-	                        icenet_bottom_half_threadlet,
-	                        ICENET_SOFTIRQ_PRIO,
-	                        0,
-	                        false,
-	                    );
-	        }
+                let (_t_icenet, icenet_hart) = ThreadOptions::threadlet_new_auto_with_arg(
+                    icenet_bottom_half_threadlet,
+                    ICENET_SOFTIRQ_PRIO,
+                    0,
+                    false,
+                );
+                if icenet_hart != u32::MAX {
+                    aster_network::icenet::set_icenet_bh_threadlet_hart_for_cpu(
+                        cpu_id.as_usize(),
+                        icenet_hart,
+                    );
+                }
+            }
             let val = ostd::arch::riscv::trap::trap_threadlet_vector_base as usize;
             ostd::arch::riscv::threadlet::enable_interrupt_threadlet_with_base(val);
             ostd::arch::riscv::threadlet::threadlet_syn_print(5,64);
@@ -825,7 +850,10 @@ fn init_thread() {
                     let (_t_icenet, icenet_hart) =
                         ThreadOptions::threadlet_new_auto_with_arg(icenet_bottom_half_threadlet, ICENET_SOFTIRQ_PRIO, 0, false);
                     if icenet_hart != u32::MAX {
-                        aster_network::icenet::set_icenet_bh_threadlet_hart(icenet_hart);
+                        aster_network::icenet::set_icenet_bh_threadlet_hart_for_cpu(
+                            cpu_id.as_usize(),
+                            icenet_hart,
+                        );
                     }
                 }
 
@@ -1148,12 +1176,26 @@ fn idle_threadlet() {
 fn icenet_bottom_half_threadlet() {
     use aster_network::icenet::{self, NUM_CORES};
     use ostd::arch::riscv::threadlet;
+    let mut first = true;
     loop {
-        // Always fetch the queue id from the current threadlet's a0 register.
-        let q = threadlet::threadlet_get_a0() as usize;
-        if q < NUM_CORES {
-            threadlet::threadlet_syn_print(5, 130);
-            icenet::icenet_softirq_handler_for_queue(q);
+        loop {
+            let mut mask = icenet::take_pending_bh_queues();
+            if mask == 0 {
+                if first {
+                    first = false;
+                    mask = (1u32 << NUM_CORES) - 1;
+                } else {
+                    break;
+                }
+            } else {
+                first = false;
+            }
+            for q in 0..NUM_CORES {
+                if (mask & (1u32 << q)) != 0 {
+                    threadlet::threadlet_syn_print(5, 130);
+                    icenet::icenet_softirq_handler_for_queue(q);
+                }
+            }
         }
         // Yield so that hardware can schedule other threadlets until we are
         // explicitly woken up again by the offload wakeup hook.
