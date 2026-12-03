@@ -369,6 +369,37 @@ xilinx_vcu118_firesim_rocket_singlecore_4GB_no_nic:
     metasim_customruntimeconfig: null
     bit_builder_recipe: bit-builder-recipes/xilinx_vcu118.yaml
 
+# Threadlet VCU118 Build Recipes
+threadlet:
+    PLATFORM: xilinx_vcu118
+    TARGET_PROJECT: firesim
+    TARGET_PROJECT_MAKEFRAG: ../../generators/firechip/chip/src/main/makefrag/firesim
+    DESIGN: FireSim
+    TARGET_CONFIG: FireSimLoopbackNICRocket4GiBDRAMSV484CoreConfig
+    PLATFORM_CONFIG: WithPrintfSynthesis_BaseXilinxVCU118Config
+    deploy_quintuplet: null
+    platform_config_args:
+        fpga_frequency: 25
+        build_strategy: TIMING
+    post_build_hook: null
+    metasim_customruntimeconfig: null
+    bit_builder_recipe: bit-builder-recipes/xilinx_vcu118.yaml
+
+linux_4cores_withnewNIC_nobtb:
+    PLATFORM: xilinx_vcu118
+    TARGET_PROJECT: firesim
+    TARGET_PROJECT_MAKEFRAG: ../../generators/firechip/chip/src/main/makefrag/firesim
+    DESIGN: FireSim
+    TARGET_CONFIG: FireSimLoopbackNICRocket4GiBDRAMSV484CoreConfig
+    PLATFORM_CONFIG: BaseXilinxVCU118Config
+    deploy_quintuplet: null
+    platform_config_args:
+        fpga_frequency: 30
+        build_strategy: TIMING
+    post_build_hook: null
+    metasim_customruntimeconfig: null
+    bit_builder_recipe: bit-builder-recipes/xilinx_vcu118.yaml
+
 # RHSResearch Nitefury II-only Config
 nitefury_firesim_rocket_singlecore_no_nic:
     PLATFORM: rhsresearch_nitefury_ii

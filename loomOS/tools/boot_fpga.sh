@@ -8,7 +8,7 @@ source "${SCRIPT_DIR}/../../script/env.sh"
 cd "${SCRIPT_DIR}"
 
 # Use your own base
-export MYBASE="${MYBASE:-asterinasAnother-base.json}"
+export MYBASE="${MYBASE:-threadlet.json}"
 
 echo "---- Stage 1: Build asterinas image"
 echo "---- Be sure that you have recompiled the image of asterinas in docker"

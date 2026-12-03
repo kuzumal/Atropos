@@ -65,10 +65,7 @@ target_config:
     # default_hw_config: xilinx_vcu118_firesim_rocket_dualcore_4GB_with_nic_sv48_threadlet_without_csrs_syn_print6
     # default_hw_config: linux_4cores_withnewNIC_nobtb
     # default_hw_config: threadlet_20260315_4c_printf_16t
-    # default_hw_config: threadlet_sosploom
-    # default_hw_config: threadlet_sosploom2
-    # default_hw_config: threadlet_sosploom2_4
-    default_hw_config: threadlet_sosploom3_7_debug
+    default_hw_config: threadlet
     
     # Advanced: Specify any extra plusargs you would like to provide when
     # booting the simulator (in both FPGA-sim and metasim modes). This is
@@ -97,7 +94,7 @@ autocounter:
 
 workload:
     # workload_name: br-base-uniform.json
-    workload_name: asterinasThreadlet-base.json
+    workload_name: threadlet.json
     terminate_on_completion: no
     suffix_tag: null
 

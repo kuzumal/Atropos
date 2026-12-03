@@ -50,6 +50,55 @@ class LoopbackNICRocketConfig extends Config(
   new freechips.rocketchip.rocket.WithNHugeCores(1) ++
   new chipyard.config.AbstractConfig)
 
+class LoopbackNICRocketSV48Config extends Config(
+  new freechips.rocketchip.rocket.WithSV48 ++
+  new chipyard.harness.WithLoopbackNIC ++                      // drive NIC IOs with loopback
+  new icenet.WithIceNIC ++                                     // add an IceNIC
+  new freechips.rocketchip.rocket.WithNHugeCores(1) ++
+  new chipyard.config.AbstractConfig)
+
+class LoopbackNICRocketSV48DualCoreConfig extends Config(
+  new freechips.rocketchip.rocket.WithSV48 ++
+  new chipyard.harness.WithLoopbackNIC ++                      // drive NIC IOs with loopback
+  new icenet.WithIceNIC ++                                     // add an IceNIC
+  new freechips.rocketchip.rocket.WithNHugeCores(2) ++
+  new chipyard.config.AbstractConfig)
+
+class LoopbackNICRocketSV484CoreConfig extends Config(
+  new freechips.rocketchip.rocket.WithSV48 ++
+  new chipyard.harness.WithLoopbackNIC ++                      // drive NIC IOs with loopback
+  new icenet.WithIceNIC ++                                     // add an IceNIC
+  new freechips.rocketchip.rocket.WithNHugeCores(4) ++
+  new chipyard.config.AbstractConfig)
+
+class LoopbackNICRocketSV488CoreConfig extends Config(
+  new freechips.rocketchip.rocket.WithSV48 ++
+  new chipyard.harness.WithLoopbackNIC ++                      // drive NIC IOs with loopback
+  new icenet.WithIceNIC ++                                     // add an IceNIC
+  new freechips.rocketchip.rocket.WithNHugeCores(8) ++
+  new chipyard.config.AbstractConfig)
+
+class LoopbackNICRocketSV4816CoreConfig extends Config(
+  new freechips.rocketchip.rocket.WithSV48 ++
+  new chipyard.harness.WithLoopbackNIC ++                      // drive NIC IOs with loopback
+  new icenet.WithIceNIC ++                                     // add an IceNIC
+  new freechips.rocketchip.rocket.WithNHugeCores(16) ++
+  new chipyard.config.AbstractConfig)
+
+class LoopbackNICRocketSV4832CoreConfig extends Config(
+  new freechips.rocketchip.rocket.WithSV48 ++
+  new chipyard.harness.WithLoopbackNIC ++                      // drive NIC IOs with loopback
+  new icenet.WithIceNIC ++                                     // add an IceNIC
+  new freechips.rocketchip.rocket.WithNHugeCores(32) ++
+  new chipyard.config.AbstractConfig)
+
+class LoopbackNICRocketSV4864CoreConfig extends Config(
+  new freechips.rocketchip.rocket.WithSV48 ++
+  new chipyard.harness.WithLoopbackNIC ++                      // drive NIC IOs with loopback
+  new icenet.WithIceNIC ++                                     // add an IceNIC
+  new freechips.rocketchip.rocket.WithNHugeCores(64) ++
+  new chipyard.config.AbstractConfig)
+
 class MMIORocketConfig extends Config(
   new freechips.rocketchip.subsystem.WithDefaultMMIOPort ++  // add default external master port
   new freechips.rocketchip.subsystem.WithDefaultSlavePort ++ // add default external slave port

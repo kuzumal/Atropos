@@ -235,9 +235,9 @@ lazy val chipyard = {
     "fft-generator" -> fft_generator
   )
 
-  // Discover optional modules if their submodule is initialized
+  // Discover optional modules if their submodule is initialized (or checked in directly)
   val discovered = optionalModules.filter { case (dir, _) =>
-    file(s"generators/$dir/.git").exists
+    file(s"generators/$dir/.git").exists || file(s"generators/$dir/src").exists
   }
 
   // Wire in project dependencies only for discovered modules

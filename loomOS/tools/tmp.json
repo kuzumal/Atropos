@@ -1,12 +1,12 @@
 {
-  "name" : "asterinasThreadlet-base",
+  "name" : "threadlet",
   "asterinas" : {
       "source" : "__ASTER_HOME__"
   },
   "firmware" : {
       "opensbi-src" : "__ASTER_HOME__/opensbi"
   },
-  "fdt_path": "__ASTER_HOME__/tools/threadlet_intr_scheduling_4c.dtb",
+  "fdt_path": "__ASTER_HOME__/tools/threadlet.dtb",
   "overlay" : "overlay",
   "host-init" : "host-init.sh",
   "base-img": "__LOOMOS_BASE_IMG__",

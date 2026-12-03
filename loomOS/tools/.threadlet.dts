@@ -6,12 +6,12 @@
 	compatible = "ucb-bar,chipyard-dev";
 	model = "ucb-bar,chipyard";
 	L3: aliases {
-		serial0 = &L34;
+		serial0 = &L28;
 	};
-	L25: chosen {
-		stdout-path = &L34;
-        bootargs = "SHELL=/bin/sh LOGNAME=root HOME=/ USER=root PATH=/bin:/benchmark init=/usr/bin/busybox ostd.log_level=error enable_scheduling_test disable_timer_intr -- sh";
-	};
+		L19: chosen {
+			stdout-path = &L28;
+				bootargs = "SHELL=/bin/sh LOGNAME=root HOME=/ USER=root PATH=/bin:/benchmark init=/usr/bin/busybox ostd.log_level=error dcache_probe_test.enable -- sh";
+			};
 	L2: cpus {
 		#address-cells = <1>;
 		#size-cells = <0>;
@@ -34,12 +34,11 @@
 			mmu-type = "riscv,sv48";
 			next-level-cache = <&L10>;
 			reg = <0x0>;
-			riscv,isa = "rv64imafdbzicsr_zifencei_zihpm_zfh_zba_zbb_zbs_xrocket";
+			riscv,isa = "rv64imafdbzicsr_zifencei_zihpm_zfh_zba_zbb_zbs_xrocket_threadlet";
 			riscv,pmpgranularity = <4>;
 			riscv,pmpregions = <8>;
 			status = "okay";
 			threadlet = <8>;
-            intr-threadlet = <1>;
 			timebase-frequency = <1000000>;
 			tlb-split;
 			L11: interrupt-controller {
@@ -66,12 +65,11 @@
 			mmu-type = "riscv,sv48";
 			next-level-cache = <&L10>;
 			reg = <0x1>;
-			riscv,isa = "rv64imafdbzicsr_zifencei_zihpm_zfh_zba_zbb_zbs_xrocket";
+			riscv,isa = "rv64imafdbzicsr_zifencei_zihpm_zfh_zba_zbb_zbs_xrocket_threadlet";
 			riscv,pmpgranularity = <4>;
 			riscv,pmpregions = <8>;
 			status = "okay";
 			threadlet = <8>;
-            intr-threadlet = <1>;
 			timebase-frequency = <1000000>;
 			tlb-split;
 			L14: interrupt-controller {
@@ -80,80 +78,16 @@
 				interrupt-controller;
 			};
 		};
-		L19: cpu@2 {
-			clock-frequency = <0>;
-			compatible = "sifive,rocket0", "riscv";
-			d-cache-block-size = <64>;
-			d-cache-sets = <64>;
-			d-cache-size = <32768>;
-			d-tlb-sets = <1>;
-			d-tlb-size = <32>;
-			device_type = "cpu";
-			hardware-exec-breakpoint-count = <1>;
-			i-cache-block-size = <64>;
-			i-cache-sets = <64>;
-			i-cache-size = <32768>;
-			i-tlb-sets = <1>;
-			i-tlb-size = <32>;
-			mmu-type = "riscv,sv48";
-			next-level-cache = <&L10>;
-			reg = <0x2>;
-			riscv,isa = "rv64imafdbzicsr_zifencei_zihpm_zfh_zba_zbb_zbs_xrocket";
-			riscv,pmpgranularity = <4>;
-			riscv,pmpregions = <8>;
-			status = "okay";
-			threadlet = <8>;
-            intr-threadlet = <1>;
-			timebase-frequency = <1000000>;
-			tlb-split;
-			L17: interrupt-controller {
-				#interrupt-cells = <1>;
-				compatible = "riscv,cpu-intc";
-				interrupt-controller;
-			};
-		};
-		L22: cpu@3 {
-			clock-frequency = <0>;
-			compatible = "sifive,rocket0", "riscv";
-			d-cache-block-size = <64>;
-			d-cache-sets = <64>;
-			d-cache-size = <32768>;
-			d-tlb-sets = <1>;
-			d-tlb-size = <32>;
-			device_type = "cpu";
-			hardware-exec-breakpoint-count = <1>;
-			i-cache-block-size = <64>;
-			i-cache-sets = <64>;
-			i-cache-size = <32768>;
-			i-tlb-sets = <1>;
-			i-tlb-size = <32>;
-			mmu-type = "riscv,sv48";
-			next-level-cache = <&L10>;
-			reg = <0x3>;
-			riscv,isa = "rv64imafdbzicsr_zifencei_zihpm_zfh_zba_zbb_zbs_xrocket";
-			riscv,pmpgranularity = <4>;
-			riscv,pmpregions = <8>;
-			status = "okay";
-			threadlet = <8>;
-            intr-threadlet = <1>;
-			timebase-frequency = <1000000>;
-			tlb-split;
-			L20: interrupt-controller {
-				#interrupt-cells = <1>;
-				compatible = "riscv,cpu-intc";
-				interrupt-controller;
-			};
-		};
 	};
-	L37: htif {
+	L31: htif {
 		compatible = "ucb,htif0";
 	};
-	L31: memory@8000000 {
+	L25: memory@8000000 {
 		device_type = "memory";
 		reg = <0x0 0x8000000 0x0 0x10000>;
 		status = "disabled";
 	};
-	L28: memory@80000000 {
+	L22: memory@80000000 {
 		device_type = "memory";
 		reg = <0x0 0x80000000 0x1 0x0>;
 	};
@@ -162,14 +96,14 @@
 		#size-cells = <2>;
 		compatible = "ucb-bar,chipyard-soc", "simple-bus";
 		ranges;
-		L33: blkdev-controller@10015000 {
+		L27: blkdev-controller@10015000 {
 			compatible = "ucb-bar,blkdev";
-			interrupt-parent = <&L24>;
+			interrupt-parent = <&L18>;
 			interrupts = <1>;
 			reg = <0x0 0x10015000 0x0 0x1000>;
 			reg-names = "control";
 		};
-		L32: boot-address-reg@1000 {
+		L26: boot-address-reg@1000 {
 			reg = <0x0 0x1000 0x0 0x1000>;
 			reg-names = "control";
 		};
@@ -180,7 +114,7 @@
 			cache-size = <524288>;
 			cache-unified;
 			compatible = "sifive,inclusivecache0", "cache";
-			next-level-cache = <&L28 &L31>;
+			next-level-cache = <&L22 &L25>;
 			reg = <0x0 0x2010000 0x0 0x1000>;
 			reg-names = "control";
 			sifive,mshr-count = <7>;
@@ -191,9 +125,9 @@
 			clock-output-names = "cbus_clock";
 			compatible = "fixed-clock";
 		};
-		L23: clint@2000000 {
+		L17: clint@2000000 {
 			compatible = "riscv,clint0";
-			interrupts-extended = <&L11 3 &L11 7 &L14 3 &L14 7 &L17 3 &L17 7 &L20 3 &L20 7>;
+			interrupts-extended = <&L11 3 &L11 7 &L14 3 &L14 7>;
 			reg = <0x0 0x2000000 0x0 0x10000>;
 			reg-names = "control";
 		};
@@ -207,22 +141,22 @@
 			clock-output-names = "fbus_clock";
 			compatible = "fixed-clock";
 		};
-		L35: ice-nic@10016000 {
+		L29: ice-nic@10016000 {
 			compatible = "ucb-bar,ice-nic";
-			interrupt-parent = <&L24>;
-			interrupts = <3 4 5 6 7>;
+			interrupt-parent = <&L18>;
+			interrupts = <3 4 5>;
 			reg = <0x0 0x10016000 0x0 0x1000>;
 			reg-names = "control";
 		};
-		L24: interrupt-controller@c000000 {
+		L18: interrupt-controller@c000000 {
 			#interrupt-cells = <1>;
 			compatible = "riscv,plic0";
 			interrupt-controller;
-			interrupts-extended = <&L11 11 &L11 9 &L14 11 &L14 9 &L17 11 &L17 9 &L20 11 &L20 9>;
+			interrupts-extended = <&L11 11 &L11 9 &L14 11 &L14 9>;
 			reg = <0x0 0xc000000 0x0 0x4000000>;
 			reg-names = "control";
 			riscv,max-priority = <7>;
-			riscv,ndev = <7>;
+			riscv,ndev = <5>;
 		};
 		L9: mbus_clock {
 			#clock-cells = <0>;
@@ -236,7 +170,7 @@
 			clock-output-names = "pbus_clock";
 			compatible = "fixed-clock";
 		};
-		L30: rom@10000 {
+		L24: rom@10000 {
 			compatible = "sifive,rom0";
 			reg = <0x0 0x10000 0x0 0x10000>;
 			reg-names = "mem";
@@ -247,15 +181,15 @@
 			clock-output-names = "sbus_clock";
 			compatible = "fixed-clock";
 		};
-		L34: serial@10020000 {
+		L28: serial@10020000 {
 			clocks = <&L5>;
 			compatible = "sifive,uart0";
-			interrupt-parent = <&L24>;
+			interrupt-parent = <&L18>;
 			interrupts = <2>;
 			reg = <0x0 0x10020000 0x0 0x1000>;
 			reg-names = "control";
 		};
-		L36: tile-reset-setter@110000 {
+		L30: tile-reset-setter@110000 {
 			reg = <0x0 0x110000 0x0 0x1000>;
 			reg-names = "control";
 		};

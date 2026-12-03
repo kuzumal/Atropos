@@ -28,6 +28,10 @@ class QuadRocketConfig extends Config(
   new freechips.rocketchip.rocket.WithNHugeCores(4) ++    // quad-core (4 RocketTiles)
   new chipyard.config.AbstractConfig)
 
+class HexadecaRocketConfig extends Config(
+  new freechips.rocketchip.rocket.WithNHugeCores(16) ++
+  new chipyard.config.AbstractConfig)
+
 class Cloned64RocketConfig extends Config(
   new freechips.rocketchip.rocket.WithCloneRocketTiles(63, 0) ++ // copy tile0 63 more times
   new freechips.rocketchip.rocket.WithNHugeCores(1) ++            // tile0 is a BigRocket
@@ -115,6 +119,16 @@ class SV48RocketConfig extends Config(
   new freechips.rocketchip.rocket.WithNHugeCores(1) ++
   new chipyard.config.AbstractConfig)
 
+class SV48RocketDualCoreConfig extends Config(
+  new freechips.rocketchip.rocket.WithSV48 ++
+  new freechips.rocketchip.rocket.WithNHugeCores(2) ++
+  new chipyard.config.AbstractConfig)
+
+class SV48Rocket16CoreConfig extends Config(
+  new freechips.rocketchip.rocket.WithSV48 ++
+  new freechips.rocketchip.rocket.WithNHugeCores(16) ++
+  new chipyard.config.AbstractConfig)
+
 // Rocket with asynchronous reset for all domains **except for the Rocket Tile itself**.
 class AsyncResetRocketConfig extends Config(
   new chipyard.clocking.WithAsyncClockGroups("uncore") ++ // use async reset for the bus clock group
@@ -124,3 +138,10 @@ class AsyncResetRocketConfig extends Config(
     ("uncore", Seq("sbus", "mbus", "pbus", "fbus", "cbus", "obus", "implicit", "clock_tap"), Seq("tile")),
   ) ++
   new MulticlockRocketConfig)
+
+class WithIceNICRocketConfig extends Config(
+  new chipyard.harness.WithLoopbackNIC ++
+  new icenet.WithIceNIC ++
+  new freechips.rocketchip.rocket.WithSV48 ++
+  new freechips.rocketchip.rocket.WithNHugeCores(2) ++
+  new chipyard.config.AbstractConfig)

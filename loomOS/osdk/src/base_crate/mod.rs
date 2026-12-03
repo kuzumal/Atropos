@@ -72,6 +72,11 @@ pub fn new_base_crate(
             &base_crate_path.as_ref().join("src").join("main.rs"),
             &base_crate_tmp_path.join("src").join("main.rs"),
         );
+        let base_lock = base_crate_path.as_ref().join("Cargo.lock");
+        let tmp_lock = base_crate_tmp_path.join("Cargo.lock");
+        if !base_lock.exists() && tmp_lock.exists() {
+            let _ = fs::copy(&tmp_lock, &base_lock);
+        }
         std::fs::remove_dir_all(&base_crate_tmp_path).unwrap();
         if cargo_result.is_ok_and(|res| res) && main_rs_result.is_ok_and(|res| res) {
             info!("Reusing existing base crate");
@@ -158,6 +163,12 @@ fn do_new_base_crate(
 
     // Add dependencies to the Cargo.toml
     add_manifest_dependency(dep_crate_name, dep_crate_path, link_unit_test_runner);
+
+    // Copy workspace Cargo.lock so locked (including yanked) dependency versions remain reproducible
+    let workspace_lock = workspace_root.join("Cargo.lock");
+    if workspace_lock.exists() {
+        fs::copy(&workspace_lock, "Cargo.lock").unwrap();
+    }
 
     // Copy the manifest configurations from the target crate to the base crate
     copy_profile_configurations(workspace_root);

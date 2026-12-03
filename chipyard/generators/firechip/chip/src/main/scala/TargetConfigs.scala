@@ -197,7 +197,103 @@ class FireSimRocketConfig extends Config(
   new WithDefaultFireSimBridges ++
   new WithFireSimConfigTweaks ++
   new chipyard.RocketConfig)
+
+class FireSimRocketSV48Config extends Config(
+  new WithDefaultFireSimBridges ++
+  new WithFireSimConfigTweaks ++
+  new chipyard.SV48RocketConfig)
+
+class FireSimRocketSV48DualCoreConfig extends Config(
+  new WithDefaultFireSimBridges ++
+  new WithFireSimConfigTweaks ++
+  new chipyard.SV48RocketDualCoreConfig)
+
+class FireSimRocketSV4816CoreConfig extends Config(
+  new WithDefaultFireSimBridges ++
+  new WithFireSimConfigTweaks ++
+  new chipyard.SV48Rocket16CoreConfig)
+
 // DOC include end: firesimconfig
+
+class FireSimLoopbackNICRocketConfig extends Config(
+  new WithDefaultFireSimBridges ++
+  new WithFireSimConfigTweaks ++
+  new chipyard.LoopbackNICRocketConfig)
+
+class FireSimLoopbackNICRocket4GiBDRAMConfig extends Config(
+  new freechips.rocketchip.subsystem.WithExtMemSize((1 << 30) * 4L) ++
+  new FireSimLoopbackNICRocketConfig)
+
+class FireSimLoopbackNICRocketSV48Config extends Config(
+  new WithDefaultFireSimBridges ++
+  new WithFireSimConfigTweaks ++
+  new chipyard.LoopbackNICRocketSV48Config)
+
+class FireSimLoopbackNICRocket4GiBDRAMSV48Config extends Config(
+  new freechips.rocketchip.subsystem.WithExtMemSize((1 << 30) * 4L) ++
+  new FireSimLoopbackNICRocketSV48Config)
+
+class FireSimLoopbackNICRocketSV48DualCoreConfig extends Config(
+  new WithDefaultFireSimBridges ++
+  new WithFireSimConfigTweaks ++
+  new chipyard.LoopbackNICRocketSV48DualCoreConfig)
+
+class FireSimLoopbackNICRocket4GiBDRAMSV48DualCoreConfig extends Config(
+  new freechips.rocketchip.subsystem.WithExtMemSize((1 << 30) * 4L) ++
+  new FireSimLoopbackNICRocketSV48DualCoreConfig)
+
+class FireSimLoopbackNICRocketSV484CoreConfig extends Config(
+  new WithDefaultFireSimBridges ++
+  new WithFireSimConfigTweaks ++
+  new chipyard.LoopbackNICRocketSV484CoreConfig)
+
+class FireSimLoopbackNICRocketSV488CoreConfig extends Config(
+  new WithDefaultFireSimBridges ++
+  new WithFireSimConfigTweaks ++
+  new chipyard.LoopbackNICRocketSV488CoreConfig)
+
+class FireSimLoopbackNICRocketSV4816CoreConfig extends Config(
+  new WithDefaultFireSimBridges ++
+  new WithFireSimConfigTweaks ++
+  new chipyard.LoopbackNICRocketSV4816CoreConfig)
+
+class FireSimLoopbackNICRocketSV4832CoreConfig extends Config(
+  new WithDefaultFireSimBridges ++
+  new WithFireSimConfigTweaks ++
+  new chipyard.LoopbackNICRocketSV4832CoreConfig)
+
+class FireSimLoopbackNICRocketSV4864CoreConfig extends Config(
+  new WithDefaultFireSimBridges ++
+  new WithFireSimConfigTweaks ++
+  new chipyard.LoopbackNICRocketSV4864CoreConfig)
+
+class FireSimLoopbackNICRocket4GiBDRAMSV484CoreConfig extends Config(
+  new freechips.rocketchip.subsystem.WithExtMemSize((1 << 30) * 4L) ++
+  new FireSimLoopbackNICRocketSV484CoreConfig)
+
+class FireSimLoopbackNICRocket4GiBDRAMSV488CoreConfig extends Config(
+  new freechips.rocketchip.subsystem.WithExtMemSize((1 << 30) * 4L) ++
+  new FireSimLoopbackNICRocketSV488CoreConfig)
+
+class FireSimLoopbackNICRocket4GiBDRAMSV4816CoreConfig extends Config(
+  new freechips.rocketchip.subsystem.WithExtMemSize((1 << 30) * 4L) ++
+  new FireSimLoopbackNICRocketSV4816CoreConfig)
+
+class FireSimQuadRocket4GiBDRAMConfig extends Config(
+  new freechips.rocketchip.subsystem.WithExtMemSize((1 << 30) * 4L) ++
+  new WithDefaultFireSimBridges ++
+  new WithFireSimConfigTweaks ++
+  new freechips.rocketchip.rocket.WithNHugeCores(4) ++
+  new chipyard.config.AbstractConfig)
+
+class FireSimHexadecaRocketConfig extends Config(
+  new WithDefaultFireSimBridges ++
+  new WithFireSimConfigTweaks ++
+  new chipyard.HexadecaRocketConfig)
+
+class FireSimHexadecaRocket4GiBDRAMConfig extends Config(
+  new freechips.rocketchip.subsystem.WithExtMemSize((1 << 30) * 4L) ++
+  new FireSimHexadecaRocketConfig)
 
 class FireSimRocket1GiBDRAMConfig extends Config(
   new freechips.rocketchip.subsystem.WithExtMemSize((1 << 30) * 1L) ++

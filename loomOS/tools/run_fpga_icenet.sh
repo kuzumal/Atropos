@@ -6,7 +6,7 @@ source "${SCRIPT_DIR}/../../script/env.sh"
 cd "${SCRIPT_DIR}"
 
 # Use your own base
-export MYBASE="${MYBASE:-asterinasThreadlet-base.json}"
+export MYBASE="${MYBASE:-threadlet.json}"
 
 # Save and restore active FireSim runtime configuration cleanly.
 CONFIG_SAVED=0

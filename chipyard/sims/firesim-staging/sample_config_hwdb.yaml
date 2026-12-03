@@ -117,3 +117,9 @@ nitefury_firesim_rocket_singlecore_no_nic:
     deploy_quintuplet_override: null
     deploy_makefrag_override: ../../generators/firechip/chip/src/main/makefrag/firesim
     custom_runtime_config: null
+
+threadlet:
+    bitstream_tar: file:///home/qxh/Atropos/chipyard/sims/firesim/deploy/results-build/2026-12-02--18-19-11-threadlet/cl_xilinx_vcu118-firesim-FireSim-FireSimLoopbackNICRocket4GiBDRAMSV484CoreConfig-WithPrintfSynthesis_BaseXilinxVCU118Config/firesim.tar.gz
+    deploy_quintuplet_override: null
+    deploy_makefrag_override: ../../generators/firechip/chip/src/main/makefrag/firesim
+    custom_runtime_config: null

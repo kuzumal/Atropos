@@ -9,7 +9,7 @@ RISCV_OBJCOPY="$(command -v "${RISCV_OBJCOPY:-riscv64-unknown-elf-objcopy}")"
 cd "${SCRIPT_DIR}"
 
 # Use your own base
-export MYBASE=asterinasThreadlet-base.json
+export MYBASE=threadlet.json
 
 echo "---- Stage 1: Build asterinas image"
 echo "---- Be sure that you have recomilped the image of asterinas in docker"

@@ -13,7 +13,7 @@ LOG_FILE="${1:-${SCRIPT_DIR}/figure8_threadlet.log}"
 RESULT_FILE="${2:-}"
 BOOT_LOG="${ASTER_HOME}/tools/boot_fpga.log"
 TMP_JSON="${ASTER_HOME}/tools/tmp_fig8.json"
-SCHEDULING_FDT_PATH="${ASTER_HOME}/tools/threadlet_intr_scheduling_4c.dtb"
+SCHEDULING_FDT_PATH="${ASTER_HOME}/tools/threadlet.dtb"
 
 atropos_render_workload_json "${ASTER_HOME}/tools/tmp.json" "${TMP_JSON}" "${SCHEDULING_FDT_PATH}"
 
