@@ -178,18 +178,25 @@ OSDK_SRC_FILES := \
 .PHONY: all
 all: build
 
+OSDK_LOCAL_BIN := osdk/target/release/cargo-osdk
+
+$(OSDK_LOCAL_BIN): $(OSDK_SRC_FILES)
+	@RUSTFLAGS="" OSDK_LOCAL_DEV=1 cargo build --release --locked --offline --manifest-path osdk/Cargo.toml 2>/dev/null \
+		|| RUSTFLAGS="" OSDK_LOCAL_DEV=1 cargo build --release --locked --manifest-path osdk/Cargo.toml
+
 # Install or update OSDK from source
 # To uninstall, do `cargo uninstall cargo-osdk`
 .PHONY: install_osdk
-install_osdk:
-	@# The `OSDK_LOCAL_DEV` environment variable is used for local development
-	@# without the need to publish the changes of OSDK's self-hosted
-	@# dependencies to `crates.io`.
-	@RUSTFLAGS="" OSDK_LOCAL_DEV=1 cargo install --locked cargo-osdk --path osdk
+install_osdk: $(OSDK_LOCAL_BIN)
+	@mkdir -p $(dir $(CARGO_OSDK))
+	@cp -f $(OSDK_LOCAL_BIN) $(CARGO_OSDK)
+	@touch $(CARGO_OSDK)
 
 # This will install and update OSDK automatically
-$(CARGO_OSDK): $(OSDK_SRC_FILES)
-	@$(MAKE) --no-print-directory install_osdk
+$(CARGO_OSDK): $(OSDK_LOCAL_BIN)
+	@mkdir -p $(dir $(CARGO_OSDK))
+	@cp -f $(OSDK_LOCAL_BIN) $(CARGO_OSDK)
+	@touch $(CARGO_OSDK)
 
 .PHONY: check_osdk
 check_osdk:

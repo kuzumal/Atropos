@@ -46,9 +46,10 @@ all: build
 
 # Ensure embedded busybox is generated for riscv64 builds.
 ifeq ($(ARCH), riscv64)
-$(BUSYBOX_RISCV64):
+BUSYBOX_NORVC := $(CUR_DIR)/../tools/busybox.norvc
+$(BUSYBOX_RISCV64): $(if $(wildcard $(BUSYBOX_NORVC)),$(BUSYBOX_NORVC),)
 	@mkdir -p $(BUILD_DIR)
-	@cp /opt/riscv_busybox/busybox $@
+	@if [ -f $(BUSYBOX_NORVC) ]; then cp $(BUSYBOX_NORVC) $@; else cp /opt/riscv_busybox/busybox $@; fi
 	@chmod +x $@
 endif
 

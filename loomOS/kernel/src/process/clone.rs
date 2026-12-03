@@ -412,10 +412,14 @@ fn clone_parent_settid(
     Ok(())
 }
 
-/// Clone child process vm. If CLONE_VM is set, both threads share the same root vmar.
-/// Otherwise, fork a new copy-on-write vmar.
+/// Clone child process vm. If CLONE_VM is set (and not a vfork() without a new
+/// stack), both threads share the same root vmar. Otherwise, fork a new
+/// copy-on-write vmar.
 fn clone_vm(parent_process_vm: &ProcessVm, clone_flags: CloneFlags) -> Result<ProcessVm> {
-    if clone_flags.contains(CloneFlags::CLONE_VM) {
+    if clone_flags.contains(CloneFlags::CLONE_VM)
+        && !(clone_flags.contains(CloneFlags::CLONE_VFORK)
+            && !clone_flags.contains(CloneFlags::CLONE_THREAD))
+    {
         Ok(parent_process_vm.clone())
     } else {
         ProcessVm::fork_from(parent_process_vm)
@@ -433,7 +437,10 @@ fn clone_cpu_context(
     // The return value of child thread is zero
     child_context.set_syscall_ret(0);
 
-    if clone_flags.contains(CloneFlags::CLONE_VM) {
+    if clone_flags.contains(CloneFlags::CLONE_VM)
+        && !(clone_flags.contains(CloneFlags::CLONE_VFORK)
+            && !clone_flags.contains(CloneFlags::CLONE_THREAD))
+    {
         // if parent and child shares the same address space, a new stack must be specified.
         debug_assert!(new_sp != 0);
     }

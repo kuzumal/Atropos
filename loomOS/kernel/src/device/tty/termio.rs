@@ -221,6 +221,32 @@ pub struct KernelTermios {
     c_cc: [CcT; KERNEL_NCCS],
 }
 
+/// Linux `struct termios2` (44 bytes on generic/RISC-V/x86_64): `KernelTermios`
+/// followed by input/output baud speeds (`c_ispeed`, `c_ospeed`).
+#[derive(Debug, Clone, Copy, Pod)]
+#[repr(C)]
+pub struct KernelTermios2 {
+    pub termios: KernelTermios,
+    pub c_ispeed: SpeedT,
+    pub c_ospeed: SpeedT,
+}
+
+impl From<KernelTermios> for KernelTermios2 {
+    fn from(termios: KernelTermios) -> Self {
+        Self {
+            termios,
+            c_ispeed: 38400,
+            c_ospeed: 38400,
+        }
+    }
+}
+
+impl From<KernelTermios2> for KernelTermios {
+    fn from(termios2: KernelTermios2) -> Self {
+        termios2.termios
+    }
+}
+
 impl Default for KernelTermios {
     fn default() -> Self {
         let mut termios = Self {

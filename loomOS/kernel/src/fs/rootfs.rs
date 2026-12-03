@@ -396,13 +396,25 @@ fn install_builtin_busybox() -> Result<()> {
         );
     }
 
-    // Create /bin/busybox symlink if missing
+    // Create /bin/busybox and standard applet symlinks if missing
     let bin_dir = fs.lookup(&FsPath::try_from("/bin")?)?;
-    let bin_busybox = FsPath::try_from("/bin/busybox")?;
-    if fs.lookup(&bin_busybox).is_err() {
-        let dentry = bin_dir
-            .new_fs_child("busybox", InodeType::SymLink, InodeMode::from_bits_truncate(0o777))?;
-        dentry.inode().write_link("../usr/bin/busybox")?;
+    const BUSYBOX_APPLETS: &[&str] = &[
+        "busybox", "sh", "ash", "ls", "cat", "echo", "pwd", "uname", "ps", "mkdir",
+        "rm", "cp", "mv", "touch", "chmod", "ln", "grep", "head", "tail", "wc",
+        "env", "id", "hostname", "sleep", "kill", "mount", "umount", "df", "free",
+        "dmesg", "ifconfig", "ip", "ping", "sed", "awk", "find", "which", "true",
+        "false", "test", "[", "date", "clear", "stty", "dd", "tar", "gzip",
+        "gunzip", "stat", "readlink", "dirname", "basename", "cut", "sort", "uniq",
+        "tr", "xargs", "seq", "expr", "printf", "tee", "killall", "top", "uptime",
+        "whoami", "sync", "vi", "more", "less", "hexdump", "md5sum", "sha256sum",
+    ];
+    for applet in BUSYBOX_APPLETS {
+        let link_path = format!("/bin/{}", applet);
+        if fs.lookup(&FsPath::try_from(link_path.as_str())?).is_err() {
+            let dentry = bin_dir
+                .new_fs_child(applet, InodeType::SymLink, InodeMode::from_bits_truncate(0o777))?;
+            dentry.inode().write_link("../usr/bin/busybox")?;
+        }
     }
 
     Ok(())

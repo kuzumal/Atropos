@@ -12,6 +12,11 @@ pub enum IoctlCmd {
     TCSETSW = 0x5403,
     /// Drain the output buffer, and discard pending input, and set attributes
     TCSETSF = 0x5404,
+    /// Get/Set terminal attributes with arbitrary baud rates (termios2, 44 bytes)
+    TCGETS2 = 0x802c542a,
+    TCSETS2 = 0x402c542b,
+    TCSETSW2 = 0x402c542c,
+    TCSETSF2 = 0x402c542d,
     /// Make the given terminal the controlling terminal of the calling process.
     TIOCSCTTY = 0x540e,
     /// Get the process group ID of the foreground process group on this terminal

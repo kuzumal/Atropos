@@ -1,0 +1,13 @@
+#-----------------------------------------------------------
+# Webtalk v2020.2 (64-bit)
+# SW Build 3064766 on Wed Nov 18 09:12:47 MST 2020
+# IP Build 3064653 on Wed Nov 18 14:17:31 MST 2020
+# Start of session at: Thu Dec  3 20:51:35 2026
+# Process ID: 3408051
+# Current directory: /home/qxh/Atropos
+# Command line: wbtcv -mode batch -source /home/qxh/Atropos/.Xil/Vivado-3407347-zlr-Z370-HD3/webtalk/labtool_webtalk.tcl -notrace
+# Log file: /home/qxh/Atropos/webtalk.log
+# Journal file: /home/qxh/Atropos/webtalk.jou
+#-----------------------------------------------------------
+source /home/qxh/Atropos/.Xil/Vivado-3407347-zlr-Z370-HD3/webtalk/labtool_webtalk.tcl -notrace
+INFO: [Common 17-206] Exiting Webtalk at Thu Dec  3 20:51:37 2026...

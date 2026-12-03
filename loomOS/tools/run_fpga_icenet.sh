@@ -36,6 +36,8 @@ cd "${FIRESIM_HOME}"
 source sourceme-manager.sh --skip-ssh-setup
 source "${SCRIPT_DIR}/../../script/env.sh"
 
+atropos_setup_ssh_agent
+sudo chmod 666 /dev/xdma*
 echo "---- Setting up ${TAP_IFACE} network interface"
 atropos_setup_tap_network 1
 

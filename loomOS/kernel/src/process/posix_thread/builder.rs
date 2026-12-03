@@ -118,31 +118,37 @@ impl PosixThreadBuilder {
 
         Arc::new_cyclic(|weak_task| {
             // Decide default CPU affinity for the new user thread.
-            // On RISC-V, if this process is the init process and executable is busybox,
-            // pin it to CPU0 (BSP). 
+            // On RISC-V Threadlet cores, APs spin in ap_idle_thread (nop loop with
+            // supervisor timer interrupts disabled) to host hardware threadlets, so
+            // regular user processes (init and its children) must run on CPU0 (BSP)
+            // where the OSTD scheduler actively schedules them.
             #[cfg(target_arch = "riscv64")]
             let user_cpu_affinity = {
-                let (pin_init_busybox, exe_path) = if let Some(proc_arc) = process.upgrade() {
-                    let is_init = proc_arc.is_init_process();
-                    let path = proc_arc.executable_path();
-                    (
-                        is_init
-                            && (path.ends_with("/busybox")
-                                || path.ends_with("bin/busybox")
-                                || path.contains("busybox")),
-                        path,
-                    )
-                } else {
-                    (false, String::new())
-                };
-                if pin_init_busybox {
-                    ostd::early_println!(
-                        "[sched] RISC-V: detected busybox init ({}), pin to CPU0",
-                        exe_path
-                    );
+                if ostd::arch::riscv::boot::smp::threadlet_present() {
                     CpuSet::from(CpuId::bsp())
                 } else {
-                    CpuSet::new_full()
+                    let (pin_init_busybox, exe_path) = if let Some(proc_arc) = process.upgrade() {
+                        let is_init = proc_arc.is_init_process();
+                        let path = proc_arc.executable_path();
+                        (
+                            is_init
+                                && (path.ends_with("/busybox")
+                                    || path.ends_with("bin/busybox")
+                                    || path.contains("busybox")),
+                            path,
+                        )
+                    } else {
+                        (false, String::new())
+                    };
+                    if pin_init_busybox {
+                        ostd::early_println!(
+                            "[sched] RISC-V: detected busybox init ({}), pin to CPU0",
+                            exe_path
+                        );
+                        CpuSet::from(CpuId::bsp())
+                    } else {
+                        CpuSet::new_full()
+                    }
                 }
             };
             #[cfg(not(target_arch = "riscv64"))]

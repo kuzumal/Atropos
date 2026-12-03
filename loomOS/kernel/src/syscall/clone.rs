@@ -10,8 +10,27 @@ use crate::{
     process::{clone_child, signal::sig_num::SigNum, CloneArgs, CloneFlags},
 };
 
-// The order of arguments for clone differs in different architecture.
-// This order we use here is the order for x86_64. See https://man7.org/linux/man-pages/man2/clone.2.html.
+// The order of arguments for clone differs across architectures:
+// - x86_64:  clone(flags, stack, parent_tidptr, child_tidptr, tls)
+// - riscv64: clone(flags, stack, parent_tidptr, tls, child_tidptr) (CLONE_BACKWARDS)
+// See https://man7.org/linux/man-pages/man2/clone.2.html.
+#[cfg(target_arch = "riscv64")]
+pub fn sys_clone(
+    clone_flags: u64,
+    new_sp: u64,
+    parent_tidptr: Vaddr,
+    tls: u64,
+    child_tidptr: Vaddr,
+    ctx: &Context,
+    parent_context: &UserContext,
+) -> Result<SyscallReturn> {
+    let args = CloneArgs::for_clone(clone_flags, parent_tidptr, child_tidptr, tls, new_sp)?;
+    debug!("flags = {:?}, child_stack_ptr = 0x{:x}, parent_tid_ptr = 0x{:x?}, child tid ptr = 0x{:x}, tls = 0x{:x}", args.flags, args.stack, args.parent_tid, args.child_tid, args.tls);
+    let child_pid = clone_child(ctx, parent_context, args)?;
+    Ok(SyscallReturn::Return(child_pid as _))
+}
+
+#[cfg(not(target_arch = "riscv64"))]
 pub fn sys_clone(
     clone_flags: u64,
     new_sp: u64,
@@ -23,7 +42,7 @@ pub fn sys_clone(
 ) -> Result<SyscallReturn> {
     let args = CloneArgs::for_clone(clone_flags, parent_tidptr, child_tidptr, tls, new_sp)?;
     debug!("flags = {:?}, child_stack_ptr = 0x{:x}, parent_tid_ptr = 0x{:x?}, child tid ptr = 0x{:x}, tls = 0x{:x}", args.flags, args.stack, args.parent_tid, args.child_tid, args.tls);
-    let child_pid = clone_child(ctx, parent_context, args).unwrap();
+    let child_pid = clone_child(ctx, parent_context, args)?;
     Ok(SyscallReturn::Return(child_pid as _))
 }
 

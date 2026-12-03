@@ -177,9 +177,33 @@ impl FileIo for PtyMaster {
                 current_userspace!().write_val(arg, &termios)?;
                 Ok(0)
             }
-            IoctlCmd::TCSETS => {
+            IoctlCmd::TCGETS2 => {
+                let termios2 = crate::device::tty::termio::KernelTermios2::from(self.output.termios());
+                current_userspace!().write_val(arg, &termios2)?;
+                Ok(0)
+            }
+            IoctlCmd::TCSETS | IoctlCmd::TCSETSW => {
                 let termios = current_userspace!().read_val(arg)?;
                 self.output.set_termios(termios);
+                Ok(0)
+            }
+            IoctlCmd::TCSETSF => {
+                let termios = current_userspace!().read_val(arg)?;
+                self.output.set_termios(termios);
+                self.output.drain_input();
+                Ok(0)
+            }
+            IoctlCmd::TCSETS2 | IoctlCmd::TCSETSW2 => {
+                let termios2: crate::device::tty::termio::KernelTermios2 =
+                    current_userspace!().read_val(arg)?;
+                self.output.set_termios(termios2.into());
+                Ok(0)
+            }
+            IoctlCmd::TCSETSF2 => {
+                let termios2: crate::device::tty::termio::KernelTermios2 =
+                    current_userspace!().read_val(arg)?;
+                self.output.set_termios(termios2.into());
+                self.output.drain_input();
                 Ok(0)
             }
             IoctlCmd::TIOCSPTLCK => {
@@ -369,7 +393,13 @@ impl FileIo for PtySlave {
     fn ioctl(&self, cmd: IoctlCmd, arg: usize) -> Result<i32> {
         match cmd {
             IoctlCmd::TCGETS
+            | IoctlCmd::TCGETS2
             | IoctlCmd::TCSETS
+            | IoctlCmd::TCSETSW
+            | IoctlCmd::TCSETSF
+            | IoctlCmd::TCSETS2
+            | IoctlCmd::TCSETSW2
+            | IoctlCmd::TCSETSF2
             | IoctlCmd::TIOCGPTN
             | IoctlCmd::TIOCGWINSZ
             | IoctlCmd::TIOCSWINSZ => self.master().ioctl(cmd, arg),

@@ -126,16 +126,8 @@ impl UserContextApiInternal for UserContext {
             const FS_MASK: usize = 0b11 << 13;
             self.user_context.sstatus =
                 (self.user_context.sstatus & !FS_MASK) | ((self.fpu_state.fs as usize) << 13);
-            // // Debug: log the entry into user mode (sepc/sp) before sret.
-            // crate::early_println!(
-            //     "[user] enter: sepc=0x{:x} sp=0x{:x} sstatus=0x{:x}",
-            //     self.user_context.sepc,
-            //     self.user_context.get_sp(),
-            //     self.user_context.sstatus
-            // );
             self.user_context.run();
-            let cause_after = riscv::register::scause::read().cause();
-            // crate::early_println!("[user] returned from user: cause={:?}", cause_after);
+            let _cause_after = riscv::register::scause::read().cause();
             self.fpu_state.fs = bits_to_fs((self.user_context.sstatus >> 13) & 0b11);
 
             match riscv::register::scause::read().cause() {
@@ -154,16 +146,26 @@ impl UserContextApiInternal for UserContext {
                 Trap::Exception(e) => {
                     let stval = riscv::register::stval::read();
                     log::trace!("Exception, scause: {e:?}, stval: {stval:#x?}");
+                    if !matches!(
+                        e,
+                        Exception::InstructionPageFault
+                            | Exception::LoadPageFault
+                            | Exception::StorePageFault
+                    ) {
+                        crate::early_println!(
+                            "[user] unexpected exception={:?} sepc=0x{:x} sp=0x{:x} stval=0x{:x} sstatus=0x{:x}",
+                            e,
+                            self.user_context.sepc,
+                            self.user_context.get_sp(),
+                            stval,
+                            self.user_context.sstatus
+                        );
+                    }
                     self.cpu_exception_info = CpuExceptionInfo {
                         code: e,
                         page_fault_addr: stval,
                         error_code: 0,
                     };
-                    // crate::early_println!(
-                    //     "[user] reason=UserException cause={:?} stval=0x{:x}",
-                    //     e,
-                    //     stval
-                    // );
                     break ReturnReason::UserException;
                 }
             }

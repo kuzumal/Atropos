@@ -106,6 +106,12 @@ impl FileIo for Tty {
                 current_userspace!().write_val(arg, &termios)?;
                 Ok(0)
             }
+            IoctlCmd::TCGETS2 => {
+                let termios2 = termio::KernelTermios2::from(self.ldisc.termios());
+                trace!("get termios2 = {:?}", termios2);
+                current_userspace!().write_val(arg, &termios2)?;
+                Ok(0)
+            }
             IoctlCmd::TIOCGPGRP => {
                 let Some(foreground) = self.foreground() else {
                     return_errno_with_message!(Errno::ESRCH, "No fg process group")
@@ -150,6 +156,19 @@ impl FileIo for Tty {
 
                 Ok(0)
             }
+            IoctlCmd::TCSETS2 | IoctlCmd::TCSETSW2 => {
+                let termios2: termio::KernelTermios2 = current_userspace!().read_val(arg)?;
+                debug!("set termios2 = {:?}", termios2);
+                self.ldisc.set_termios(termios2.into());
+                Ok(0)
+            }
+            IoctlCmd::TCSETSF2 => {
+                let termios2: termio::KernelTermios2 = current_userspace!().read_val(arg)?;
+                debug!("set termios2 = {:?}", termios2);
+                self.ldisc.set_termios(termios2.into());
+                self.ldisc.drain_input();
+                Ok(0)
+            }
             IoctlCmd::TIOCGWINSZ => {
                 let winsize = self.ldisc.window_size();
                 current_userspace!().write_val(arg, &winsize)?;
@@ -164,7 +183,7 @@ impl FileIo for Tty {
                 self.set_current_session()?;
                 Ok(0)
             }
-            _ => todo!(),
+            _ => return_errno_with_message!(Errno::ENOTTY, "unsupported tty ioctl"),
         }
     }
 }

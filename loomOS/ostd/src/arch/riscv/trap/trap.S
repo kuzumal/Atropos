@@ -30,11 +30,6 @@ trap_vector_base:
     .global trap_entry
     .align 8
 trap_entry:
-        
-    li      t1, 5
-    li      t2, 101
-    .insn   r 0x0B, 0, 0xe, x0, t1, t2
-    
     # If coming from userspace, preserve the user stack pointer and load
     # the kernel stack pointer. If we came from the kernel, sscratch
     # will contain 0, and we should continue on the current stack.
@@ -186,11 +181,6 @@ trap_return:
     LOAD_SP x31, 31
     # restore sp last
     LOAD_SP x2, 2
-
-    # debug again
-    li      t1, 5
-    li      t2, 12345
-    .insn   r 0x0B, 0, 0xe, x0, t1, t2
 
     # return from supervisor call
     sret

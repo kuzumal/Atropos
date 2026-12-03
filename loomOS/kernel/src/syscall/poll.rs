@@ -1,16 +1,73 @@
 // SPDX-License-Identifier: MPL-2.0
 
-use core::{cell::Cell, time::Duration};
+use core::{cell::Cell, sync::atomic::Ordering, time::Duration};
 
 use super::SyscallReturn;
 use crate::{
     events::IoEvents,
     fs::{file_handle::FileLike, file_table::FileDesc},
     prelude::*,
-    process::signal::Poller,
+    process::signal::{sig_mask::SigMask, Poller},
+    time::timespec_t,
 };
 
+pub fn sys_ppoll(
+    fds: Vaddr,
+    nfds: u64,
+    timespec_addr: Vaddr,
+    sigmask_addr: Vaddr,
+    sigsetsize: usize,
+    ctx: &Context,
+) -> Result<SyscallReturn> {
+    let user_space = ctx.user_space();
+
+    let old_sigmask = if sigmask_addr != 0 {
+        if sigsetsize != core::mem::size_of::<SigMask>() {
+            return_errno_with_message!(Errno::EINVAL, "sigmask size is invalid");
+        }
+        let new_sigmask: SigMask = user_space.read_val(sigmask_addr)?;
+        let old = ctx
+            .posix_thread
+            .sig_mask()
+            .swap(new_sigmask, Ordering::Relaxed);
+        Some(old)
+    } else {
+        None
+    };
+
+    let timeout = if timespec_addr != 0 {
+        let ts: timespec_t = user_space.read_val(timespec_addr)?;
+        Some(Duration::try_from(ts)?)
+    } else {
+        None
+    };
+
+    let res = do_sys_poll(fds, nfds, timeout.as_ref(), ctx);
+
+    if let Some(old_mask) = old_sigmask {
+        ctx.posix_thread
+            .sig_mask()
+            .store(old_mask, Ordering::Relaxed);
+    }
+
+    res
+}
+
 pub fn sys_poll(fds: Vaddr, nfds: u64, timeout: i32, ctx: &Context) -> Result<SyscallReturn> {
+    let timeout = if timeout >= 0 {
+        Some(Duration::from_millis(timeout as _))
+    } else {
+        None
+    };
+    do_sys_poll(fds, nfds, timeout.as_ref(), ctx)
+}
+
+fn do_sys_poll(
+    fds: Vaddr,
+    nfds: u64,
+    timeout: Option<&Duration>,
+    ctx: &Context,
+) -> Result<SyscallReturn> {
     let user_space = ctx.user_space();
 
     let poll_fds = {
@@ -30,18 +87,12 @@ pub fn sys_poll(fds: Vaddr, nfds: u64, timeout: i32, ctx: &Context) -> Result<Sy
         poll_fds
     };
 
-    let timeout = if timeout >= 0 {
-        Some(Duration::from_millis(timeout as _))
-    } else {
-        None
-    };
-
     debug!(
         "poll_fds = {:?}, nfds = {}, timeout = {:?}",
         poll_fds, nfds, timeout
     );
 
-    let num_revents = do_poll(&poll_fds, timeout.as_ref(), ctx)?;
+    let num_revents = do_poll(&poll_fds, timeout, ctx)?;
 
     // Write back
     let mut write_addr = fds;

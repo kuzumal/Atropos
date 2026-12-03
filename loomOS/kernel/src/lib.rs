@@ -1036,46 +1036,71 @@ fn init_thread() {
         }
     }  
 
-    // If hardware threadlet is detected from FDT, suppress launching userspace threads. We current do not support compressed instructions.
+    // Optionally suppress launching busybox when explicitly requested via bootargs.
     #[cfg(target_arch = "riscv64")]
     {
+        let suppress_busybox = karg
+            .get_initproc_argv()
+            .iter()
+            .any(|a| a.as_bytes() == b"suppress_busybox");
         let init_path_opt = karg.get_initproc_path();
-        // if ostd::arch::riscv::boot::smp::threadlet_present()
-        if init_path_opt
+        if suppress_busybox
+            && init_path_opt
                 .map(|p| p.ends_with("/busybox") || p.ends_with("bin/busybox") || p.contains("busybox"))
                 .unwrap_or(false)
         {
-
-	        let use_nop = ostd::arch::riscv::boot::smp::threadlet_present();
-	        if use_nop {
+            let use_nop = ostd::arch::riscv::boot::smp::threadlet_present();
+            if use_nop {
                 ostd::arch::riscv::threadlet::threadlet_set_priority(0, 30);
                 ostd::early_println!(
                     "[init] suppress launching busybox (init='{:?}')",
                     init_path_opt
                 );
                 ostd::arch::riscv::threadlet::threadlet_set_priority(0, 1);
-		        loop {
-		                    #[allow(unsafe_code)]
-		                    unsafe {
-		                        core::arch::asm!("nop", options(nomem, nostack));
-		                    }
-		        } 
-		    } 
-		    else {
+                loop {
+                    #[allow(unsafe_code)]
+                    unsafe {
+                        core::arch::asm!("nop", options(nomem, nostack));
+                    }
+                }
+            } else {
                 ostd::early_println!(
                     "[init] suppress launching busybox (init='{:?}')",
                     init_path_opt
                 );
-	            loop {
-	                    Thread::yield_now();
-	            }
-	        }
+                loop {
+                    Thread::yield_now();
+                }
+            }
         }
     }
 
+    let initproc_argv: Vec<alloc::ffi::CString> = karg
+        .get_initproc_argv()
+        .iter()
+        .filter(|a| {
+            !matches!(
+                a.as_bytes(),
+                b"enable_scheduling_test"
+                    | b"disable_timer_intr"
+                    | b"enable_mcs_test"
+                    | b"syscall_delegation"
+                    | b"ctx_saver_test"
+                    | b"suppress_busybox"
+            )
+        })
+        .cloned()
+        .collect();
+
+    ostd::early_println!(
+        "[init] launching initproc: {:?} argv={:?}",
+        karg.get_initproc_path(),
+        initproc_argv
+    );
+
     let initproc = Process::spawn_user_process(
         karg.get_initproc_path().unwrap(),
-        karg.get_initproc_argv().to_vec(),
+        initproc_argv,
         karg.get_initproc_envp().to_vec(),
     )
     .expect("Run init process failed.");
