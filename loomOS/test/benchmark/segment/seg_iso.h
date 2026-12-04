@@ -114,6 +114,7 @@ struct seg_stats {
 #define SEG_OP_SET_ENABLE    3
 #define SEG_OP_GET_STATS     4
 #define SEG_OP_READ_SLOT     5
+#define SEG_OP_RESET_STATS   6
 
 #define _seg_csrr(csr) ({ \
     uint64_t _v; \
@@ -282,6 +283,30 @@ static inline long seg_sys_get_stats(struct seg_stats *st) {
 
 static inline long seg_sys_read_slot(unsigned slot, struct seg_table_entry *out) {
     return seg_syscall(SEG_OP_READ_SLOT, slot, (uint64_t)out, 0, 0);
+}
+
+static inline long seg_sys_reset_stats(void) {
+    return seg_syscall(SEG_OP_RESET_STATS, 0, 0, 0, 0);
+}
+
+/* Pin current thread (and future children) to CPU 0 so per-hart SegmentUnit CSRs
+ * and performance counters stay consistent on SMP systems without context-switch hooks.
+ * Note: Threadlet LoomOS disables supervisor timer interrupts (disable_timer_intr),
+ * so use SYS_sched_yield (124) rather than nanosleep. */
+static inline void seg_pin_cpu0(void) {
+    uint64_t mask = 1ULL;
+    {
+        register uint64_t r0 __asm__("a0") = 0;
+        register uint64_t r1 __asm__("a1") = sizeof(mask);
+        register uint64_t r2 __asm__("a2") = (uint64_t)(uintptr_t)&mask;
+        register uint64_t r7 __asm__("a7") = 122; /* SYS_sched_setaffinity */
+        __asm__ __volatile__("ecall" : "+r"(r0) : "r"(r1), "r"(r2), "r"(r7) : "memory");
+    }
+    {
+        register uint64_t r0 __asm__("a0") = 0;
+        register uint64_t r7 __asm__("a7") = 124; /* SYS_sched_yield */
+        __asm__ __volatile__("ecall" : "+r"(r0) : "r"(r7) : "memory");
+    }
 }
 
 #endif /* _SEG_ISO_H_ */

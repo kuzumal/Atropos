@@ -1,0 +1,573 @@
+{
+  "security_test": {
+    "passed": true,
+    "output": "\n=== AtroposV1 Sub-Page TLS Key Isolation Security Test ===\n\nSame 4KB page check: &conn_a_key=0x19040 &conn_b_key=0x190c0 (page_diff=0)\n\n[1] Benign Conn A work: exited=1 code=0 hw_hit=23 hw_miss=0 hw_fault=0\n\n[user] unexpected exception=LoadFault sepc=0x1045c sp=0x7ffffff63d70 stval=0x190c0 sstatus=0x8000000200006000\n\n[seg-fault] pid=5 exc=LoadFault addr=0x190c0 sepc=0x1045c fcode=1\n\n[2] Heartbleed same-page Conn B key read: signaled=1 sig=7 hw_fault=1 (expected sig=7 SIGBUS)\n\n[user] unexpected exception=StoreFault sepc=0x1049c sp=0x7ffffff63d70 stval=0x19140 sstatus=0x8000000200006000\n\n[seg-fault] pid=6 exc=StoreFault addr=0x19140 sepc=0x1049c fcode=5\n\n[3] Unauthorized RO key write: signaled=1 sig=7 hw_fault=2 (expected sig=7 SIGBUS)\n\n=== SECURITY TEST RESULT: ALL 3/3 PASSED ===\n"
+  },
+  "modes": {
+    "0": {
+      "label": "Baseline (OFF)",
+      "sizes": {
+        "0": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.67,
+            "mean_ms": 2390.929,
+            "transfer_kbps": 0.41,
+            "time_taken_s": 11.955
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "refill": 0,
+            "spill": 0,
+            "fault": 0
+          }
+        },
+        "1": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.67,
+            "mean_ms": 2393.865,
+            "transfer_kbps": 2.09,
+            "time_taken_s": 11.969
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "refill": 0,
+            "spill": 0,
+            "fault": 0
+          }
+        },
+        "4": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.6,
+            "mean_ms": 2494.611,
+            "transfer_kbps": 6.81,
+            "time_taken_s": 12.473
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "refill": 0,
+            "spill": 0,
+            "fault": 0
+          }
+        },
+        "16": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.39,
+            "mean_ms": 2877.473,
+            "transfer_kbps": 22.59,
+            "time_taken_s": 14.387
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "refill": 0,
+            "spill": 0,
+            "fault": 0
+          }
+        },
+        "64": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.9,
+            "mean_ms": 4452.551,
+            "transfer_kbps": 57.72,
+            "time_taken_s": 22.263
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "refill": 0,
+            "spill": 0,
+            "fault": 0
+          }
+        },
+        "128": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.61,
+            "mean_ms": 6546.28,
+            "transfer_kbps": 78.37,
+            "time_taken_s": 32.731
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "refill": 0,
+            "spill": 0,
+            "fault": 0
+          }
+        }
+      },
+      "sw_stats": {},
+      "hw_total": {
+        "hw_hit": 0,
+        "hw_miss": 0,
+        "hit_rate": 100.0,
+        "hw_refill": 0,
+        "hw_spill": 0,
+        "hw_fault": 0,
+        "tbl_len": 0,
+        "ctl": 327680
+      }
+    },
+    "1": {
+      "label": "HW 8-slot (5 segs)",
+      "sizes": {
+        "0": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.67,
+            "mean_ms": 2391.938,
+            "transfer_kbps": 0.41,
+            "time_taken_s": 11.96
+          },
+          "delta_hw": {
+            "hit": 1268296,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "refill": 0,
+            "spill": 0,
+            "fault": 0
+          }
+        },
+        "1": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.68,
+            "mean_ms": 2387.86,
+            "transfer_kbps": 2.09,
+            "time_taken_s": 11.939
+          },
+          "delta_hw": {
+            "hit": 4062736,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "refill": 0,
+            "spill": 0,
+            "fault": 0
+          }
+        },
+        "4": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.61,
+            "mean_ms": 2490.34,
+            "transfer_kbps": 6.82,
+            "time_taken_s": 12.452
+          },
+          "delta_hw": {
+            "hit": 12401276,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "refill": 0,
+            "spill": 0,
+            "fault": 0
+          }
+        },
+        "16": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.39,
+            "mean_ms": 2882.954,
+            "transfer_kbps": 22.55,
+            "time_taken_s": 14.415
+          },
+          "delta_hw": {
+            "hit": 45826605,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "refill": 0,
+            "spill": 0,
+            "fault": 0
+          }
+        },
+        "64": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.9,
+            "mean_ms": 4464.311,
+            "transfer_kbps": 57.57,
+            "time_taken_s": 22.322
+          },
+          "delta_hw": {
+            "hit": 179563536,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "refill": 0,
+            "spill": 0,
+            "fault": 0
+          }
+        },
+        "128": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.61,
+            "mean_ms": 6530.935,
+            "transfer_kbps": 78.55,
+            "time_taken_s": 32.655
+          },
+          "delta_hw": {
+            "hit": 357817865,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "refill": 0,
+            "spill": 0,
+            "fault": 0
+          }
+        }
+      },
+      "sw_stats": {
+        "mode": 1,
+        "calls": 553,
+        "bytes": 4420989,
+        "min_segs": 5,
+        "max_segs": 5,
+        "avg_segs_x100": 500,
+        "le8": 553,
+        "gt8": 0,
+        "hw_hit": 601015796,
+        "hw_miss": 0,
+        "hw_refill": 0,
+        "hw_spill": 0,
+        "hw_fault": 0,
+        "tbl_len": 0
+      },
+      "hw_total": {
+        "hw_hit": 601015796,
+        "hw_miss": 0,
+        "hit_rate": 100.0,
+        "hw_refill": 0,
+        "hw_spill": 0,
+        "hw_fault": 0,
+        "tbl_len": 0,
+        "ctl": 20
+      }
+    },
+    "2": {
+      "label": "10-seg spill (+2 mem)",
+      "sizes": {
+        "0": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.67,
+            "mean_ms": 2392.888,
+            "transfer_kbps": 0.41,
+            "time_taken_s": 11.964
+          },
+          "delta_hw": {
+            "hit": 1268296,
+            "miss": 660,
+            "hit_rate": 99.948,
+            "refill": 660,
+            "spill": 740,
+            "fault": 0
+          }
+        },
+        "1": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.68,
+            "mean_ms": 2386.725,
+            "transfer_kbps": 2.09,
+            "time_taken_s": 11.934
+          },
+          "delta_hw": {
+            "hit": 4062736,
+            "miss": 660,
+            "hit_rate": 99.9838,
+            "refill": 660,
+            "spill": 740,
+            "fault": 0
+          }
+        },
+        "4": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.61,
+            "mean_ms": 2486.517,
+            "transfer_kbps": 6.84,
+            "time_taken_s": 12.433
+          },
+          "delta_hw": {
+            "hit": 12401276,
+            "miss": 520,
+            "hit_rate": 99.9958,
+            "refill": 520,
+            "spill": 600,
+            "fault": 0
+          }
+        },
+        "16": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.39,
+            "mean_ms": 2886.549,
+            "transfer_kbps": 22.52,
+            "time_taken_s": 14.433
+          },
+          "delta_hw": {
+            "hit": 45826596,
+            "miss": 840,
+            "hit_rate": 99.9982,
+            "refill": 840,
+            "spill": 960,
+            "fault": 0
+          }
+        },
+        "64": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.9,
+            "mean_ms": 4447.675,
+            "transfer_kbps": 57.78,
+            "time_taken_s": 22.238
+          },
+          "delta_hw": {
+            "hit": 179563536,
+            "miss": 1380,
+            "hit_rate": 99.9992,
+            "refill": 1380,
+            "spill": 1620,
+            "fault": 0
+          }
+        },
+        "128": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.61,
+            "mean_ms": 6532.022,
+            "transfer_kbps": 78.54,
+            "time_taken_s": 32.66
+          },
+          "delta_hw": {
+            "hit": 357817865,
+            "miss": 2100,
+            "hit_rate": 99.9994,
+            "refill": 2100,
+            "spill": 2500,
+            "fault": 0
+          }
+        }
+      },
+      "sw_stats": {
+        "mode": 2,
+        "calls": 553,
+        "bytes": 4420989,
+        "min_segs": 5,
+        "max_segs": 10,
+        "avg_segs_x100": 952,
+        "le8": 52,
+        "gt8": 501,
+        "hw_hit": 601015787,
+        "hw_miss": 6176,
+        "hw_refill": 6176,
+        "hw_spill": 7178,
+        "hw_fault": 0,
+        "tbl_len": 2
+      },
+      "hw_total": {
+        "hw_hit": 601015787,
+        "hw_miss": 6176,
+        "hit_rate": 99.99,
+        "hw_refill": 6176,
+        "hw_spill": 7178,
+        "hw_fault": 0,
+        "tbl_len": 2,
+        "ctl": 20
+      }
+    },
+    "3": {
+      "label": "12-seg spill (+4 mem)",
+      "sizes": {
+        "0": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.67,
+            "mean_ms": 2390.306,
+            "transfer_kbps": 0.41,
+            "time_taken_s": 11.952
+          },
+          "delta_hw": {
+            "hit": 1268296,
+            "miss": 820,
+            "hit_rate": 99.9354,
+            "refill": 820,
+            "spill": 980,
+            "fault": 0
+          }
+        },
+        "1": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.67,
+            "mean_ms": 2398.521,
+            "transfer_kbps": 2.08,
+            "time_taken_s": 11.993
+          },
+          "delta_hw": {
+            "hit": 4062736,
+            "miss": 820,
+            "hit_rate": 99.9798,
+            "refill": 820,
+            "spill": 980,
+            "fault": 0
+          }
+        },
+        "4": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.61,
+            "mean_ms": 2486.042,
+            "transfer_kbps": 6.84,
+            "time_taken_s": 12.43
+          },
+          "delta_hw": {
+            "hit": 12401276,
+            "miss": 780,
+            "hit_rate": 99.9937,
+            "refill": 780,
+            "spill": 940,
+            "fault": 0
+          }
+        },
+        "16": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.39,
+            "mean_ms": 2880.33,
+            "transfer_kbps": 22.57,
+            "time_taken_s": 14.402
+          },
+          "delta_hw": {
+            "hit": 45826596,
+            "miss": 1040,
+            "hit_rate": 99.9977,
+            "refill": 1040,
+            "spill": 1280,
+            "fault": 0
+          }
+        },
+        "64": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.9,
+            "mean_ms": 4455.784,
+            "transfer_kbps": 57.68,
+            "time_taken_s": 22.279
+          },
+          "delta_hw": {
+            "hit": 179563536,
+            "miss": 1700,
+            "hit_rate": 99.9991,
+            "refill": 1700,
+            "spill": 2180,
+            "fault": 0
+          }
+        },
+        "128": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.61,
+            "mean_ms": 6540.727,
+            "transfer_kbps": 78.43,
+            "time_taken_s": 32.704
+          },
+          "delta_hw": {
+            "hit": 357817874,
+            "miss": 2580,
+            "hit_rate": 99.9993,
+            "refill": 2580,
+            "spill": 3380,
+            "fault": 0
+          }
+        }
+      },
+      "sw_stats": {
+        "mode": 3,
+        "calls": 553,
+        "bytes": 4420989,
+        "min_segs": 5,
+        "max_segs": 12,
+        "avg_segs_x100": 1134,
+        "le8": 52,
+        "gt8": 501,
+        "hw_hit": 601015796,
+        "hw_miss": 7760,
+        "hw_refill": 7760,
+        "hw_spill": 9764,
+        "hw_fault": 0,
+        "tbl_len": 4
+      },
+      "hw_total": {
+        "hw_hit": 601015796,
+        "hw_miss": 7760,
+        "hit_rate": 99.99,
+        "hw_refill": 7760,
+        "hw_spill": 9764,
+        "hw_fault": 0,
+        "tbl_len": 4,
+        "ctl": 20
+      }
+    }
+  }
+}

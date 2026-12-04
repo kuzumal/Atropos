@@ -6510,6 +6510,28 @@ apps/apps.o: apps/apps.c include/openssl/err.h include/openssl/e_os2.h \
  include/openssl/srtp.h apps/apps.h e_os.h include/internal/nelem.h \
  include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
  include/openssl/ocsperr.h
+apps/asn1pars.o: apps/asn1pars.c apps/apps.h e_os.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/internal/nelem.h \
+ include/openssl/bio.h include/openssl/bioerr.h include/openssl/x509.h \
+ include/openssl/buffer.h include/openssl/buffererr.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h include/openssl/asn1t.h
 apps/bf_prefix.o: apps/bf_prefix.c include/openssl/bio.h \
  include/openssl/e_os2.h include/openssl/opensslconf.h \
  include/openssl/opensslv.h include/openssl/crypto.h \
@@ -6531,6 +6553,445 @@ apps/bf_prefix.o: apps/bf_prefix.c include/openssl/bio.h \
  include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
  include/openssl/x509v3.h include/openssl/x509v3err.h \
  include/openssl/ocsperr.h
+apps/ca.o: apps/ca.c include/openssl/conf.h include/openssl/bio.h \
+ include/openssl/e_os2.h include/openssl/opensslconf.h \
+ include/openssl/opensslv.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/openssl/bioerr.h \
+ include/openssl/lhash.h include/openssl/conferr.h include/openssl/err.h \
+ include/openssl/bn.h include/openssl/bnerr.h include/openssl/txt_db.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/objectserr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/ec.h include/openssl/ecerr.h \
+ include/openssl/rsa.h include/openssl/rsaerr.h include/openssl/dsa.h \
+ include/openssl/dh.h include/openssl/dherr.h include/openssl/dsaerr.h \
+ include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/pkcs7.h \
+ include/openssl/pkcs7err.h include/openssl/x509v3.h \
+ include/openssl/x509v3err.h include/openssl/ocsp.h \
+ include/openssl/ocsperr.h include/openssl/pem.h include/openssl/pemerr.h \
+ apps/apps.h e_os.h include/internal/nelem.h include/openssl/engine.h \
+ apps/progs.h
+apps/ciphers.o: apps/ciphers.c apps/apps.h e_os.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/internal/nelem.h \
+ include/openssl/bio.h include/openssl/bioerr.h include/openssl/x509.h \
+ include/openssl/buffer.h include/openssl/buffererr.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/ssl.h include/openssl/comp.h include/openssl/pem.h \
+ include/openssl/pemerr.h include/openssl/hmac.h include/openssl/async.h \
+ include/openssl/asyncerr.h include/openssl/ct.h include/openssl/cterr.h \
+ include/openssl/sslerr.h include/openssl/ssl2.h include/openssl/ssl3.h \
+ include/openssl/tls1.h include/openssl/dtls1.h include/openssl/srtp.h
+apps/cms.o: apps/cms.c apps/apps.h e_os.h include/openssl/opensslconf.h \
+ include/openssl/opensslv.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/pem.h \
+ include/openssl/pemerr.h include/openssl/err.h include/openssl/cms.h \
+ include/openssl/cmserr.h
+apps/crl.o: apps/crl.c apps/apps.h e_os.h include/openssl/opensslconf.h \
+ include/openssl/opensslv.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h
+apps/crl2p7.o: apps/crl2p7.c apps/apps.h e_os.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/internal/nelem.h \
+ include/openssl/bio.h include/openssl/bioerr.h include/openssl/x509.h \
+ include/openssl/buffer.h include/openssl/buffererr.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h
+apps/dgst.o: apps/dgst.c apps/apps.h e_os.h include/openssl/opensslconf.h \
+ include/openssl/opensslv.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h include/openssl/hmac.h
+apps/dhparam.o: apps/dhparam.c include/openssl/opensslconf.h \
+ include/openssl/opensslv.h apps/apps.h e_os.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h
+apps/dsa.o: apps/dsa.c include/openssl/opensslconf.h \
+ include/openssl/opensslv.h apps/apps.h e_os.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h
+apps/dsaparam.o: apps/dsaparam.c include/openssl/opensslconf.h \
+ include/openssl/opensslv.h apps/apps.h e_os.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h
+apps/ec.o: apps/ec.c include/openssl/opensslconf.h \
+ include/openssl/opensslv.h apps/apps.h e_os.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h
+apps/ecparam.o: apps/ecparam.c include/openssl/opensslconf.h \
+ include/openssl/opensslv.h apps/apps.h e_os.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h
+apps/enc.o: apps/enc.c apps/apps.h e_os.h include/openssl/opensslconf.h \
+ include/openssl/opensslv.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/rand.h include/openssl/randerr.h include/openssl/pem.h \
+ include/openssl/pemerr.h
+apps/errstr.o: apps/errstr.c apps/apps.h e_os.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/internal/nelem.h \
+ include/openssl/bio.h include/openssl/bioerr.h include/openssl/x509.h \
+ include/openssl/buffer.h include/openssl/buffererr.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/ssl.h include/openssl/comp.h include/openssl/pem.h \
+ include/openssl/pemerr.h include/openssl/hmac.h include/openssl/async.h \
+ include/openssl/asyncerr.h include/openssl/ct.h include/openssl/cterr.h \
+ include/openssl/sslerr.h include/openssl/ssl2.h include/openssl/ssl3.h \
+ include/openssl/tls1.h include/openssl/dtls1.h include/openssl/srtp.h
+apps/gendsa.o: apps/gendsa.c include/openssl/opensslconf.h \
+ include/openssl/opensslv.h apps/apps.h e_os.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h
+apps/genpkey.o: apps/genpkey.c apps/apps.h e_os.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/internal/nelem.h \
+ include/openssl/bio.h include/openssl/bioerr.h include/openssl/x509.h \
+ include/openssl/buffer.h include/openssl/buffererr.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/pem.h \
+ include/openssl/pemerr.h include/openssl/err.h
+apps/genrsa.o: apps/genrsa.c include/openssl/opensslconf.h \
+ include/openssl/opensslv.h apps/apps.h e_os.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h include/openssl/rand.h \
+ include/openssl/randerr.h
+apps/nseq.o: apps/nseq.c apps/apps.h e_os.h include/openssl/opensslconf.h \
+ include/openssl/opensslv.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/pem.h \
+ include/openssl/pemerr.h include/openssl/err.h
+apps/ocsp.o: apps/ocsp.c include/openssl/opensslconf.h \
+ include/openssl/opensslv.h apps/apps.h e_os.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/internal/sockets.h \
+ include/openssl/err.h include/openssl/ssl.h include/openssl/comp.h \
+ include/openssl/pem.h include/openssl/pemerr.h include/openssl/hmac.h \
+ include/openssl/async.h include/openssl/asyncerr.h include/openssl/ct.h \
+ include/openssl/cterr.h include/openssl/sslerr.h include/openssl/ssl2.h \
+ include/openssl/ssl3.h include/openssl/tls1.h include/openssl/dtls1.h \
+ include/openssl/srtp.h include/openssl/rand.h include/openssl/randerr.h
+apps/openssl.o: apps/openssl.c include/internal/cryptlib.h \
+ include/openssl/crypto.h include/openssl/e_os2.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/bio.h \
+ include/openssl/bioerr.h include/openssl/err.h include/openssl/lhash.h \
+ include/internal/nelem.h include/openssl/conf.h \
+ include/openssl/conferr.h include/openssl/x509.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/pkcs7.h \
+ include/openssl/pkcs7err.h include/openssl/pem.h \
+ include/openssl/pemerr.h include/openssl/ssl.h include/openssl/comp.h \
+ include/openssl/hmac.h include/openssl/async.h \
+ include/openssl/asyncerr.h include/openssl/ct.h include/openssl/cterr.h \
+ include/openssl/sslerr.h include/openssl/ssl2.h include/openssl/ssl3.h \
+ include/openssl/tls1.h include/openssl/dtls1.h include/openssl/srtp.h \
+ apps/apps.h e_os.h include/openssl/txt_db.h include/openssl/engine.h \
+ include/openssl/ocsp.h include/openssl/x509v3.h \
+ include/openssl/x509v3err.h include/openssl/ocsperr.h apps/progs.h
 apps/opt.o: apps/opt.c apps/apps.h e_os.h include/openssl/opensslconf.h \
  include/openssl/opensslv.h include/openssl/e_os2.h \
  include/openssl/crypto.h include/openssl/safestack.h \
@@ -6552,6 +7013,294 @@ apps/opt.o: apps/opt.c apps/apps.h e_os.h include/openssl/opensslconf.h \
  include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
  include/openssl/x509v3.h include/openssl/x509v3err.h \
  include/openssl/ocsperr.h
+apps/passwd.o: apps/passwd.c apps/apps.h e_os.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/internal/nelem.h \
+ include/openssl/bio.h include/openssl/bioerr.h include/openssl/x509.h \
+ include/openssl/buffer.h include/openssl/buffererr.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/rand.h include/openssl/randerr.h include/openssl/des.h \
+ include/openssl/md5.h
+apps/pkcs12.o: apps/pkcs12.c include/openssl/opensslconf.h \
+ include/openssl/opensslv.h apps/apps.h e_os.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h include/openssl/pkcs12.h \
+ include/openssl/pkcs12err.h
+apps/pkcs7.o: apps/pkcs7.c apps/apps.h e_os.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/internal/nelem.h \
+ include/openssl/bio.h include/openssl/bioerr.h include/openssl/x509.h \
+ include/openssl/buffer.h include/openssl/buffererr.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h
+apps/pkcs8.o: apps/pkcs8.c apps/apps.h e_os.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/internal/nelem.h \
+ include/openssl/bio.h include/openssl/bioerr.h include/openssl/x509.h \
+ include/openssl/buffer.h include/openssl/buffererr.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/pem.h \
+ include/openssl/pemerr.h include/openssl/err.h include/openssl/pkcs12.h \
+ include/openssl/pkcs12err.h
+apps/pkey.o: apps/pkey.c apps/apps.h e_os.h include/openssl/opensslconf.h \
+ include/openssl/opensslv.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/pem.h \
+ include/openssl/pemerr.h include/openssl/err.h
+apps/pkeyparam.o: apps/pkeyparam.c apps/apps.h e_os.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/internal/nelem.h \
+ include/openssl/bio.h include/openssl/bioerr.h include/openssl/x509.h \
+ include/openssl/buffer.h include/openssl/buffererr.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/pem.h \
+ include/openssl/pemerr.h include/openssl/err.h
+apps/pkeyutl.o: apps/pkeyutl.c apps/apps.h e_os.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/internal/nelem.h \
+ include/openssl/bio.h include/openssl/bioerr.h include/openssl/x509.h \
+ include/openssl/buffer.h include/openssl/buffererr.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h
+apps/prime.o: apps/prime.c apps/apps.h e_os.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/internal/nelem.h \
+ include/openssl/bio.h include/openssl/bioerr.h include/openssl/x509.h \
+ include/openssl/buffer.h include/openssl/buffererr.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h
+apps/rand.o: apps/rand.c apps/apps.h e_os.h include/openssl/opensslconf.h \
+ include/openssl/opensslv.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/rand.h include/openssl/randerr.h
+apps/rehash.o: apps/rehash.c apps/apps.h e_os.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/internal/nelem.h \
+ include/openssl/bio.h include/openssl/bioerr.h include/openssl/x509.h \
+ include/openssl/buffer.h include/openssl/buffererr.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/internal/o_dir.h \
+ include/openssl/pem.h include/openssl/pemerr.h
+apps/req.o: apps/req.c apps/apps.h e_os.h include/openssl/opensslconf.h \
+ include/openssl/opensslv.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h
+apps/rsa.o: apps/rsa.c include/openssl/opensslconf.h \
+ include/openssl/opensslv.h apps/apps.h e_os.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h
+apps/rsautl.o: apps/rsautl.c include/openssl/opensslconf.h \
+ include/openssl/opensslv.h apps/apps.h e_os.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h
 apps/s_cb.o: apps/s_cb.c apps/apps.h e_os.h include/openssl/opensslconf.h \
  include/openssl/opensslv.h include/openssl/e_os2.h \
  include/openssl/crypto.h include/openssl/safestack.h \
@@ -6579,6 +7328,63 @@ apps/s_cb.o: apps/s_cb.c apps/apps.h e_os.h include/openssl/opensslconf.h \
  include/openssl/cterr.h include/openssl/sslerr.h include/openssl/ssl2.h \
  include/openssl/ssl3.h include/openssl/tls1.h include/openssl/dtls1.h \
  include/openssl/srtp.h apps/s_apps.h
+apps/s_client.o: apps/s_client.c e_os.h include/openssl/opensslconf.h \
+ include/openssl/opensslv.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h apps/apps.h include/openssl/bio.h \
+ include/openssl/bioerr.h include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/ssl.h \
+ include/openssl/comp.h include/openssl/pem.h include/openssl/pemerr.h \
+ include/openssl/hmac.h include/openssl/async.h \
+ include/openssl/asyncerr.h include/openssl/ct.h include/openssl/cterr.h \
+ include/openssl/sslerr.h include/openssl/ssl2.h include/openssl/ssl3.h \
+ include/openssl/tls1.h include/openssl/dtls1.h include/openssl/srtp.h \
+ include/openssl/err.h include/openssl/rand.h include/openssl/randerr.h \
+ include/openssl/srp.h apps/s_apps.h apps/timeouts.h \
+ include/internal/sockets.h
+apps/s_server.o: apps/s_server.c include/openssl/e_os2.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/async.h include/openssl/asyncerr.h \
+ include/openssl/symhacks.h include/openssl/ssl.h include/openssl/comp.h \
+ include/openssl/bio.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/bioerr.h include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h include/openssl/pem.h \
+ include/openssl/pemerr.h include/openssl/hmac.h include/openssl/ct.h \
+ include/openssl/cterr.h include/openssl/sslerr.h include/openssl/ssl2.h \
+ include/openssl/ssl3.h include/openssl/tls1.h include/openssl/dtls1.h \
+ include/openssl/srtp.h apps/apps.h e_os.h include/internal/nelem.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/rand.h include/openssl/randerr.h include/openssl/srp.h \
+ apps/s_apps.h apps/timeouts.h include/internal/sockets.h
 apps/s_socket.o: apps/s_socket.c include/openssl/opensslconf.h \
  include/openssl/opensslv.h apps/apps.h e_os.h include/openssl/e_os2.h \
  include/openssl/crypto.h include/openssl/safestack.h \
@@ -6606,6 +7412,265 @@ apps/s_socket.o: apps/s_socket.c include/openssl/opensslconf.h \
  include/openssl/sslerr.h include/openssl/ssl2.h include/openssl/ssl3.h \
  include/openssl/tls1.h include/openssl/dtls1.h include/openssl/srtp.h \
  include/internal/sockets.h include/openssl/err.h
+apps/s_time.o: apps/s_time.c include/openssl/opensslconf.h \
+ include/openssl/opensslv.h apps/apps.h e_os.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/ssl.h \
+ include/openssl/comp.h include/openssl/pem.h include/openssl/pemerr.h \
+ include/openssl/hmac.h include/openssl/async.h \
+ include/openssl/asyncerr.h include/openssl/ct.h include/openssl/cterr.h \
+ include/openssl/sslerr.h include/openssl/ssl2.h include/openssl/ssl3.h \
+ include/openssl/tls1.h include/openssl/dtls1.h include/openssl/srtp.h \
+ apps/s_apps.h include/openssl/err.h include/internal/sockets.h
+apps/sess_id.o: apps/sess_id.c apps/apps.h e_os.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/internal/nelem.h \
+ include/openssl/bio.h include/openssl/bioerr.h include/openssl/x509.h \
+ include/openssl/buffer.h include/openssl/buffererr.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h include/openssl/ssl.h \
+ include/openssl/comp.h include/openssl/hmac.h include/openssl/async.h \
+ include/openssl/asyncerr.h include/openssl/ct.h include/openssl/cterr.h \
+ include/openssl/sslerr.h include/openssl/ssl2.h include/openssl/ssl3.h \
+ include/openssl/tls1.h include/openssl/dtls1.h include/openssl/srtp.h
+apps/smime.o: apps/smime.c apps/apps.h e_os.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/internal/nelem.h \
+ include/openssl/bio.h include/openssl/bioerr.h include/openssl/x509.h \
+ include/openssl/buffer.h include/openssl/buffererr.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/pem.h \
+ include/openssl/pemerr.h include/openssl/err.h
+apps/speed.o: apps/speed.c apps/apps.h e_os.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/internal/nelem.h \
+ include/openssl/bio.h include/openssl/bioerr.h include/openssl/x509.h \
+ include/openssl/buffer.h include/openssl/buffererr.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/rand.h \
+ include/openssl/randerr.h include/openssl/err.h include/openssl/async.h \
+ include/openssl/asyncerr.h include/openssl/des.h include/openssl/aes.h \
+ include/openssl/camellia.h include/openssl/mdc2.h include/openssl/md4.h \
+ include/openssl/md5.h include/openssl/hmac.h include/openssl/ripemd.h \
+ include/openssl/whrlpool.h include/openssl/rc4.h include/openssl/rc2.h \
+ include/openssl/idea.h include/openssl/seed.h include/openssl/blowfish.h \
+ include/openssl/cast.h apps/./testrsa.h apps/./testdsa.h \
+ include/openssl/modes.h
+apps/spkac.o: apps/spkac.c apps/apps.h e_os.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/internal/nelem.h \
+ include/openssl/bio.h include/openssl/bioerr.h include/openssl/x509.h \
+ include/openssl/buffer.h include/openssl/buffererr.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h
+apps/srp.o: apps/srp.c include/openssl/opensslconf.h \
+ include/openssl/opensslv.h include/openssl/conf.h include/openssl/bio.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/openssl/bioerr.h \
+ include/openssl/lhash.h include/openssl/conferr.h include/openssl/err.h \
+ include/openssl/txt_db.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/srp.h include/openssl/bn.h \
+ include/openssl/bnerr.h apps/apps.h e_os.h include/internal/nelem.h \
+ include/openssl/x509.h include/openssl/evp.h include/openssl/evperr.h \
+ include/openssl/objects.h include/openssl/obj_mac.h \
+ include/openssl/asn1.h include/openssl/asn1err.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/pkcs7.h \
+ include/openssl/pkcs7err.h include/openssl/engine.h \
+ include/openssl/ocsp.h include/openssl/x509v3.h \
+ include/openssl/x509v3err.h include/openssl/ocsperr.h apps/progs.h
+apps/storeutl.o: apps/storeutl.c include/openssl/opensslconf.h \
+ include/openssl/opensslv.h apps/apps.h e_os.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h include/openssl/store.h \
+ include/openssl/storeerr.h
+apps/ts.o: apps/ts.c include/openssl/opensslconf.h \
+ include/openssl/opensslv.h apps/apps.h e_os.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h include/openssl/rand.h \
+ include/openssl/randerr.h include/openssl/ts.h include/openssl/tserr.h
+apps/verify.o: apps/verify.c apps/apps.h e_os.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/internal/nelem.h \
+ include/openssl/bio.h include/openssl/bioerr.h include/openssl/x509.h \
+ include/openssl/buffer.h include/openssl/buffererr.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h
+apps/version.o: apps/version.c apps/apps.h e_os.h \
+ include/openssl/opensslconf.h include/openssl/opensslv.h \
+ include/openssl/e_os2.h include/openssl/crypto.h \
+ include/openssl/safestack.h include/openssl/stack.h \
+ include/openssl/ossl_typ.h include/openssl/cryptoerr.h \
+ include/openssl/symhacks.h include/internal/nelem.h \
+ include/openssl/bio.h include/openssl/bioerr.h include/openssl/x509.h \
+ include/openssl/buffer.h include/openssl/buffererr.h \
+ include/openssl/evp.h include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/rc4.h \
+ include/openssl/des.h include/openssl/idea.h include/openssl/blowfish.h
+apps/x509.o: apps/x509.c apps/apps.h e_os.h include/openssl/opensslconf.h \
+ include/openssl/opensslv.h include/openssl/e_os2.h \
+ include/openssl/crypto.h include/openssl/safestack.h \
+ include/openssl/stack.h include/openssl/ossl_typ.h \
+ include/openssl/cryptoerr.h include/openssl/symhacks.h \
+ include/internal/nelem.h include/openssl/bio.h include/openssl/bioerr.h \
+ include/openssl/x509.h include/openssl/buffer.h \
+ include/openssl/buffererr.h include/openssl/evp.h \
+ include/openssl/evperr.h include/openssl/objects.h \
+ include/openssl/obj_mac.h include/openssl/asn1.h \
+ include/openssl/asn1err.h include/openssl/bn.h include/openssl/bnerr.h \
+ include/openssl/objectserr.h include/openssl/ec.h \
+ include/openssl/ecerr.h include/openssl/rsa.h include/openssl/rsaerr.h \
+ include/openssl/dsa.h include/openssl/dh.h include/openssl/dherr.h \
+ include/openssl/dsaerr.h include/openssl/sha.h include/openssl/x509err.h \
+ include/openssl/x509_vfy.h include/openssl/lhash.h \
+ include/openssl/pkcs7.h include/openssl/pkcs7err.h \
+ include/openssl/conf.h include/openssl/conferr.h \
+ include/openssl/txt_db.h include/openssl/engine.h include/openssl/ocsp.h \
+ include/openssl/x509v3.h include/openssl/x509v3err.h \
+ include/openssl/ocsperr.h apps/progs.h include/openssl/err.h \
+ include/openssl/pem.h include/openssl/pemerr.h
 crypto/aes/aes_cbc.o: crypto/aes/aes_cbc.c include/openssl/aes.h \
  include/openssl/opensslconf.h include/openssl/opensslv.h \
  include/openssl/modes.h

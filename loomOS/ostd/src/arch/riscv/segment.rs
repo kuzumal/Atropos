@@ -169,3 +169,13 @@ pub fn read_stats() -> SegStats {
         ctl: csrr!(0x5C0),
     }
 }
+
+/// Reset hardware segment isolation performance counters to 0.
+#[inline]
+pub fn reset_stats() {
+    csrw!(0x5E0, 0u64);
+    csrw!(0x5E1, 0u64);
+    csrw!(0x5E2, 0u64);
+    csrw!(0x5E3, 0u64);
+    csrw!(0x5E4, 0u64);
+}

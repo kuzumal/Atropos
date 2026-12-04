@@ -136,6 +136,8 @@ $(INITRAMFS)/usr/local:
 		cp -f $(NGINX_OVERLAY)/conf/* $@/nginx/conf/; \
 		if [ -f $(NGINX_OVERLAY)/html/index.html ]; then cp -f $(NGINX_OVERLAY)/html/index.html $@/nginx/html/; fi; \
 		if [ -f $(NGINX_OVERLAY)/start_erim_nginx.sh ]; then cp -f $(NGINX_OVERLAY)/start_erim_nginx.sh $@/nginx/ && chmod +x $@/nginx/start_erim_nginx.sh; fi; \
+		if [ -f $(NGINX_OVERLAY)/seg_stat ]; then cp -f $(NGINX_OVERLAY)/seg_stat $@/nginx/ && chmod +x $@/nginx/seg_stat; fi; \
+		if [ -f $(NGINX_OVERLAY)/seg_security_test ]; then cp -f $(NGINX_OVERLAY)/seg_security_test $@/nginx/ && chmod +x $@/nginx/seg_security_test; fi; \
 	fi
 
 .PHONY: $(INITRAMFS)/test

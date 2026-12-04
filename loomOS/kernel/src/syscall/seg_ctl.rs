@@ -12,6 +12,7 @@ const SEG_OP_CLEAR_ALL: u64 = 2;
 const SEG_OP_SET_ENABLE: u64 = 3;
 const SEG_OP_GET_STATS: u64 = 4;
 const SEG_OP_READ_SLOT: u64 = 5;
+const SEG_OP_RESET_STATS: u64 = 6;
 
 #[derive(Debug, Default, Clone, Copy, Pod)]
 #[repr(C)]
@@ -140,6 +141,10 @@ pub fn sys_seg_ctl(
                     meta: entry.meta,
                 };
                 ctx.user_space().write_val(a2 as Vaddr, &out)?;
+                Ok(SyscallReturn::Return(0))
+            }
+            SEG_OP_RESET_STATS => {
+                segment::reset_stats();
                 Ok(SyscallReturn::Return(0))
             }
             _ => return_errno_with_message!(Errno::EINVAL, "unknown seg_ctl op"),

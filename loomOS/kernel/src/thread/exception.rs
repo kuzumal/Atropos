@@ -56,6 +56,30 @@ pub fn handle_exception(ctx: &Context, context: &UserContext) {
         }
     }
 
+    #[cfg(target_arch = "riscv64")]
+    {
+        use riscv::register::scause::Exception;
+        if matches!(
+            trap_info.code,
+            Exception::InstructionFault | Exception::LoadFault | Exception::StoreFault
+        ) {
+            let ctl = ostd::arch::riscv::segment::read_ctl();
+            if (ctl & ostd::arch::riscv::segment::SEG_CTL_EN) != 0 {
+                ostd::arch::riscv::segment::write_ctl(
+                    ctl & !ostd::arch::riscv::segment::SEG_CTL_EN,
+                );
+                ostd::early_println!(
+                    "[seg-fault] pid={} exc={:?} addr=0x{:x} sepc=0x{:x} fcode={}",
+                    ctx.process.pid(),
+                    trap_info.code,
+                    trap_info.page_fault_addr,
+                    context.instruction_pointer(),
+                    (ctl >> 16) & 0xff,
+                );
+            }
+        }
+    }
+
     generate_fault_signal(trap_info, ctx);
 }
 

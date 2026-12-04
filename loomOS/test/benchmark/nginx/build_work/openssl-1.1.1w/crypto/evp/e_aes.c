@@ -3063,8 +3063,207 @@ static int aes_gcm_init_key(EVP_CIPHER_CTX *ctx, const unsigned char *key,
  * and verify tag.
  */
 
+#if defined(__riscv) && (__riscv_xlen == 64)
+#include <stdlib.h>
+#include <stdio.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include "/home/qxh/Atropos/loomOS/test/benchmark/segment/seg_iso.h"
+
+extern char __executable_start[];
+extern char _edata[];
+
+static int erim_seg_inited = 0;
+static int erim_seg_mode = 0; /* 0=off, 1=real 5-seg, 2=10-seg spill, 3=12-seg spill */
+static uint64_t erim_seg_calls = 0;
+static uint64_t erim_seg_total_bytes = 0;
+static uint64_t erim_seg_sum_segs = 0;
+static uint64_t erim_seg_min_segs = 999;
+static uint64_t erim_seg_max_segs = 0;
+static uint64_t erim_seg_calls_le8 = 0;
+static uint64_t erim_seg_calls_gt8 = 0;
+
+static void erim_seg_dump_stats(void)
+{
+    struct seg_stats st;
+    int fd;
+    char buf[512];
+    int n;
+
+    if (erim_seg_mode <= 0)
+        return;
+
+    seg_user_get_stats(&st);
+    {
+        struct seg_stats sys_st;
+        if (seg_sys_get_stats(&sys_st) == 0)
+            st = sys_st;
+    }
+
+    n = snprintf(buf, sizeof(buf),
+        "mode=%d calls=%llu bytes=%llu min_segs=%llu max_segs=%llu avg_segs_x100=%llu "
+        "le8=%llu gt8=%llu hw_hit=%llu hw_miss=%llu hw_refill=%llu hw_spill=%llu hw_fault=%llu tbl_len=%llu\n",
+        erim_seg_mode,
+        (unsigned long long)erim_seg_calls,
+        (unsigned long long)erim_seg_total_bytes,
+        (unsigned long long)(erim_seg_calls ? erim_seg_min_segs : 0),
+        (unsigned long long)erim_seg_max_segs,
+        (unsigned long long)(erim_seg_calls ? (erim_seg_sum_segs * 100ULL) / erim_seg_calls : 0),
+        (unsigned long long)erim_seg_calls_le8,
+        (unsigned long long)erim_seg_calls_gt8,
+        (unsigned long long)st.hit,
+        (unsigned long long)st.miss,
+        (unsigned long long)st.refill,
+        (unsigned long long)st.spill,
+        (unsigned long long)st.fault,
+        (unsigned long long)st.tbl_len);
+
+    fd = open("/tmp/nginx_seg_stats.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd >= 0 && n > 0) {
+        (void)write(fd, buf, (size_t)n);
+        close(fd);
+    }
+}
+
+static void erim_seg_lazy_init(void)
+{
+    const char *env;
+    if (erim_seg_inited)
+        return;
+    erim_seg_inited = 1;
+    env = getenv("ERIM_SEG_MODE");
+    if (env && env[0] >= '0' && env[0] <= '3') {
+        erim_seg_mode = env[0] - '0';
+    } else {
+        char mbuf[8];
+        int mfd = open("/tmp/erim_seg_mode", O_RDONLY);
+        if (mfd >= 0) {
+            ssize_t r = read(mfd, mbuf, sizeof(mbuf) - 1);
+            close(mfd);
+            if (r > 0 && mbuf[0] >= '0' && mbuf[0] <= '3')
+                erim_seg_mode = mbuf[0] - '0';
+        }
+    }
+    if (erim_seg_mode > 0) {
+        /* Pin to CPU 0 so per-hart SegmentUnit CSRs stay consistent on SMP */
+        seg_pin_cpu0();
+        /* Enable protected physical spill table + direct user CSR fast switching */
+        seg_sys_clear_all();
+        seg_sys_reset_stats();
+        seg_sys_set_enable(SEG_CTL_TBL_EN | SEG_CTL_USER_CFG);
+        atexit(erim_seg_dump_stats);
+    }
+}
+
+static int __attribute__((noinline))
+aes_gcm_tls_cipher_inner(EVP_CIPHER_CTX *ctx, unsigned char *out,
+                         const unsigned char *in, size_t len);
+
 static int aes_gcm_tls_cipher(EVP_CIPHER_CTX *ctx, unsigned char *out,
                               const unsigned char *in, size_t len)
+{
+    int mode;
+    int rv;
+    uint64_t sp_now, code_base, code_len, stack_base, stack_len;
+    unsigned seg_count = 0;
+    EVP_AES_GCM_CTX *gctx;
+
+    if (!erim_seg_inited)
+        erim_seg_lazy_init();
+    mode = erim_seg_mode;
+    if (mode <= 0)
+        return aes_gcm_tls_cipher_inner(ctx, out, in, len);
+
+    gctx = EVP_C_DATA(EVP_AES_GCM_CTX, ctx);
+    code_base = (uint64_t)(uintptr_t)__executable_start;
+    code_len  = (uint64_t)((uintptr_t)_edata - (uintptr_t)__executable_start);
+    __asm__ __volatile__("mv %0, sp" : "=r"(sp_now));
+    stack_base = (sp_now > 16384ULL) ? (sp_now - 16384ULL) : 0ULL;
+    stack_len  = 20480ULL;
+
+    /* 1-cycle teardown of previous invocation's segments */
+    seg_user_clear_all();
+
+    /* Slot 0 (pinned): shared RO/RX code + rodata + got */
+    seg_user_set_slot(0, code_base, code_len, SEG_PERM_RX | SEG_PERM_L);
+    /* Slot 1 (pinned): private execution stack window */
+    seg_user_set_slot(1, stack_base, stack_len, SEG_PERM_RW | SEG_PERM_L);
+    /* Slot 2: sub-page EVP_CIPHER_CTX */
+    seg_user_set_slot(2, (uint64_t)(uintptr_t)ctx, sizeof(*ctx), SEG_PERM_RW);
+    /* Slot 3: sub-page EVP_AES_GCM_CTX (AES-128 round keys + GCM H-table) */
+    seg_user_set_slot(3, (uint64_t)(uintptr_t)gctx, sizeof(*gctx), SEG_PERM_RW);
+    seg_count = 4;
+
+    /* Optional separate IV buffer if heap-allocated outside ctx/gctx */
+    if (gctx->iv != NULL &&
+        ((uintptr_t)gctx->iv < (uintptr_t)ctx ||
+         (uintptr_t)gctx->iv >= (uintptr_t)(ctx + 1)) &&
+        ((uintptr_t)gctx->iv < (uintptr_t)gctx ||
+         (uintptr_t)gctx->iv >= (uintptr_t)(gctx + 1))) {
+        seg_user_insert((uint64_t)(uintptr_t)gctx->iv, (uint64_t)gctx->ivlen, SEG_PERM_RW);
+        seg_count++;
+    }
+
+    /* Transfer I/O TLS record buffer [out, out+len) */
+    if (out != NULL && len > 0) {
+        if (mode == 1 || len < 128) {
+            /* Real ERIM case: 1 contiguous TLS record buffer => 5 total segments (<= 8 HW slots) */
+            seg_user_insert((uint64_t)(uintptr_t)out, (uint64_t)len, SEG_PERM_RW);
+            seg_count++;
+        } else {
+            /* Overflow/spill stress: split [out, out+len) into 6 (mode=2 => 10 segs)
+             * or 8 (mode=3 => 12 segs) 16-byte-aligned sub-segments via seg_user_insert(),
+             * forcing hardware spill to memory segment table and real walk refills! */
+            unsigned n_chunks = (mode == 2) ? 6U : 8U;
+            uintptr_t cur = (uintptr_t)out;
+            uintptr_t end = cur + (uintptr_t)len;
+            size_t step = (len / n_chunks) & ~(size_t)7;
+            if (step < 16) step = 16;
+            for (unsigned c = 0; c < n_chunks && cur < end; c++) {
+                uintptr_t next;
+                if (c == n_chunks - 1 || cur + step >= end) {
+                    next = end;
+                } else {
+                    /* Align internal boundary to natural 8-byte address so no
+                     * aligned 1/2/4/8B load/store can straddle two sub-segments. */
+                    next = (cur + step) & ~(uintptr_t)7ULL;
+                    if (next <= cur) next = (cur + 8ULL) & ~(uintptr_t)7ULL;
+                    if (next > end) next = end;
+                }
+                seg_user_insert((uint64_t)cur, (uint64_t)(next - cur), SEG_PERM_RW);
+                seg_count++;
+                cur = next;
+            }
+        }
+    }
+
+    /* Enter isolated hardware segment compartment */
+    seg_user_set_en(1);
+    rv = aes_gcm_tls_cipher_inner(ctx, out, in, len);
+    /* Exit isolated compartment back to untrusted Nginx */
+    seg_user_set_en(0);
+
+    erim_seg_calls++;
+    erim_seg_total_bytes += (uint64_t)len;
+    erim_seg_sum_segs += (uint64_t)seg_count;
+    if (seg_count < erim_seg_min_segs) erim_seg_min_segs = seg_count;
+    if (seg_count > erim_seg_max_segs) erim_seg_max_segs = seg_count;
+    if (seg_count <= 8) erim_seg_calls_le8++;
+    else erim_seg_calls_gt8++;
+
+    if ((erim_seg_calls & 31ULL) == 0ULL || erim_seg_calls <= 4ULL)
+        erim_seg_dump_stats();
+
+    return rv;
+}
+
+static int __attribute__((noinline))
+aes_gcm_tls_cipher_inner(EVP_CIPHER_CTX *ctx, unsigned char *out,
+                         const unsigned char *in, size_t len)
+#else
+static int aes_gcm_tls_cipher(EVP_CIPHER_CTX *ctx, unsigned char *out,
+                              const unsigned char *in, size_t len)
+#endif
 {
     EVP_AES_GCM_CTX *gctx = EVP_C_DATA(EVP_AES_GCM_CTX,ctx);
     int rv = -1;
