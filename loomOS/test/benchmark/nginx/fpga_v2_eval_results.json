@@ -1,0 +1,799 @@
+{
+  "seg_security_test": {
+    "passed": true,
+    "output": "\n=== AtroposV1 Sub-Page TLS Key Isolation Security Test ===\n\nSame 4KB page check: &conn_a_key=0x19040 &conn_b_key=0x190c0 (page_diff=0)\n\n[1] Benign Conn A work: exited=1 code=0 hw_hit=23 hw_miss=0 hw_fault=0\n\n[user] unexpected exception=LoadFault sepc=0x1045c sp=0x7ffffff39d70 stval=0x190c0 sstatus=0x8000000200006000\n\n[seg-fault] pid=4 exc=LoadFault addr=0x190c0 sepc=0x1045c fcode=1\n\n[2] Heartbleed same-page Conn B key read: signaled=1 sig=7 hw_fault=1 (expected sig=7 SIGBUS)\n\n[user] unexpected exception=StoreFault sepc=0x1049c sp=0x7ffffff39d70 stval=0x19140 sstatus=0x8000000200006000\n\n[seg-fault] pid=5 exc=StoreFault addr=0x19140 sepc=0x1049c fcode=5\n\n[3] Unauthorized RO key write: signaled=1 sig=7 hw_fault=2 (expected sig=7 SIGBUS)\n\n=== SECURITY TEST RESULT: ALL 3/3 PASSED ===\n"
+  },
+  "sec_sched_fpga_test": {
+    "passed": true,
+    "output": "\n=== AtroposV2 Live FPGA Temporal Security Scheduling Verification ===\n\n[1] Policy 1 (Move Semantic + LLC MoveCache): PASS (st2=0x100000101 st3=0x100000000 st4=0x0)\n\n[2] Policy 2 (Reentry Control + cooldown): PASS\n\n[3] Policy 3 (U-mode btb.flush 0x3400000b): PASS (delta_flushes=8)\n\n[user] unexpected exception=Breakpoint sepc=0x10740 sp=0x7ffffff39c80 stval=0x10744 sstatus=0x8000000200006000\n\n[sec-preempt] pid=7 sepc=0x10740 nonret_preempts=1\n\n[4] Policy 4 (Non-return infinite loop preempt): PASS (signaled=1 sig=5 preempts=1)\n\n[user] unexpected exception=Breakpoint sepc=0x10734 sp=0x7ffffff39c80 stval=0x7ffffff39c88 sstatus=0x8000000200006000\n\n[sec-preempt] pid=8 sepc=0x10734 nonret_preempts=2\n\n[5] Policy 4 Hardening (U-mode disarm blocked): PASS (signaled=1 sig=5 preempts=2)\n\n[counters] move_ok=3 move_conflict=1 reentry_ok=3 reentry_block=2 btb_flush=8 nonret_preempt=2 cache_hit=10 cache_refill=2\n\n=== ATROPOSV2 FPGA SECURITY RESULT: ALL 5/5 PASSED ===\n"
+  },
+  "modes": {
+    "0": {
+      "label": "No-Security Baseline",
+      "sizes": {
+        "0": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.69,
+            "mean_ms": 2366.972,
+            "transfer_kbps": 0.41,
+            "time_taken_s": 11.835
+          },
+          "delta_hw": {
+            "hw_hit": 0,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 0,
+            "move_conflict": 0,
+            "reentry_ok": 0,
+            "reentry_block": 0,
+            "btb_flush": 0,
+            "nonret_preempt": 0,
+            "cache_hit": 0,
+            "cache_refill": 0
+          }
+        },
+        "1": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.7,
+            "mean_ms": 2358.293,
+            "transfer_kbps": 2.12,
+            "time_taken_s": 11.791
+          },
+          "delta_hw": {
+            "hw_hit": 0,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 0,
+            "move_conflict": 0,
+            "reentry_ok": 0,
+            "reentry_block": 0,
+            "btb_flush": 0,
+            "nonret_preempt": 0,
+            "cache_hit": 0,
+            "cache_refill": 0
+          }
+        },
+        "4": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.63,
+            "mean_ms": 2460.04,
+            "transfer_kbps": 6.91,
+            "time_taken_s": 12.3
+          },
+          "delta_hw": {
+            "hw_hit": 0,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 0,
+            "move_conflict": 0,
+            "reentry_ok": 0,
+            "reentry_block": 0,
+            "btb_flush": 0,
+            "nonret_preempt": 0,
+            "cache_hit": 0,
+            "cache_refill": 0
+          }
+        },
+        "16": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.41,
+            "mean_ms": 2835.868,
+            "transfer_kbps": 22.92,
+            "time_taken_s": 14.179
+          },
+          "delta_hw": {
+            "hw_hit": 0,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 0,
+            "move_conflict": 0,
+            "reentry_ok": 0,
+            "reentry_block": 0,
+            "btb_flush": 0,
+            "nonret_preempt": 0,
+            "cache_hit": 0,
+            "cache_refill": 0
+          }
+        },
+        "64": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.91,
+            "mean_ms": 4385.74,
+            "transfer_kbps": 58.6,
+            "time_taken_s": 21.929
+          },
+          "delta_hw": {
+            "hw_hit": 0,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 0,
+            "move_conflict": 0,
+            "reentry_ok": 0,
+            "reentry_block": 0,
+            "btb_flush": 0,
+            "nonret_preempt": 0,
+            "cache_hit": 0,
+            "cache_refill": 0
+          }
+        },
+        "128": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.61,
+            "mean_ms": 6517.273,
+            "transfer_kbps": 78.72,
+            "time_taken_s": 32.586
+          },
+          "delta_hw": {
+            "hw_hit": 0,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 0,
+            "move_conflict": 0,
+            "reentry_ok": 0,
+            "reentry_block": 0,
+            "btb_flush": 0,
+            "nonret_preempt": 0,
+            "cache_hit": 0,
+            "cache_refill": 0
+          }
+        }
+      },
+      "sw_stats": {},
+      "hw_total": {
+        "hw_hit": 0,
+        "hw_miss": 0,
+        "hit_rate": 100.0,
+        "hw_refill": 0,
+        "hw_spill": 0,
+        "hw_fault": 0,
+        "move_ok": 0,
+        "move_conflict": 0,
+        "reentry_ok": 0,
+        "reentry_block": 0,
+        "btb_flush": 0,
+        "nonret_preempt": 0,
+        "cache_hit": 0,
+        "cache_refill": 0
+      }
+    },
+    "4": {
+      "label": "Conventional Full-Security (Spatial+OS)",
+      "sizes": {
+        "0": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.69,
+            "mean_ms": 2362.866,
+            "transfer_kbps": 0.41,
+            "time_taken_s": 11.814
+          },
+          "delta_hw": {
+            "hw_hit": 1268536,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 0,
+            "move_conflict": 0,
+            "reentry_ok": 0,
+            "reentry_block": 0,
+            "btb_flush": 96,
+            "nonret_preempt": 0,
+            "cache_hit": 0,
+            "cache_refill": 0
+          }
+        },
+        "1": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.69,
+            "mean_ms": 2364.873,
+            "transfer_kbps": 2.11,
+            "time_taken_s": 11.824
+          },
+          "delta_hw": {
+            "hw_hit": 4062976,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 0,
+            "move_conflict": 0,
+            "reentry_ok": 0,
+            "reentry_block": 0,
+            "btb_flush": 96,
+            "nonret_preempt": 0,
+            "cache_hit": 0,
+            "cache_refill": 0
+          }
+        },
+        "4": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.62,
+            "mean_ms": 2464.806,
+            "transfer_kbps": 6.9,
+            "time_taken_s": 12.324
+          },
+          "delta_hw": {
+            "hw_hit": 12401516,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 0,
+            "move_conflict": 0,
+            "reentry_ok": 0,
+            "reentry_block": 0,
+            "btb_flush": 96,
+            "nonret_preempt": 0,
+            "cache_hit": 0,
+            "cache_refill": 0
+          }
+        },
+        "16": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.4,
+            "mean_ms": 2858.341,
+            "transfer_kbps": 22.74,
+            "time_taken_s": 14.292
+          },
+          "delta_hw": {
+            "hw_hit": 45826936,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 0,
+            "move_conflict": 0,
+            "reentry_ok": 0,
+            "reentry_block": 0,
+            "btb_flush": 136,
+            "nonret_preempt": 0,
+            "cache_hit": 0,
+            "cache_refill": 0
+          }
+        },
+        "64": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.9,
+            "mean_ms": 4456.374,
+            "transfer_kbps": 57.67,
+            "time_taken_s": 22.282
+          },
+          "delta_hw": {
+            "hw_hit": 179564176,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 0,
+            "move_conflict": 0,
+            "reentry_ok": 0,
+            "reentry_block": 0,
+            "btb_flush": 256,
+            "nonret_preempt": 0,
+            "cache_hit": 0,
+            "cache_refill": 0
+          }
+        },
+        "128": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.61,
+            "mean_ms": 6593.323,
+            "transfer_kbps": 77.81,
+            "time_taken_s": 32.967
+          },
+          "delta_hw": {
+            "hw_hit": 357818905,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 0,
+            "move_conflict": 0,
+            "reentry_ok": 0,
+            "reentry_block": 0,
+            "btb_flush": 416,
+            "nonret_preempt": 0,
+            "cache_hit": 0,
+            "cache_refill": 0
+          }
+        }
+      },
+      "sw_stats": {
+        "mode": 4,
+        "calls": 553,
+        "bytes": 4420989,
+        "min_segs": 5,
+        "max_segs": 5,
+        "avg_segs_x100": 500,
+        "le8": 553,
+        "gt8": 0,
+        "hw_hit": 601018552,
+        "hw_miss": 0,
+        "hw_refill": 0,
+        "hw_spill": 0,
+        "hw_fault": 0,
+        "tbl_len": 0,
+        "move_ok": 0,
+        "move_conflict": 0,
+        "reentry_ok": 0,
+        "reentry_block": 0,
+        "btb_flush": 1106,
+        "btb_saved": 0,
+        "nonret_preempt": 0,
+        "cache_hit": 0,
+        "cache_refill": 0,
+        "copy_bytes": 8841978
+      },
+      "hw_total": {
+        "hw_hit": 601018552,
+        "hw_miss": 0,
+        "hit_rate": 100.0,
+        "hw_refill": 0,
+        "hw_spill": 0,
+        "hw_fault": 0,
+        "move_ok": 0,
+        "move_conflict": 0,
+        "reentry_ok": 0,
+        "reentry_block": 0,
+        "btb_flush": 1106,
+        "nonret_preempt": 0,
+        "cache_hit": 0,
+        "cache_refill": 0
+      }
+    },
+    "5": {
+      "label": "AtroposV2 Full-Security (Unbatched)",
+      "sizes": {
+        "0": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.7,
+            "mean_ms": 2358.369,
+            "transfer_kbps": 0.41,
+            "time_taken_s": 11.792
+          },
+          "delta_hw": {
+            "hw_hit": 1268296,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 48,
+            "move_conflict": 0,
+            "reentry_ok": 48,
+            "reentry_block": 0,
+            "btb_flush": 96,
+            "nonret_preempt": 0,
+            "cache_hit": 94,
+            "cache_refill": 98
+          }
+        },
+        "1": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.7,
+            "mean_ms": 2359.624,
+            "transfer_kbps": 2.12,
+            "time_taken_s": 11.798
+          },
+          "delta_hw": {
+            "hw_hit": 4062736,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 48,
+            "move_conflict": 0,
+            "reentry_ok": 48,
+            "reentry_block": 0,
+            "btb_flush": 96,
+            "nonret_preempt": 0,
+            "cache_hit": 105,
+            "cache_refill": 87
+          }
+        },
+        "4": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.62,
+            "mean_ms": 2468.398,
+            "transfer_kbps": 6.89,
+            "time_taken_s": 12.342
+          },
+          "delta_hw": {
+            "hw_hit": 12401276,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 48,
+            "move_conflict": 0,
+            "reentry_ok": 48,
+            "reentry_block": 0,
+            "btb_flush": 96,
+            "nonret_preempt": 0,
+            "cache_hit": 103,
+            "cache_refill": 89
+          }
+        },
+        "16": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.4,
+            "mean_ms": 2847.539,
+            "transfer_kbps": 22.83,
+            "time_taken_s": 14.238
+          },
+          "delta_hw": {
+            "hw_hit": 45826596,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 68,
+            "move_conflict": 0,
+            "reentry_ok": 68,
+            "reentry_block": 0,
+            "btb_flush": 136,
+            "nonret_preempt": 0,
+            "cache_hit": 131,
+            "cache_refill": 141
+          }
+        },
+        "64": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.91,
+            "mean_ms": 4400.704,
+            "transfer_kbps": 58.4,
+            "time_taken_s": 22.004
+          },
+          "delta_hw": {
+            "hw_hit": 179563545,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 128,
+            "move_conflict": 0,
+            "reentry_ok": 128,
+            "reentry_block": 0,
+            "btb_flush": 256,
+            "nonret_preempt": 0,
+            "cache_hit": 234,
+            "cache_refill": 278
+          }
+        },
+        "128": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.62,
+            "mean_ms": 6476.135,
+            "transfer_kbps": 79.22,
+            "time_taken_s": 32.381
+          },
+          "delta_hw": {
+            "hw_hit": 357817865,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 208,
+            "move_conflict": 0,
+            "reentry_ok": 208,
+            "reentry_block": 0,
+            "btb_flush": 416,
+            "nonret_preempt": 0,
+            "cache_hit": 376,
+            "cache_refill": 456
+          }
+        }
+      },
+      "sw_stats": {
+        "mode": 5,
+        "calls": 553,
+        "bytes": 4420989,
+        "min_segs": 5,
+        "max_segs": 5,
+        "avg_segs_x100": 500,
+        "le8": 553,
+        "gt8": 0,
+        "hw_hit": 601015796,
+        "hw_miss": 0,
+        "hw_refill": 0,
+        "hw_spill": 0,
+        "hw_fault": 0,
+        "tbl_len": 0,
+        "move_ok": 553,
+        "move_conflict": 0,
+        "reentry_ok": 553,
+        "reentry_block": 0,
+        "btb_flush": 1106,
+        "btb_saved": 0,
+        "nonret_preempt": 0,
+        "cache_hit": 1055,
+        "cache_refill": 1157,
+        "copy_bytes": 0
+      },
+      "hw_total": {
+        "hw_hit": 601015796,
+        "hw_miss": 0,
+        "hit_rate": 100.0,
+        "hw_refill": 0,
+        "hw_spill": 0,
+        "hw_fault": 0,
+        "move_ok": 553,
+        "move_conflict": 0,
+        "reentry_ok": 553,
+        "reentry_block": 0,
+        "btb_flush": 1106,
+        "nonret_preempt": 0,
+        "cache_hit": 1055,
+        "cache_refill": 1157
+      }
+    },
+    "6": {
+      "label": "AtroposV2 Thread-Sched Primitive (Batched)",
+      "sizes": {
+        "0": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.69,
+            "mean_ms": 2360.283,
+            "transfer_kbps": 0.41,
+            "time_taken_s": 11.801
+          },
+          "delta_hw": {
+            "hw_hit": 1268296,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 48,
+            "move_conflict": 0,
+            "reentry_ok": 48,
+            "reentry_block": 0,
+            "btb_flush": 48,
+            "nonret_preempt": 0,
+            "cache_hit": 113,
+            "cache_refill": 79
+          }
+        },
+        "1": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.69,
+            "mean_ms": 2360.267,
+            "transfer_kbps": 2.12,
+            "time_taken_s": 11.801
+          },
+          "delta_hw": {
+            "hw_hit": 4062736,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 48,
+            "move_conflict": 0,
+            "reentry_ok": 48,
+            "reentry_block": 0,
+            "btb_flush": 48,
+            "nonret_preempt": 0,
+            "cache_hit": 118,
+            "cache_refill": 74
+          }
+        },
+        "4": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.62,
+            "mean_ms": 2462.816,
+            "transfer_kbps": 6.9,
+            "time_taken_s": 12.314
+          },
+          "delta_hw": {
+            "hw_hit": 12401276,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 48,
+            "move_conflict": 0,
+            "reentry_ok": 48,
+            "reentry_block": 0,
+            "btb_flush": 48,
+            "nonret_preempt": 0,
+            "cache_hit": 117,
+            "cache_refill": 75
+          }
+        },
+        "16": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.41,
+            "mean_ms": 2845.067,
+            "transfer_kbps": 22.85,
+            "time_taken_s": 14.225
+          },
+          "delta_hw": {
+            "hw_hit": 45826596,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 68,
+            "move_conflict": 0,
+            "reentry_ok": 68,
+            "reentry_block": 0,
+            "btb_flush": 48,
+            "nonret_preempt": 0,
+            "cache_hit": 147,
+            "cache_refill": 125
+          }
+        },
+        "64": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.91,
+            "mean_ms": 4401.853,
+            "transfer_kbps": 58.39,
+            "time_taken_s": 22.009
+          },
+          "delta_hw": {
+            "hw_hit": 179563536,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 128,
+            "move_conflict": 0,
+            "reentry_ok": 128,
+            "reentry_block": 0,
+            "btb_flush": 48,
+            "nonret_preempt": 0,
+            "cache_hit": 273,
+            "cache_refill": 239
+          }
+        },
+        "128": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.62,
+            "mean_ms": 6476.799,
+            "transfer_kbps": 79.21,
+            "time_taken_s": 32.384
+          },
+          "delta_hw": {
+            "hw_hit": 357817856,
+            "hw_miss": 0,
+            "hw_refill": 0,
+            "hw_spill": 0,
+            "hw_fault": 0,
+            "move_ok": 208,
+            "move_conflict": 0,
+            "reentry_ok": 208,
+            "reentry_block": 0,
+            "btb_flush": 68,
+            "nonret_preempt": 0,
+            "cache_hit": 406,
+            "cache_refill": 426
+          }
+        }
+      },
+      "sw_stats": {
+        "mode": 6,
+        "calls": 553,
+        "bytes": 4420989,
+        "min_segs": 5,
+        "max_segs": 5,
+        "avg_segs_x100": 500,
+        "le8": 553,
+        "gt8": 0,
+        "hw_hit": 601015778,
+        "hw_miss": 0,
+        "hw_refill": 0,
+        "hw_spill": 0,
+        "hw_fault": 0,
+        "tbl_len": 0,
+        "move_ok": 553,
+        "move_conflict": 0,
+        "reentry_ok": 553,
+        "reentry_block": 0,
+        "btb_flush": 313,
+        "btb_saved": 480,
+        "nonret_preempt": 0,
+        "cache_hit": 1187,
+        "cache_refill": 1025,
+        "copy_bytes": 0
+      },
+      "hw_total": {
+        "hw_hit": 601015778,
+        "hw_miss": 0,
+        "hit_rate": 100.0,
+        "hw_refill": 0,
+        "hw_spill": 0,
+        "hw_fault": 0,
+        "move_ok": 553,
+        "move_conflict": 0,
+        "reentry_ok": 553,
+        "reentry_block": 0,
+        "btb_flush": 313,
+        "nonret_preempt": 0,
+        "cache_hit": 1187,
+        "cache_refill": 1025
+      }
+    }
+  }
+}

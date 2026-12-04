@@ -3066,15 +3066,26 @@ static int aes_gcm_init_key(EVP_CIPHER_CTX *ctx, const unsigned char *key,
 #if defined(__riscv) && (__riscv_xlen == 64)
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include "/home/qxh/Atropos/loomOS/test/benchmark/segment/seg_iso.h"
+#include "/home/qxh/Atropos/loomOS/test/benchmark/segment/sec_sched.h"
 
 extern char __executable_start[];
 extern char _edata[];
 
 static int erim_seg_inited = 0;
-static int erim_seg_mode = 0; /* 0=off, 1=real 5-seg, 2=10-seg spill, 3=12-seg spill */
+/* Modes:
+ *   0 = No-security baseline (OFF)
+ *   1 = AtroposV1 8-slot HW segment isolation (5 segs)
+ *   2 = AtroposV1 10-seg spill stress
+ *   3 = AtroposV1 12-seg spill stress
+ *   4 = Conventional Full-Security (OS syscalls + spatial copy-in/copy-out+scrub + SW reentry lock + unconditional btb.flush + HW watchdog)
+ *   5 = AtroposV2 Temporal-Scheduling Full-Security (Unbatched: zero-copy HW Move + HW Reentry + HW Watchdog + unconditional btb.flush)
+ *   6 = AtroposV2 Full Thread-Scheduling Primitive (Domain-Batched: zero-copy HW Move + HW Reentry + HW Watchdog + domain-batched conditional btb.flush)
+ */
+static int erim_seg_mode = 0;
 static uint64_t erim_seg_calls = 0;
 static uint64_t erim_seg_total_bytes = 0;
 static uint64_t erim_seg_sum_segs = 0;
@@ -3082,12 +3093,19 @@ static uint64_t erim_seg_min_segs = 999;
 static uint64_t erim_seg_max_segs = 0;
 static uint64_t erim_seg_calls_le8 = 0;
 static uint64_t erim_seg_calls_gt8 = 0;
+static uint64_t erim_btb_saved = 0;
+static uint64_t erim_copy_bytes = 0;
+static uint16_t erim_prev_domain = 0xFFFF;
+static uint32_t erim_batch_run = 0;
+static volatile int erim_sw_reentry_lock = 0;
+static unsigned char erim_priv_buf[32768] __attribute__((aligned(4096)));
 
 static void erim_seg_dump_stats(void)
 {
     struct seg_stats st;
+    struct sec_sched_stats_ext sc;
     int fd;
-    char buf[512];
+    char buf[768];
     int n;
 
     if (erim_seg_mode <= 0)
@@ -3099,10 +3117,16 @@ static void erim_seg_dump_stats(void)
         if (seg_sys_get_stats(&sys_st) == 0)
             st = sys_st;
     }
+    memset(&sc, 0, sizeof(sc));
+    if (erim_seg_mode >= 4) {
+        (void)sec_sys_get_stats(&sc);
+    }
 
     n = snprintf(buf, sizeof(buf),
         "mode=%d calls=%llu bytes=%llu min_segs=%llu max_segs=%llu avg_segs_x100=%llu "
-        "le8=%llu gt8=%llu hw_hit=%llu hw_miss=%llu hw_refill=%llu hw_spill=%llu hw_fault=%llu tbl_len=%llu\n",
+        "le8=%llu gt8=%llu hw_hit=%llu hw_miss=%llu hw_refill=%llu hw_spill=%llu hw_fault=%llu tbl_len=%llu "
+        "move_ok=%llu move_conflict=%llu reentry_ok=%llu reentry_block=%llu "
+        "btb_flush=%llu btb_saved=%llu nonret_preempt=%llu cache_hit=%llu cache_refill=%llu copy_bytes=%llu\n",
         erim_seg_mode,
         (unsigned long long)erim_seg_calls,
         (unsigned long long)erim_seg_total_bytes,
@@ -3116,7 +3140,17 @@ static void erim_seg_dump_stats(void)
         (unsigned long long)st.refill,
         (unsigned long long)st.spill,
         (unsigned long long)st.fault,
-        (unsigned long long)st.tbl_len);
+        (unsigned long long)st.tbl_len,
+        (unsigned long long)sc.move_ok,
+        (unsigned long long)sc.move_conflict,
+        (unsigned long long)sc.reentry_ok,
+        (unsigned long long)sc.reentry_block,
+        (unsigned long long)sc.btb_flush,
+        (unsigned long long)erim_btb_saved,
+        (unsigned long long)sc.nonret_preempt,
+        (unsigned long long)sc.cache_hit,
+        (unsigned long long)sc.cache_refill,
+        (unsigned long long)erim_copy_bytes);
 
     fd = open("/tmp/nginx_seg_stats.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if (fd >= 0 && n > 0) {
@@ -3132,7 +3166,7 @@ static void erim_seg_lazy_init(void)
         return;
     erim_seg_inited = 1;
     env = getenv("ERIM_SEG_MODE");
-    if (env && env[0] >= '0' && env[0] <= '3') {
+    if (env && env[0] >= '0' && env[0] <= '6') {
         erim_seg_mode = env[0] - '0';
     } else {
         char mbuf[8];
@@ -3140,17 +3174,36 @@ static void erim_seg_lazy_init(void)
         if (mfd >= 0) {
             ssize_t r = read(mfd, mbuf, sizeof(mbuf) - 1);
             close(mfd);
-            if (r > 0 && mbuf[0] >= '0' && mbuf[0] <= '3')
+            if (r > 0 && mbuf[0] >= '0' && mbuf[0] <= '6')
                 erim_seg_mode = mbuf[0] - '0';
         }
     }
     if (erim_seg_mode > 0) {
-        /* Pin to CPU 0 so per-hart SegmentUnit CSRs stay consistent on SMP */
+        /* Pin to CPU 0 so per-hart SegmentUnit & SecSchedUnit CSRs stay consistent on SMP */
         seg_pin_cpu0();
-        /* Enable protected physical spill table + direct user CSR fast switching */
         seg_sys_clear_all();
         seg_sys_reset_stats();
-        seg_sys_set_enable(SEG_CTL_TBL_EN | SEG_CTL_USER_CFG);
+        if (erim_seg_mode == 4) {
+            /* Conventional OS-enforced full security: strict USER_CFG=0 for segments + HW watchdog */
+            seg_sys_set_enable(SEG_CTL_TBL_EN);
+            sec_sys_set_ctl(SEC_CTL_NONRET_EN);
+            sec_sys_exec(SEC_CMD_CLEAR_STATUS, 0, 0, 0);
+            sec_sys_reset_stats();
+        } else if (erim_seg_mode == 5 || erim_seg_mode == 6) {
+            /* AtroposV2 temporal security scheduling: 8-slot HW segments + LLC Move/Reentry caches + HW watchdog */
+            seg_sys_set_enable(SEG_CTL_TBL_EN | SEG_CTL_USER_CFG);
+            sec_sys_set_ctl(SEC_CTL_MOVE_EN | SEC_CTL_REENTRY_EN |
+                            (erim_seg_mode == 6 ? SEC_CTL_BATCH_EN : 0ULL) |
+                            SEC_CTL_NONRET_EN | SEC_CTL_TBL_EN | SEC_CTL_USER_CFG);
+            sec_sys_set_batch_limit(8ULL);
+            sec_sys_set_cooldown(0ULL);
+            sec_sys_exec(SEC_CMD_MOVE_CLEAR, 0, 0, 0);
+            sec_sys_exec(SEC_CMD_ENTRY_CLEAR, 0, 0, 0);
+            sec_sys_exec(SEC_CMD_CLEAR_STATUS, 0, 0, 0);
+            sec_sys_reset_stats();
+        } else {
+            seg_sys_set_enable(SEG_CTL_TBL_EN | SEG_CTL_USER_CFG);
+        }
         atexit(erim_seg_dump_stats);
     }
 }
@@ -3181,67 +3234,175 @@ static int aes_gcm_tls_cipher(EVP_CIPHER_CTX *ctx, unsigned char *out,
     stack_base = (sp_now > 16384ULL) ? (sp_now - 16384ULL) : 0ULL;
     stack_len  = 20480ULL;
 
-    /* 1-cycle teardown of previous invocation's segments */
-    seg_user_clear_all();
+    if (mode == 4) {
+        /* -------------------------------------------------------------------
+         * MODE 4: Conventional Full-Security Baseline (Spatial + OS)
+         *   - Move semantic via spatial copy-in / copy-out + zero-scrub
+         *   - Reentry control via SW atomic spinlock
+         *   - Spectre mitigation via unconditional 2x btb.flush (entry + exit)
+         *   - Non-return call mitigation via S-mode watchdog syscall
+         *   - OS-enforced segment setup (ecall per slot, USER_CFG=0)
+         * ------------------------------------------------------------------- */
+        unsigned char *work_buf = out;
+        int copied = 0;
 
-    /* Slot 0 (pinned): shared RO/RX code + rodata + got */
-    seg_user_set_slot(0, code_base, code_len, SEG_PERM_RX | SEG_PERM_L);
-    /* Slot 1 (pinned): private execution stack window */
-    seg_user_set_slot(1, stack_base, stack_len, SEG_PERM_RW | SEG_PERM_L);
-    /* Slot 2: sub-page EVP_CIPHER_CTX */
-    seg_user_set_slot(2, (uint64_t)(uintptr_t)ctx, sizeof(*ctx), SEG_PERM_RW);
-    /* Slot 3: sub-page EVP_AES_GCM_CTX (AES-128 round keys + GCM H-table) */
-    seg_user_set_slot(3, (uint64_t)(uintptr_t)gctx, sizeof(*gctx), SEG_PERM_RW);
-    seg_count = 4;
+        /* SW atomic reentry lock */
+        while (__sync_lock_test_and_set(&erim_sw_reentry_lock, 1)) {
+            __asm__ __volatile__("nop" ::: "memory");
+        }
 
-    /* Optional separate IV buffer if heap-allocated outside ctx/gctx */
-    if (gctx->iv != NULL &&
-        ((uintptr_t)gctx->iv < (uintptr_t)ctx ||
-         (uintptr_t)gctx->iv >= (uintptr_t)(ctx + 1)) &&
-        ((uintptr_t)gctx->iv < (uintptr_t)gctx ||
-         (uintptr_t)gctx->iv >= (uintptr_t)(gctx + 1))) {
-        seg_user_insert((uint64_t)(uintptr_t)gctx->iv, (uint64_t)gctx->ivlen, SEG_PERM_RW);
-        seg_count++;
-    }
+        /* Spatial copy-in to compartment-private buffer */
+        if (out != NULL && len > 0 && len <= sizeof(erim_priv_buf)) {
+            memcpy(erim_priv_buf, in, len);
+            work_buf = erim_priv_buf;
+            copied = 1;
+            erim_copy_bytes += (uint64_t)len;
+        }
 
-    /* Transfer I/O TLS record buffer [out, out+len) */
-    if (out != NULL && len > 0) {
-        if (mode == 1 || len < 128) {
-            /* Real ERIM case: 1 contiguous TLS record buffer => 5 total segments (<= 8 HW slots) */
-            seg_user_insert((uint64_t)(uintptr_t)out, (uint64_t)len, SEG_PERM_RW);
+        /* OS-enforced segment programming (USER_CFG=0) */
+        seg_sys_clear_all();
+        seg_sys_set_slot(0, code_base, code_len, SEG_PERM_RX | SEG_PERM_L);
+        seg_sys_set_slot(1, stack_base, stack_len, SEG_PERM_RW | SEG_PERM_L);
+        seg_sys_set_slot(2, (uint64_t)(uintptr_t)ctx, sizeof(*ctx), SEG_PERM_RW);
+        seg_sys_set_slot(3, (uint64_t)(uintptr_t)gctx, sizeof(*gctx), SEG_PERM_RW);
+        seg_count = 4;
+        if (work_buf != NULL && len > 0) {
+            seg_sys_set_slot(4, (uint64_t)(uintptr_t)work_buf, (uint64_t)len, SEG_PERM_RW);
             seg_count++;
+        }
+
+        /* Unconditional BTB flush on domain entry + S-mode watchdog arm + enable isolation */
+        sec_btb_flush();
+        sec_sys_xcall_arm(50000000ULL, 0, 0, 0);
+        seg_sys_set_enable(SEG_CTL_EN | SEG_CTL_TBL_EN);
+
+        rv = aes_gcm_tls_cipher_inner(ctx, work_buf, work_buf, len);
+
+        /* Disable isolation + disarm watchdog + unconditional BTB flush on domain exit */
+        seg_sys_set_enable(SEG_CTL_TBL_EN);
+        sec_sys_xcall_disarm(0, 0);
+        sec_btb_flush();
+
+        /* Spatial copy-out + zero-scrub compartment-private buffer */
+        if (copied) {
+            memcpy(out, erim_priv_buf, len);
+            memset(erim_priv_buf, 0, len);
+            erim_copy_bytes += (uint64_t)len;
+        }
+        __sync_lock_release(&erim_sw_reentry_lock);
+
+    } else if (mode == 5 || mode == 6) {
+        /* -------------------------------------------------------------------
+         * MODE 5 (Unbatched) & MODE 6 (Domain-Batched):
+         * AtroposV2 Thread-Scheduling Security Primitive (All 4 HW Policies)
+         *   1. Move Semantic: ZERO-COPY hardware MoveCache + LLC coherent table
+         *   2. Reentry Control: Hardware ReentryCache (occupied owner_tid)
+         *   3. Spectre Mitigation: explicit btb.flush (unconditional in M5;
+         *      domain-batched with batch_limit=8 in M6!)
+         *   4. Non-Return Call Mitigation: S-mode HW xcall_budget watchdog
+         * ------------------------------------------------------------------- */
+        uint16_t dom_id = (uint16_t)((((uintptr_t)ctx) >> 6) & 0xFFFFU);
+        uint64_t tid    = (uint64_t)(dom_id | 1U);
+        uint64_t entry  = (uint64_t)(uintptr_t)ctx;
+
+        /* 1-cycle segment teardown + 5-slot direct hardware setup (zero-copy out!) */
+        seg_user_clear_all();
+        seg_user_set_slot(0, code_base, code_len, SEG_PERM_RX | SEG_PERM_L);
+        seg_user_set_slot(1, stack_base, stack_len, SEG_PERM_RW | SEG_PERM_L);
+        seg_user_set_slot(2, (uint64_t)(uintptr_t)ctx, sizeof(*ctx), SEG_PERM_RW);
+        seg_user_set_slot(3, (uint64_t)(uintptr_t)gctx, sizeof(*gctx), SEG_PERM_RW);
+        seg_count = 4;
+        if (out != NULL && len > 0) {
+            seg_user_set_slot(4, (uint64_t)(uintptr_t)out, (uint64_t)len, SEG_PERM_RW);
+            seg_count++;
+        }
+
+        /* Policy 2 (Reentry Control): 1-cycle HW ReentryCache claim */
+        (void)sec_user_exec(SEC_CMD_ENTRY_ENTER, entry, tid, 0);
+
+        /* Policy 3 (Spectre Mitigation): explicit btb.flush */
+        if (mode == 5) {
+            /* Unbatched: flush BTB/BHT/RAS on every entry */
+            sec_btb_flush();
         } else {
-            /* Overflow/spill stress: split [out, out+len) into 6 (mode=2 => 10 segs)
-             * or 8 (mode=3 => 12 segs) 16-byte-aligned sub-segments via seg_user_insert(),
-             * forcing hardware spill to memory segment table and real walk refills! */
-            unsigned n_chunks = (mode == 2) ? 6U : 8U;
-            uintptr_t cur = (uintptr_t)out;
-            uintptr_t end = cur + (uintptr_t)len;
-            size_t step = (len / n_chunks) & ~(size_t)7;
-            if (step < 16) step = 16;
-            for (unsigned c = 0; c < n_chunks && cur < end; c++) {
-                uintptr_t next;
-                if (c == n_chunks - 1 || cur + step >= end) {
-                    next = end;
-                } else {
-                    /* Align internal boundary to natural 8-byte address so no
-                     * aligned 1/2/4/8B load/store can straddle two sub-segments. */
-                    next = (cur + step) & ~(uintptr_t)7ULL;
-                    if (next <= cur) next = (cur + 8ULL) & ~(uintptr_t)7ULL;
-                    if (next > end) next = end;
-                }
-                seg_user_insert((uint64_t)cur, (uint64_t)(next - cur), SEG_PERM_RW);
-                seg_count++;
-                cur = next;
+            /* Domain-batched scheduling: flush ONLY on cross-domain switch or batch_limit */
+            if (dom_id != erim_prev_domain || erim_batch_run >= 8U) {
+                sec_btb_flush();
+                erim_prev_domain = dom_id;
+                erim_batch_run = 1U;
+            } else {
+                erim_batch_run++;
+                erim_btb_saved += 2ULL; /* skipped both entry & exit flushes */
             }
         }
-    }
 
-    /* Enter isolated hardware segment compartment */
-    seg_user_set_en(1);
-    rv = aes_gcm_tls_cipher_inner(ctx, out, in, len);
-    /* Exit isolated compartment back to untrusted Nginx */
-    seg_user_set_en(0);
+        /* Policy 1 (Zero-copy Move) + Policy 4 (S-mode HW watchdog arm) in 1 fast gate */
+        sec_sys_xcall_arm(50000000ULL, (uint64_t)(uintptr_t)out, (uint64_t)len, tid);
+
+        /* Enter isolated hardware segment compartment */
+        seg_user_set_en(1);
+        rv = aes_gcm_tls_cipher_inner(ctx, out, in, len);
+        seg_user_set_en(0);
+
+        /* Disarm HW watchdog + release Move entry in 1 fast exit */
+        sec_sys_xcall_disarm((uint64_t)(uintptr_t)out, (uint64_t)len);
+
+        /* Policy 2: release Reentry entry */
+        (void)sec_user_exec(SEC_CMD_ENTRY_EXIT, entry, tid, 0);
+
+        if (mode == 5) {
+            /* Unbatched: flush BTB/BHT/RAS on exit too */
+            sec_btb_flush();
+        }
+
+    } else {
+        /* Modes 1, 2, 3: AtroposV1 segment-only & spill-stress modes */
+        seg_user_clear_all();
+        seg_user_set_slot(0, code_base, code_len, SEG_PERM_RX | SEG_PERM_L);
+        seg_user_set_slot(1, stack_base, stack_len, SEG_PERM_RW | SEG_PERM_L);
+        seg_user_set_slot(2, (uint64_t)(uintptr_t)ctx, sizeof(*ctx), SEG_PERM_RW);
+        seg_user_set_slot(3, (uint64_t)(uintptr_t)gctx, sizeof(*gctx), SEG_PERM_RW);
+        seg_count = 4;
+
+        if (gctx->iv != NULL &&
+            ((uintptr_t)gctx->iv < (uintptr_t)ctx ||
+             (uintptr_t)gctx->iv >= (uintptr_t)(ctx + 1)) &&
+            ((uintptr_t)gctx->iv < (uintptr_t)gctx ||
+             (uintptr_t)gctx->iv >= (uintptr_t)(gctx + 1))) {
+            seg_user_insert((uint64_t)(uintptr_t)gctx->iv, (uint64_t)gctx->ivlen, SEG_PERM_RW);
+            seg_count++;
+        }
+
+        if (out != NULL && len > 0) {
+            if (mode == 1 || len < 128) {
+                seg_user_insert((uint64_t)(uintptr_t)out, (uint64_t)len, SEG_PERM_RW);
+                seg_count++;
+            } else {
+                unsigned n_chunks = (mode == 2) ? 6U : 8U;
+                uintptr_t cur = (uintptr_t)out;
+                uintptr_t end = cur + (uintptr_t)len;
+                size_t step = (len / n_chunks) & ~(size_t)7;
+                if (step < 16) step = 16;
+                for (unsigned c = 0; c < n_chunks && cur < end; c++) {
+                    uintptr_t next;
+                    if (c == n_chunks - 1 || cur + step >= end) {
+                        next = end;
+                    } else {
+                        next = (cur + step) & ~(uintptr_t)7ULL;
+                        if (next <= cur) next = (cur + 8ULL) & ~(uintptr_t)7ULL;
+                        if (next > end) next = end;
+                    }
+                    seg_user_insert((uint64_t)cur, (uint64_t)(next - cur), SEG_PERM_RW);
+                    seg_count++;
+                    cur = next;
+                }
+            }
+        }
+
+        seg_user_set_en(1);
+        rv = aes_gcm_tls_cipher_inner(ctx, out, in, len);
+        seg_user_set_en(0);
+    }
 
     erim_seg_calls++;
     erim_seg_total_bytes += (uint64_t)len;

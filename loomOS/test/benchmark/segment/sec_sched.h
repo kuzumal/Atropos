@@ -158,4 +158,73 @@ static inline void sec_user_get_stats(struct sec_sched_stats *st) {
     st->cache_refill   = _seg_csrr(0xCCF);
 }
 
+/* LoomOS SYS_SEC_SCHED (461) syscall interface */
+#define SYS_SEC_SCHED           461
+#define SEC_OP_SET_CTL          0
+#define SEC_OP_EXEC             1
+#define SEC_OP_SET_DOMAIN       2
+#define SEC_OP_SET_COOLDOWN     3
+#define SEC_OP_SET_BATCH_LIMIT  4
+#define SEC_OP_GET_STATS        5
+#define SEC_OP_RESET_STATS      6
+#define SEC_OP_XCALL_ARM        7
+#define SEC_OP_XCALL_DISARM     8
+
+struct sec_sched_stats_ext {
+    uint64_t move_ok;
+    uint64_t move_conflict;
+    uint64_t reentry_ok;
+    uint64_t reentry_block;
+    uint64_t btb_flush;
+    uint64_t nonret_preempt;
+    uint64_t cache_hit;
+    uint64_t cache_refill;
+    uint64_t status;
+    uint64_t ctl;
+    uint64_t budget;
+    uint64_t cur_domain;
+};
+
+static inline long sec_syscall(uint64_t op, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4) {
+    register uint64_t r0 __asm__("a0") = op;
+    register uint64_t r1 __asm__("a1") = a1;
+    register uint64_t r2 __asm__("a2") = a2;
+    register uint64_t r3 __asm__("a3") = a3;
+    register uint64_t r4 __asm__("a4") = a4;
+    register uint64_t r7 __asm__("a7") = SYS_SEC_SCHED;
+    __asm__ __volatile__("ecall"
+                         : "+r"(r0)
+                         : "r"(r1), "r"(r2), "r"(r3), "r"(r4), "r"(r7)
+                         : "memory");
+    return (long)r0;
+}
+
+static inline long sec_sys_set_ctl(uint64_t ctl) {
+    return sec_syscall(SEC_OP_SET_CTL, ctl, 0, 0, 0);
+}
+static inline long sec_sys_exec(uint64_t cmd, uint64_t a0, uint64_t a1, uint64_t a2) {
+    return sec_syscall(SEC_OP_EXEC, cmd, a0, a1, a2);
+}
+static inline long sec_sys_set_domain(uint16_t dom) {
+    return sec_syscall(SEC_OP_SET_DOMAIN, dom, 0, 0, 0);
+}
+static inline long sec_sys_set_cooldown(uint64_t cyc) {
+    return sec_syscall(SEC_OP_SET_COOLDOWN, cyc, 0, 0, 0);
+}
+static inline long sec_sys_set_batch_limit(uint64_t lim) {
+    return sec_syscall(SEC_OP_SET_BATCH_LIMIT, lim, 0, 0, 0);
+}
+static inline long sec_sys_get_stats(struct sec_sched_stats_ext *st) {
+    return sec_syscall(SEC_OP_GET_STATS, (uint64_t)st, 0, 0, 0);
+}
+static inline long sec_sys_reset_stats(void) {
+    return sec_syscall(SEC_OP_RESET_STATS, 0, 0, 0, 0);
+}
+static inline long sec_sys_xcall_arm(uint64_t budget, uint64_t move_base, uint64_t move_len, uint64_t owner_tid) {
+    return sec_syscall(SEC_OP_XCALL_ARM, budget, move_base, move_len, owner_tid);
+}
+static inline long sec_sys_xcall_disarm(uint64_t move_base, uint64_t move_len) {
+    return sec_syscall(SEC_OP_XCALL_DISARM, move_base, move_len, 0, 0);
+}
+
 #endif /* _SEC_SCHED_H_ */

@@ -138,6 +138,8 @@ $(INITRAMFS)/usr/local:
 		if [ -f $(NGINX_OVERLAY)/start_erim_nginx.sh ]; then cp -f $(NGINX_OVERLAY)/start_erim_nginx.sh $@/nginx/ && chmod +x $@/nginx/start_erim_nginx.sh; fi; \
 		if [ -f $(NGINX_OVERLAY)/seg_stat ]; then cp -f $(NGINX_OVERLAY)/seg_stat $@/nginx/ && chmod +x $@/nginx/seg_stat; fi; \
 		if [ -f $(NGINX_OVERLAY)/seg_security_test ]; then cp -f $(NGINX_OVERLAY)/seg_security_test $@/nginx/ && chmod +x $@/nginx/seg_security_test; fi; \
+		if [ -f $(NGINX_OVERLAY)/sec_stat ]; then cp -f $(NGINX_OVERLAY)/sec_stat $@/nginx/ && chmod +x $@/nginx/sec_stat; fi; \
+		if [ -f $(NGINX_OVERLAY)/sec_sched_fpga_test ]; then cp -f $(NGINX_OVERLAY)/sec_sched_fpga_test $@/nginx/ && chmod +x $@/nginx/sec_sched_fpga_test; fi; \
 	fi
 
 .PHONY: $(INITRAMFS)/test

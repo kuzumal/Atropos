@@ -12,6 +12,7 @@ pub(crate) mod mm;
 pub(crate) mod pci;
 pub mod qemu;
 pub mod segment;
+pub mod sec_sched;
 pub mod serial;
 pub mod task;
 pub mod threadlet;

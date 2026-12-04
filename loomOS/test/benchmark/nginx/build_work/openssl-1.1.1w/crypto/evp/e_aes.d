@@ -12,4 +12,6 @@ crypto/evp/e_aes.o: crypto/evp/e_aes.c include/openssl/opensslconf.h \
  include/internal/refcount.h crypto/modes/modes_local.h \
  include/openssl/modes.h include/openssl/rand.h include/openssl/randerr.h \
  crypto/evp/evp_local.h \
+ /home/qxh/Atropos/loomOS/test/benchmark/segment/seg_iso.h \
+ /home/qxh/Atropos/loomOS/test/benchmark/segment/sec_sched.h \
  /home/qxh/Atropos/loomOS/test/benchmark/segment/seg_iso.h

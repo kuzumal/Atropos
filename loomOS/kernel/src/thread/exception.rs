@@ -77,6 +77,29 @@ pub fn handle_exception(ctx: &Context, context: &UserContext) {
                     (ctl >> 16) & 0xff,
                 );
             }
+        } else if matches!(trap_info.code, Exception::Breakpoint) {
+            let st = ostd::arch::riscv::sec_sched::read_status();
+            if (st & ostd::arch::riscv::sec_sched::SEC_ST_NONRET_EXPIRED) != 0 {
+                let ctl = ostd::arch::riscv::segment::read_ctl();
+                if (ctl & ostd::arch::riscv::segment::SEG_CTL_EN) != 0 {
+                    ostd::arch::riscv::segment::write_ctl(
+                        ctl & !ostd::arch::riscv::segment::SEG_CTL_EN,
+                    );
+                }
+                let stats = ostd::arch::riscv::sec_sched::read_stats();
+                let _ = ostd::arch::riscv::sec_sched::exec_cmd(
+                    ostd::arch::riscv::sec_sched::SEC_CMD_CLEAR_STATUS,
+                    0,
+                    0,
+                    0,
+                );
+                ostd::early_println!(
+                    "[sec-preempt] pid={} sepc=0x{:x} nonret_preempts={}",
+                    ctx.process.pid(),
+                    context.instruction_pointer(),
+                    stats.nonret_preempt,
+                );
+            }
         }
     }
 
