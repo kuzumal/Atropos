@@ -45,7 +45,7 @@ cd "${FIREMARSHAL_HOME}"
 
 echo "---- Stage 3: Deliver the image and bitstream to FPGA"
 atropos_setup_ssh_agent
-sudo chmod 666 /dev/xdma*
+sudo chmod 666 /dev/xdma* 2>/dev/null || true
 cd "${FIRESIM_HOME}"
 source sourceme-manager.sh --skip-ssh-setup
 source "${SCRIPT_DIR}/../../script/env.sh"

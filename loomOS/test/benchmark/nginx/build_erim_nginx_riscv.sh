@@ -13,7 +13,7 @@ MUSL_VER="1.2.5"
 OPENSSL_VER="1.1.1w"
 NGINX_VER="1.24.0"
 
-# Resolve RISC-V 64 cross-compiler (prefer Chipyard's newer GCC 13, fallback to system GCC)
+# Resolve RISC-V 64 crioss-compler (prefer Chipyard's newer GCC 13, fallback to system GCC)
 if [[ -x "${REPO_ROOT}/chipyard/.conda-env/riscv-tools/bin/riscv64-unknown-linux-gnu-gcc" ]]; then
     CROSS_PREFIX="${REPO_ROOT}/chipyard/.conda-env/riscv-tools/bin/riscv64-unknown-linux-gnu-"
 elif command -v riscv64-linux-gnu-gcc >/dev/null 2>&1; then
