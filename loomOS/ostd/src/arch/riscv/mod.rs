@@ -11,6 +11,7 @@ pub(crate) mod irq;
 pub(crate) mod mm;
 pub(crate) mod pci;
 pub mod qemu;
+pub mod segment;
 pub mod serial;
 pub mod task;
 pub mod threadlet;

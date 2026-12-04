@@ -298,6 +298,7 @@ class CSRFileIO(hasBeu: Boolean)(implicit p: Parameters) extends CoreBundle
   val interrupt_cause = Output(UInt(xLen.W))
   val bp = Output(Vec(nBreakpoints, new BP))
   val pmp = Output(Vec(nPMPs, new PMP))
+  val seg = usingSegIsolation.option(Flipped(new SegmentCSRIO))
   val counters = Vec(nPerfCounters, new PerfCounterIO)
   val csrw_counter = Output(UInt(CSR.nCtr.W))
   val inhibit_cycle = Output(Bool())
@@ -793,6 +794,47 @@ class CSRFile(
       read_mapping += (CSRs.pmpaddr0 + i) -> pmp.readAddr
   }
 
+  io.seg.foreach { seg =>
+    // Supervisor custom R/W CSRs (0x5C0..0x5E4)
+    read_mapping += SegCSRs.ssegctl         -> seg.ctl
+    read_mapping += SegCSRs.ssegtbl_base    -> seg.tbl_base
+    read_mapping += SegCSRs.ssegtbl_len     -> seg.tbl_len
+    read_mapping += SegCSRs.ssegtbl_cap     -> seg.tbl_cap
+    read_mapping += SegCSRs.sseg_cmd        -> seg.cmd_status
+    read_mapping += SegCSRs.sseg_stage_base -> seg.stage_base
+    read_mapping += SegCSRs.sseg_stage_len  -> seg.stage_len
+    read_mapping += SegCSRs.sseg_stage_perm -> seg.stage_perm
+    for (i <- 0 until nSegRegs) {
+      read_mapping += (SegCSRs.ssegbase0 + i) -> seg.seg_base(i)
+      read_mapping += (SegCSRs.sseglen0  + i) -> seg.seg_len(i)
+      read_mapping += (SegCSRs.ssegperm0 + i) -> seg.seg_perm(i)
+    }
+    read_mapping += SegCSRs.sseg_stat_hit    -> seg.stat_hit
+    read_mapping += SegCSRs.sseg_stat_miss   -> seg.stat_miss
+    read_mapping += SegCSRs.sseg_stat_refill -> seg.stat_refill
+    read_mapping += SegCSRs.sseg_stat_spill  -> seg.stat_spill
+    read_mapping += SegCSRs.sseg_stat_fault  -> seg.stat_fault
+
+    // User custom R/W CSRs (0x800..0x81F; writable from U-mode when ssegctl.USER_CFG == 1)
+    read_mapping += SegCSRs.usegctl         -> seg.ctl
+    read_mapping += SegCSRs.useg_cmd        -> seg.cmd_status
+    read_mapping += SegCSRs.useg_stage_base -> seg.stage_base
+    read_mapping += SegCSRs.useg_stage_len  -> seg.stage_len
+    read_mapping += SegCSRs.useg_stage_perm -> seg.stage_perm
+    for (i <- 0 until nSegRegs) {
+      read_mapping += (SegCSRs.usegbase0 + i) -> seg.seg_base(i)
+      read_mapping += (SegCSRs.useglen0  + i) -> seg.seg_len(i)
+      read_mapping += (SegCSRs.usegperm0 + i) -> seg.seg_perm(i)
+    }
+
+    // User custom R/O performance counters (0xCC0..0xCC4)
+    read_mapping += SegCSRs.useg_stat_hit    -> seg.stat_hit
+    read_mapping += SegCSRs.useg_stat_miss   -> seg.stat_miss
+    read_mapping += SegCSRs.useg_stat_refill -> seg.stat_refill
+    read_mapping += SegCSRs.useg_stat_spill  -> seg.stat_spill
+    read_mapping += SegCSRs.useg_stat_fault  -> seg.stat_fault
+  }
+
   // implementation-defined CSRs
   def generateCustomCSR(csr: CustomCSR, csr_io: CustomCSRIO) = {
     require(csr.mask >= 0 && csr.mask.bitLength <= xLen)
@@ -929,7 +971,12 @@ class CSRFile(
       decodeFast(debug_csrs.keys.toList) && !reg_debug ||
       decodeFast(vector_csrs.keys.toList) && io_dec.vector_illegal ||
       io_dec.fp_csr && io_dec.fp_illegal
-    io_dec.write_illegal := addr(11,10).andR
+    val is_user_seg_csr = usingSegIsolation.B &&
+      addr >= SegCSRs.usegctl.U && addr <= (SegCSRs.usegperm0 + nSegRegs - 1).U
+    val user_seg_write_illegal = is_user_seg_csr && (reg_mstatus.prv === PRV.U.U) &&
+      (!io.seg.map(_.user_cfg).getOrElse(false.B) ||
+        (addr === SegCSRs.usegctl.U && io.seg.map(_.strict_lock).getOrElse(false.B)))
+    io_dec.write_illegal := addr(11,10).andR || user_seg_write_illegal
     io_dec.write_flush := {
       val addr_m = addr | (PRV.M.U << CSR.modeLSB)
       !(addr_m >= CSRs.mscratch.U && addr_m <= CSRs.mtval.U)
@@ -1225,6 +1272,12 @@ class CSRFile(
   }
 
   val csr_wen = io.rw.cmd.isOneOf(CSR.S, CSR.C, CSR.W) && !io.rw_stall
+  io.seg.foreach { seg =>
+    seg.wen         := csr_wen && !io.exception
+    seg.waddr       := io.rw.addr
+    seg.wdata       := wdata
+    seg.w_from_user := reg_mstatus.prv === PRV.U.U
+  }
   io.csrw_counter := Mux(coreParams.haveBasicCounters.B && csr_wen && (io.rw.addr.inRange(CSRs.mcycle.U, (CSRs.mcycle + CSR.nCtr).U) || io.rw.addr.inRange(CSRs.mcycleh.U, (CSRs.mcycleh + CSR.nCtr).U)), UIntToOH(io.rw.addr(log2Ceil(CSR.nCtr+nPerfCounters)-1, 0)), 0.U)
   when (csr_wen) {
     val scause_mask = ((BigInt(1) << (xLen-1)) + 31).U /* only implement 5 LSBs and MSB */
