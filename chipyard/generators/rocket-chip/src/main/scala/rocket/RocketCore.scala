@@ -65,6 +65,7 @@ case class RocketCoreParams(
   override val threadletAreaDebugAssert: Boolean = true,
   override val useSegIsolation: Boolean = true,
   override val nSegRegs: Int = 8,
+  override val useSecSched: Boolean = true,
 ) extends CoreParams {
   val lgPauseCycles = 5
   val haveFSDirty = false
@@ -152,6 +153,7 @@ trait HasRocketCoreIO extends HasRocketCoreParameters {
     val imem  = new FrontendIO
     val dmem = new HellaCacheIO
     val seg_dmem = Option.when(coreParams.useSegIsolation)(new HellaCacheIO)
+    val sec_dmem = Option.when(coreParams.useSecSched)(new HellaCacheIO)
     val ptw = Flipped(new DatapathPTWIO())
     val fpu = Flipped(new FPUCoreIO())
     val rocc = Flipped(new RoCCCoreIO(nTotalRoCCCSRs))
@@ -441,6 +443,36 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     io.seg_dmem.get <> su.io.dmem
   }
   val seg_busy = segUnit.map(_.io.busy).getOrElse(false.B)
+  val secUnit = Option.when(usingSecSched)(Module(new SecSchedUnit))
+  val sec_cycle = RegInit(0.U(xLen.W))
+  sec_cycle := sec_cycle + 1.U
+  secUnit.foreach { sc =>
+    csr.io.sec.get <> sc.io.csr
+    io.sec_dmem.get <> sc.io.dmem
+    sc.io.prv := csr.io.status.prv
+    sc.io.cycle := sec_cycle
+    sc.io.dcache_probe := coreDmem.dcache_probe
+    sc.io.dcache_self_evict := coreDmem.dcache_self_evict
+    segUnit match {
+      case Some(su) =>
+        for (i <- 0 until nSegRegs) {
+          sc.io.live_seg_base(i)  := su.io.csr.seg_base(i)
+          sc.io.live_seg_len(i)   := su.io.csr.seg_len(i)
+          sc.io.live_seg_valid(i) := su.io.csr.seg_perm(i)(SegCSRs.PERM_V_BIT)
+        }
+        sc.io.live_tbl_base := su.io.csr.tbl_base
+        sc.io.live_tbl_len  := su.io.csr.tbl_len
+      case None =>
+        for (i <- 0 until nSegRegs) {
+          sc.io.live_seg_base(i)  := 0.U
+          sc.io.live_seg_len(i)   := 0.U
+          sc.io.live_seg_valid(i) := false.B
+        }
+        sc.io.live_tbl_base := 0.U
+        sc.io.live_tbl_len  := 0.U
+    }
+  }
+  val sec_busy = secUnit.map(_.io.busy).getOrElse(false.B)
   val ex_reg_seg_if_fault = RegInit(false.B)
   val mem_reg_seg_if_fault = RegInit(false.B)
   val wb_reg_seg_if_fault = RegInit(false.B)
@@ -788,7 +820,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
         ex_ctrl.sel_alu2 := A2_ZERO
       }
     }
-    ex_reg_flush_pipe := id_ctrl.fence_i || id_csr_flush
+    ex_reg_flush_pipe := id_ctrl.fence_i || id_csr_flush || (id_ctrl.thread.legal && id_ctrl.thread.btb_flush)
     ex_reg_load_use := id_load_use
     ex_reg_hls := usingHypervisor.B && id_system_insn && id_ctrl.mem_cmd.isOneOf(M_XRD, M_XWR, M_HLVX)
     ex_reg_mem_size := Mux(usingHypervisor.B && id_system_insn, id_inst(0)(27, 26), id_inst(0)(13, 12))
@@ -999,17 +1031,34 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
       saver.io.load_redirect <> ctxMgr.io.load_redirect
       saver.io.rf_rdata := rf.read(saver.io.rf_raddr)
       tm.io.slot_thread := ctxMgr.io.slot_thread
-      tm.io.slot_sched_blocked := ctxMgr.io.slot_sched_blocked
+      tm.io.slot_sched_blocked := ctxMgr.io.slot_sched_blocked | secUnit.map(_.io.tm.sec_slot_blocked).getOrElse(0.U)
       tm.io.slot_load_request := ctxMgr.io.slot_load_request
       ctxMgr.io.slot_load_commit := tm.io.slot_load_commit
     case _ =>
       tm.io.slot_thread := VecInit(Seq.fill(threadSlotCount)(0.U(threadIdLength.W)))
-      tm.io.slot_sched_blocked := 0.U(threadSlotCount.W)
+      tm.io.slot_sched_blocked := secUnit.map(_.io.tm.sec_slot_blocked).getOrElse(0.U)
       tm.io.slot_load_request.valid := false.B
       tm.io.slot_load_request.bits := 0.U.asTypeOf(new ThreadContextOp)
       tm.io.tpt_read_req.valid := false.B
       tm.io.tpt_read_req.bits := 0.U.asTypeOf(new ThreadTptReadReq)
       tm.io.rank_change.ready := true.B
+  }
+
+  secUnit match {
+    case Some(sc) =>
+      sc.io.tm.slot_thread     := tm.io.slot_thread
+      sc.io.tm.current_thread  := tm.io.current_thread_out
+      sc.io.tm.thread_switched := tm.io.new_thread_issue_req.fire
+      sc.io.tm.next_thread     := tm.io.new_thread_issue_req.bits.thread
+      tm.io.sec_batch_en       := sc.io.tm.sec_batch_en
+      tm.io.sec_cur_domain     := sc.io.tm.sec_cur_domain
+      tm.io.sec_slot_domain    := sc.io.tm.sec_slot_domain
+      tm.io.sec_force_preempt  := sc.io.tm.sec_force_preempt
+    case None =>
+      tm.io.sec_batch_en       := false.B
+      tm.io.sec_cur_domain     := 0.U
+      tm.io.sec_slot_domain    := VecInit(Seq.fill(threadSlotCount)(0.U(16.W)))
+      tm.io.sec_force_preempt  := false.B
   }
 
   tm.io.interrupt := Mux(interrupt_threadlet_mode,
@@ -1190,8 +1239,10 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     }
   }
 
+  val wb_nonret_trap = wb_reg_valid && !wb_reg_xcpt && secUnit.map(_.io.nonret_trap_req).getOrElse(false.B)
   val (wb_xcpt, wb_cause) = checkExceptions(List(
     (wb_reg_xcpt,  wb_reg_cause),
+    (wb_nonret_trap, Causes.breakpoint.U),
     (wb_reg_valid && wb_ctrl.mem && coreDmem.s2_xcpt.pf.st, Causes.store_page_fault.U),
     (wb_reg_valid && wb_ctrl.mem && coreDmem.s2_xcpt.pf.ld, Causes.load_page_fault.U),
     (wb_reg_valid && wb_ctrl.mem && coreDmem.s2_xcpt.gf.st, Causes.store_guest_page_fault.U),
@@ -1285,6 +1336,11 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   }
 
   val wb_valid = wb_reg_valid && !replay_wb && !wb_xcpt
+  val wb_btb_flush = wb_valid && wb_ctrl.thread.legal && wb_ctrl.thread.btb_flush
+  secUnit.foreach { sc =>
+    sc.io.btb_flush_inc   := wb_btb_flush
+    sc.io.nonret_trap_ack := wb_nonret_trap && !replay_wb
+  }
   segUnit.foreach { su =>
     val wb_seg_if_fault_commit = wb_reg_xcpt && wb_reg_seg_if_fault
     val wb_seg_mem_fault_commit = wb_reg_valid && !wb_reg_xcpt && wb_ctrl.mem &&
@@ -1597,6 +1653,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     id_do_fence ||
     csr.io.csr_stall ||
     id_seg_if_stall ||
+    sec_busy ||
     id_reg_pause ||
     io.traceStall
   ctrl_killd := !id_valid || ibuf.io.inst(0).bits.replay || needToClear(id_thread) || ctrl_stalld || interrupt_to_this
@@ -1630,6 +1687,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
 
 // TODD(qxh): How does threadlet flush/fence?
   io.imem.flush_icache := wb_reg_valid && wb_ctrl.fence_i && !coreDmem.s2_nack
+  io.imem.flush_btb := wb_btb_flush
   io.imem.might_request := {
     imem_might_request_reg := ex_pc_valid || mem_pc_valid || io.ptw.customCSRs.disableICacheClockGate || io.vector.map(_.trap_check_busy).getOrElse(false.B)
     imem_might_request_reg
@@ -1759,6 +1817,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     clock_en_reg :=
       ex_pc_valid || mem_pc_valid || wb_pc_valid || // instruction in flight
       seg_busy || // segment spill/table walk in flight
+      sec_busy || // temporal security scheduling LLC sync/walk in flight
       io.ptw.customCSRs.disableCoreClockGate || // chicken bit
       !div.io.req.ready || // mul/div in flight
       usingFPU.B && !io.fpu.fcsr_rdy || // long-latency FPU in flight

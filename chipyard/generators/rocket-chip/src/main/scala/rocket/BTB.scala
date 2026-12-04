@@ -87,19 +87,26 @@ class BHT(params: BHTParams)(implicit val p: Parameters) extends HasCoreParamete
   }
   def get(addr: UInt): BHTResp = {
     val res = Wire(new BHTResp)
-    res.value := Mux(resetting, 0.U, table(index(addr, history)))
+    val idx = index(addr, history)
+    res.value := Mux(resetting || !entryValid(idx), 0.U, table(idx))
     res.history := history
     res
   }
   def updateTable(addr: UInt, d: BHTResp, taken: Bool): Unit = {
     wen := true.B
     when (!resetting) {
-      waddr := index(addr, d.history)
+      val idx = index(addr, d.history)
+      waddr := idx
       wdata := (params.counterLength match {
         case 1 => taken
         case 2 => Cat(taken ^ d.value(0), d.value === 1.U || d.value(1) && taken)
       })
+      entryValid := entryValid | UIntToOH(idx, params.nEntries)
     }
+  }
+  def clear(): Unit = {
+    entryValid := 0.U
+    history := 0.U
   }
   def resetHistory(d: BHTResp): Unit = {
     history := d.history
@@ -112,6 +119,7 @@ class BHT(params: BHTParams)(implicit val p: Parameters) extends HasCoreParamete
   }
 
   private val table = Mem(params.nEntries, UInt(params.counterLength.W))
+  private val entryValid = RegInit(0.U(params.nEntries.W))
   val history = RegInit(0.U(params.historyLength.W))
 
   private val reset_waddr = RegInit(0.U((params.nEntries.log2+1).W))
@@ -315,6 +323,9 @@ class BTB(implicit p: Parameters) extends BtbModule {
         bht.resetHistory(io.bht_update.bits.prediction)
       }
     }
+    when (io.flush) {
+      bht.clear()
+    }
     when (!res.taken && isBranch) { io.resp.bits.taken := false.B }
     io.resp.bits.bht := res
   }
@@ -333,6 +344,9 @@ class BTB(implicit p: Parameters) extends BtbModule {
       }.elsewhen (io.ras_update.bits.cfiType === CFIType.ret) {
         ras.pop()
       }
+    }
+    when (io.flush) {
+      ras.clear()
     }
   }
 }

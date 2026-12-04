@@ -128,6 +128,11 @@ class ThreadIO(implicit p: Parameters) extends CoreBundle()(p) {
   val dcache_wakeup = Input(Valid(UInt(threadIdLength.W)))
   val dcache_probe = Input(Valid(UInt(paddrBits.W)))
   val dcache_self_evict = Input(Valid(UInt(paddrBits.W)))
+  // AtroposV2 temporal security scheduling hooks
+  val sec_batch_en      = Input(Bool())
+  val sec_cur_domain    = Input(UInt(16.W))
+  val sec_slot_domain   = Input(Vec(threadSlotCount, UInt(16.W)))
+  val sec_force_preempt = Input(Bool())
 }
 
 
@@ -1176,7 +1181,10 @@ class ThreadManager()(implicit p: Parameters) extends CoreModule {
   val pick_min_key = reduceTreeMin(pick_key_candidates)
   val pick_deadline_mask = VecInit((0 until threadSlotCount).map(i =>
     top_deadline_mask(i) && (sched_key(i) === pick_min_key))).asUInt
-  val pick_mask = Mux(top_deadline_mask.orR, pick_deadline_mask, top_mask)
+  val base_pick_mask = Mux(top_deadline_mask.orR, pick_deadline_mask, top_mask)
+  val same_domain_mask = VecInit((0 until threadSlotCount).map(i =>
+    base_pick_mask(i) && (io.sec_slot_domain(i) === io.sec_cur_domain))).asUInt
+  val pick_mask = Mux(io.sec_batch_en && same_domain_mask.orR, same_domain_mask, base_pick_mask)
   val (sched_pick_found, sched_pick_thread) =
     slotPickAfter(current_thread, pick_mask, slot_tid)
 
@@ -1319,6 +1327,24 @@ class ThreadManager()(implicit p: Parameters) extends CoreModule {
     io.new_thread_issue_req.bits.thread := switch_id
     // PASS is a manual slice boundary: restart the selected threadlet's slice.
     slice_left_ticks := residentSlice(switch_id)
+  }. elsewhen (io.sec_force_preempt && (current_thread =/= interrupt_thread.U)) {
+    // AtroposV2 Policy 4: hardware non-return call preemption
+    val other_mask = VecInit((0 until threadSlotCount).map(i =>
+      pick_mask(i) && (slot_tid(i) =/= current_thread))).asUInt
+    val preempt_pick_mask = Mux(other_mask.orR, other_mask, pick_mask)
+    val (fp_found, fp_thread) = slotPickAfter(current_thread, preempt_pick_mask, slot_tid)
+    val switch_id = Mux(fp_found, fp_thread, current_thread)
+    val switched = fp_found && (switch_id =/= current_thread)
+    when (switched) {
+      dbg_sched_valid := true.B
+      dbg_sched_cause := 6.U
+      dbg_sched_to := switch_id
+    }
+    current_thread := switch_id
+    slice_left_ticks := residentSlice(switch_id)
+    io.new_thread_issue_req.valid := switched
+    io.new_thread_issue_req.bits.pc := issuePc(switch_id)
+    io.new_thread_issue_req.bits.thread := switch_id
   }. elsewhen (sched_tick_fire) {
     // Periodic scheduler tick (32-cycle)
     when (current_thread =/= interrupt_thread.U) {

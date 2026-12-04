@@ -271,6 +271,63 @@ class FireSimLoopbackNICRocket4GiBDRAMSV484CoreConfig extends Config(
   new freechips.rocketchip.subsystem.WithExtMemSize((1 << 30) * 4L) ++
   new FireSimLoopbackNICRocketSV484CoreConfig)
 
+// Disable Threadlet debug printf/assert via config (keeps debug code intact in RTL)
+class WithNoThreadletDebug extends Config((site, here, up) => {
+  case TilesLocated(InSubsystem) => up(TilesLocated(InSubsystem), site) map {
+    case tp: RocketTileAttachParams => tp.copy(tileParams = tp.tileParams.copy(
+      core = tp.tileParams.core.copy(
+        threadletAreaDebugPrintf = false,
+        threadletAreaDebugAssert = false
+      )
+    ))
+    case other => other
+  }
+})
+
+// Faster FireSim bridges for AtroposV2: drops TracerV (4x 512b trace DMA bridges)
+class WithAtroposV2FireSimBridges extends Config(
+  new WithTSIBridgeAndHarnessRAMOverSerialTL ++
+  new WithDMIBridge ++
+  new WithNICBridge ++
+  new WithUARTBridge ++
+  new WithBlockDeviceBridge ++
+  new WithFASEDBridge ++
+  new WithFireSimMultiCycleRegfile ++
+  new WithFireSimFAME5 ++
+  new WithFireSimIOCellModels
+)
+
+// Faster FireSim design tweaks for AtroposV2: drops WithTraceIO
+class WithAtroposV2DesignTweaks extends Config(
+  new WithMinimalFireSimDesignTweaks ++
+  new chipyard.config.WithNoClockTap ++
+  new testchipip.serdes.WithSerialTLWidth(4) ++
+  new chipyard.config.WithUART(
+    baudrate=BigInt(3686400L),
+    txEntries=256, rxEntries=256) ++
+  new chipyard.config.WithNoUART() ++
+  new freechips.rocketchip.subsystem.WithExtMemSize((1 << 30) * 4L) ++
+  new testchipip.iceblk.WithBlockDevice
+)
+
+class WithAtroposV2ConfigTweaks extends Config(
+  new chipyard.config.WithSystemBusFrequency(1000.0) ++
+  new chipyard.config.WithControlBusFrequency(1000.0) ++
+  new chipyard.config.WithPeripheryBusFrequency(1000.0) ++
+  new chipyard.config.WithMemoryBusFrequency(1000.0) ++
+  new chipyard.config.WithFrontBusFrequency(1000.0) ++
+  new WithAtroposV2DesignTweaks
+)
+
+// AtroposV2: 4-core Sv48 Rocket + 4GiB DRAM + LoopbackNIC + Threadlet +
+// SegmentIsolation + Temporal Security Scheduling (SecSchedUnit + btb.flush),
+// with Threadlet debug printfs/asserts and TracerV disabled for faster FPGA builds.
+class FireSimAtroposV2Config extends Config(
+  new WithNoThreadletDebug ++
+  new WithAtroposV2FireSimBridges ++
+  new WithAtroposV2ConfigTweaks ++
+  new chipyard.LoopbackNICRocketSV484CoreConfig)
+
 class FireSimLoopbackNICRocket4GiBDRAMSV488CoreConfig extends Config(
   new freechips.rocketchip.subsystem.WithExtMemSize((1 << 30) * 4L) ++
   new FireSimLoopbackNICRocketSV488CoreConfig)

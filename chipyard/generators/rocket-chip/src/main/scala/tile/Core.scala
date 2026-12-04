@@ -88,6 +88,7 @@ trait CoreParams {
   def threadletAreaDebugAssert: Boolean = false
   def useSegIsolation: Boolean = false
   def nSegRegs: Int = 8
+  def useSecSched: Boolean = false
 }
 
 trait HasCoreParameters extends HasTileParameters {
@@ -122,6 +123,7 @@ trait HasCoreParameters extends HasTileParameters {
   val pmpGranularity = coreParams.pmpGranularity
   val usingSegIsolation = coreParams.useSegIsolation
   val nSegRegs = coreParams.nSegRegs
+  val usingSecSched = coreParams.useSecSched
   val nPerfCounters = coreParams.nPerfCounters
   val mtvecInit = coreParams.mtvecInit
   val mtvecWritable = coreParams.mtvecWritable

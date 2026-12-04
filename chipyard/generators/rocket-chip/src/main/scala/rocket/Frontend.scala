@@ -64,6 +64,7 @@ class FrontendIO(implicit p: Parameters) extends CoreBundle()(p) {
   val bht_update = Valid(new BHTUpdate)
   val ras_update = Valid(new RASUpdate)
   val flush_icache = Output(Bool())
+  val flush_btb = Output(Bool())
   val npc = Input(UInt(vaddrBitsExtended.W))
   val thread = Input(UInt(threadIdLength.W))
   val perf = Input(new FrontendPerfEvents())
@@ -242,7 +243,7 @@ class FrontendModule(outer: Frontend) extends LazyModuleImp(outer)
     }
 
     val force_taken = io.ptw.customCSRs.bpmStatic
-    when (io.ptw.customCSRs.flushBTB) { btb.io.flush := true.B }
+    when (io.cpu.flush_btb || io.ptw.customCSRs.flushBTB) { btb.io.flush := true.B }
     when (force_taken) { btb.io.bht_update.valid := false.B }
 
     val s2_base_pc = ~(~s2_pc | (fetchBytes-1).U)

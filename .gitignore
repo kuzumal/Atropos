@@ -9,3 +9,4 @@ __pycache__/
 script/internal-tools/config_runtime*.yaml.cp
 loomOS/tools/tmp_*.json
 loomOS/tools/boot_fpga*.log
+*.log

@@ -299,6 +299,7 @@ class CSRFileIO(hasBeu: Boolean)(implicit p: Parameters) extends CoreBundle
   val bp = Output(Vec(nBreakpoints, new BP))
   val pmp = Output(Vec(nPMPs, new PMP))
   val seg = usingSegIsolation.option(Flipped(new SegmentCSRIO))
+  val sec = usingSecSched.option(Flipped(new SecSchedCSRIO))
   val counters = Vec(nPerfCounters, new PerfCounterIO)
   val csrw_counter = Output(UInt(CSR.nCtr.W))
   val inhibit_cycle = Output(Bool())
@@ -835,6 +836,46 @@ class CSRFile(
     read_mapping += SegCSRs.useg_stat_fault  -> seg.stat_fault
   }
 
+  io.sec.foreach { sec =>
+    // Supervisor custom R/W CSRs (0x5E8..0x5F9)
+    read_mapping += SecCSRs.ssec_ctl              -> sec.ctl
+    read_mapping += SecCSRs.ssec_cmd              -> sec.cmd_status
+    read_mapping += SecCSRs.ssec_arg0             -> sec.arg0
+    read_mapping += SecCSRs.ssec_arg1             -> sec.arg1
+    read_mapping += SecCSRs.ssec_arg2             -> sec.arg2
+    read_mapping += SecCSRs.ssec_tbl_base         -> sec.tbl_base
+    read_mapping += SecCSRs.ssec_cur_domain       -> sec.cur_domain
+    read_mapping += SecCSRs.ssec_reentry_cooldown -> sec.reentry_cooldown
+    read_mapping += SecCSRs.ssec_xcall_budget     -> sec.xcall_budget
+    read_mapping += SecCSRs.ssec_batch_limit      -> sec.batch_limit
+    read_mapping += SecCSRs.ssec_stat_move_ok        -> sec.stat_move_ok
+    read_mapping += SecCSRs.ssec_stat_move_conflict  -> sec.stat_move_conflict
+    read_mapping += SecCSRs.ssec_stat_reentry_ok     -> sec.stat_reentry_ok
+    read_mapping += SecCSRs.ssec_stat_reentry_block  -> sec.stat_reentry_block
+    read_mapping += SecCSRs.ssec_stat_btb_flush      -> sec.stat_btb_flush
+    read_mapping += SecCSRs.ssec_stat_nonret_preempt -> sec.stat_nonret_preempt
+    read_mapping += SecCSRs.ssec_stat_cache_hit      -> sec.stat_cache_hit
+    read_mapping += SecCSRs.ssec_stat_cache_refill   -> sec.stat_cache_refill
+
+    // User custom CSRs (0x821..0x826; writes gated by USER_CFG, xcall_budget always R/O)
+    read_mapping += SecCSRs.usec_cmd          -> sec.cmd_status
+    read_mapping += SecCSRs.usec_arg0         -> sec.arg0
+    read_mapping += SecCSRs.usec_arg1         -> sec.arg1
+    read_mapping += SecCSRs.usec_arg2         -> sec.arg2
+    read_mapping += SecCSRs.usec_cur_domain   -> sec.cur_domain
+    read_mapping += SecCSRs.usec_xcall_budget -> sec.xcall_budget
+
+    // User custom R/O performance counters (0xCC8..0xCCF)
+    read_mapping += SecCSRs.usec_stat_move_ok        -> sec.stat_move_ok
+    read_mapping += SecCSRs.usec_stat_move_conflict  -> sec.stat_move_conflict
+    read_mapping += SecCSRs.usec_stat_reentry_ok     -> sec.stat_reentry_ok
+    read_mapping += SecCSRs.usec_stat_reentry_block  -> sec.stat_reentry_block
+    read_mapping += SecCSRs.usec_stat_btb_flush      -> sec.stat_btb_flush
+    read_mapping += SecCSRs.usec_stat_nonret_preempt -> sec.stat_nonret_preempt
+    read_mapping += SecCSRs.usec_stat_cache_hit      -> sec.stat_cache_hit
+    read_mapping += SecCSRs.usec_stat_cache_refill   -> sec.stat_cache_refill
+  }
+
   // implementation-defined CSRs
   def generateCustomCSR(csr: CustomCSR, csr_io: CustomCSRIO) = {
     require(csr.mask >= 0 && csr.mask.bitLength <= xLen)
@@ -976,7 +1017,13 @@ class CSRFile(
     val user_seg_write_illegal = is_user_seg_csr && (reg_mstatus.prv === PRV.U.U) &&
       (!io.seg.map(_.user_cfg).getOrElse(false.B) ||
         (addr === SegCSRs.usegctl.U && io.seg.map(_.strict_lock).getOrElse(false.B)))
-    io_dec.write_illegal := addr(11,10).andR || user_seg_write_illegal
+    val is_user_sec_csr = usingSecSched.B &&
+      addr >= SecCSRs.usec_cmd.U && addr <= SecCSRs.usec_xcall_budget.U
+    val user_sec_write_illegal = is_user_sec_csr && (
+      addr === SecCSRs.usec_xcall_budget.U ||
+      ((reg_mstatus.prv === PRV.U.U) && !io.sec.map(_.user_cfg_en).getOrElse(false.B))
+    )
+    io_dec.write_illegal := addr(11,10).andR || user_seg_write_illegal || user_sec_write_illegal
     io_dec.write_flush := {
       val addr_m = addr | (PRV.M.U << CSR.modeLSB)
       !(addr_m >= CSRs.mscratch.U && addr_m <= CSRs.mtval.U)
@@ -1277,6 +1324,12 @@ class CSRFile(
     seg.waddr       := io.rw.addr
     seg.wdata       := wdata
     seg.w_from_user := reg_mstatus.prv === PRV.U.U
+  }
+  io.sec.foreach { sec =>
+    sec.wen         := csr_wen && !io.exception
+    sec.waddr       := io.rw.addr
+    sec.wdata       := wdata
+    sec.w_from_user := reg_mstatus.prv === PRV.U.U
   }
   io.csrw_counter := Mux(coreParams.haveBasicCounters.B && csr_wen && (io.rw.addr.inRange(CSRs.mcycle.U, (CSRs.mcycle + CSR.nCtr).U) || io.rw.addr.inRange(CSRs.mcycleh.U, (CSRs.mcycleh + CSR.nCtr).U)), UIntToOH(io.rw.addr(log2Ceil(CSR.nCtr+nPerfCounters)-1, 0)), 0.U)
   when (csr_wen) {
