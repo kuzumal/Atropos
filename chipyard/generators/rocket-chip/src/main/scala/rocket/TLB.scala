@@ -146,6 +146,8 @@ class TLBEntryData(implicit p: Parameters) extends CoreBundle()(p) {
   val c = Bool()
   /** fragmented_superpage support */
   val fragmented_superpage = Bool()
+  /** 4-bit MPK protection key from leaf PTE [62:59] */
+  val pkey = UInt(4.W)
 }
 
 /** basic cell for TLB data */
@@ -470,6 +472,7 @@ class TLB(instruction: Boolean, lgMaxSize: Int, cfg: TLBConfig)(implicit edge: T
     newEntry.paa := prot_aa
     newEntry.eff := prot_eff
     newEntry.fragmented_superpage := io.ptw.resp.bits.fragmented_superpage
+    newEntry.pkey := Mux(usingMPK.B, pte.pkey(), 0.U)
     // refill special_entry
     when (special_entry.nonEmpty.B && !io.ptw.resp.bits.homogeneous) {
       special_entry.foreach(_.insert(r_refill_tag, refill_v, io.ptw.resp.bits.level, newEntry))
@@ -516,9 +519,24 @@ class TLB(instruction: Boolean, lgMaxSize: Int, cfg: TLBConfig)(implicit edge: T
   val priv_x_ok = Mux(priv_s, ~entries.map(_.u).asUInt, entries.map(_.u).asUInt)
   val stage1_bypass = Fill(entries.size, usingHypervisor.B) & (Fill(entries.size, !stage1_en) | entries.map(_.ae_stage2).asUInt)
   val mxr = io.ptw.status.mxr | Mux(priv_v, io.ptw.gstatus.mxr, false.B)
+  // Intel MPK enforcement on data accesses (!instruction) to user pages (entry.u):
+  //   PKRU[2*pkey]   = AD (Access Disable: blocks both reads and writes)
+  //   PKRU[2*pkey+1] = WD (Write Disable: blocks writes)
+  val mpk_ad_array = if (usingMPK && !instruction) {
+    Cat(false.B, VecInit(entries.map { e =>
+      e.u && ((io.ptw.pkru >> (e.pkey << 1))(0))
+    }).asUInt)
+  } else 0.U((entries.size + 1).W)
+  val mpk_wd_array = if (usingMPK && !instruction) {
+    Cat(false.B, VecInit(entries.map { e =>
+      e.u && ((io.ptw.pkru >> (e.pkey << 1))(1))
+    }).asUInt)
+  } else 0.U((entries.size + 1).W)
   // "The vsstatus field MXR, which makes execute-only pages readable, only overrides VS-stage page protection.(from spec)"
-  val r_array = Cat(true.B, (priv_rw_ok & (entries.map(_.sr).asUInt | Mux(mxr, entries.map(_.sx).asUInt, 0.U))) | stage1_bypass)
-  val w_array = Cat(true.B, (priv_rw_ok & entries.map(_.sw).asUInt) | stage1_bypass)
+  val r_array_base = Cat(true.B, (priv_rw_ok & (entries.map(_.sr).asUInt | Mux(mxr, entries.map(_.sx).asUInt, 0.U))) | stage1_bypass)
+  val w_array_base = Cat(true.B, (priv_rw_ok & entries.map(_.sw).asUInt) | stage1_bypass)
+  val r_array = if (usingMPK && !instruction) (r_array_base & ~mpk_ad_array) else r_array_base
+  val w_array = if (usingMPK && !instruction) (w_array_base & ~(mpk_ad_array | mpk_wd_array)) else w_array_base
   val x_array = Cat(true.B, (priv_x_ok & entries.map(_.sx).asUInt) | stage1_bypass)
   val stage2_bypass = Fill(entries.size, !stage2_en)
   val hr_array = Cat(true.B, entries.map(_.hr).asUInt | Mux(io.ptw.status.mxr, entries.map(_.hx).asUInt, 0.U) | stage2_bypass)

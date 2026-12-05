@@ -370,6 +370,21 @@ xilinx_vcu118_firesim_rocket_singlecore_4GB_no_nic:
     bit_builder_recipe: bit-builder-recipes/xilinx_vcu118.yaml
 
 # Threadlet VCU118 Build Recipes
+AtroposMPK:
+    PLATFORM: xilinx_vcu118
+    TARGET_PROJECT: firesim
+    TARGET_PROJECT_MAKEFRAG: ../../generators/firechip/chip/src/main/makefrag/firesim
+    DESIGN: FireSim
+    TARGET_CONFIG: FireSimAtroposMPKConfig
+    PLATFORM_CONFIG: BaseXilinxVCU118Config
+    deploy_quintuplet: null
+    platform_config_args:
+        fpga_frequency: 25
+        build_strategy: TIMING
+    post_build_hook: null
+    metasim_customruntimeconfig: null
+    bit_builder_recipe: bit-builder-recipes/xilinx_vcu118.yaml
+
 AtroposV2:
     PLATFORM: xilinx_vcu118
     TARGET_PROJECT: firesim

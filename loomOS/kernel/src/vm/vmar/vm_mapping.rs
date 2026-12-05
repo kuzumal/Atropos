@@ -62,6 +62,8 @@ pub(super) struct VmMapping {
     ///
     /// All pages within the same `VmMapping` have the same permissions.
     perms: VmPerms,
+    /// 4-bit MPK protection key (0..=15; default 0).
+    pkey: u8,
 }
 
 impl Interval<Vaddr> for VmMapping {
@@ -88,6 +90,7 @@ impl VmMapping {
             is_shared,
             handle_page_faults_around,
             perms,
+            pkey: 0,
         }
     }
 
@@ -116,6 +119,11 @@ impl VmMapping {
     // Returns the permissions of pages in the mapping.
     pub fn perms(&self) -> VmPerms {
         self.perms
+    }
+
+    // Returns the 4-bit MPK protection key of pages in the mapping.
+    pub fn pkey(&self) -> u8 {
+        self.pkey
     }
 }
 
@@ -189,6 +197,14 @@ impl VmMapping {
                     if missing_ad {
                         // Update PTE flags to include the missing A/D bits. (no logic change apart from protection)
                         cursor.protect_next(PAGE_SIZE, |p| p.flags |= need_flags);
+                    } else {
+                        #[cfg(target_arch = "riscv64")]
+                        if ostd::arch::mpk_is_fault(prop.pkey(), is_write) {
+                            return_errno_with_message!(
+                                Errno::EACCES,
+                                "MPK protection key violation"
+                            );
+                        }
                     }
                     // Ensure visibility on local CPU only. Do not rely on remote flush.
                     TlbFlushOp::Address(va).perform_on_current();
@@ -236,7 +252,8 @@ impl VmMapping {
                 if is_write {
                     page_flags |= PageFlags::DIRTY;
                 }
-                let map_prop = PageProperty::new(page_flags, CachePolicy::Writeback);
+                let mut map_prop = PageProperty::new(page_flags, CachePolicy::Writeback);
+                map_prop.set_pkey(self.pkey);
 
                 cursor.map(frame, map_prop);
 
@@ -301,7 +318,8 @@ impl VmMapping {
                 // if it is really so. Then the hardware won't bother to update
                 // the accessed bit of the page table on following accesses.
                 let page_flags = PageFlags::from(vm_perms) | PageFlags::ACCESSED;
-                let page_prop = PageProperty::new(page_flags, CachePolicy::Writeback);
+                let mut page_prop = PageProperty::new(page_flags, CachePolicy::Writeback);
+                page_prop.set_pkey(self.pkey);
                 let frame = commit_fn()?;
                 cursor.map(frame, page_prop);
             } else {
@@ -423,13 +441,26 @@ impl VmMapping {
         Ok(())
     }
 
-    /// Change the perms of the mapping.
+    /// Change the perms (and optionally MPK protection key) of the mapping.
     pub(super) fn protect(self, vm_space: &VmSpace, perms: VmPerms) -> Self {
+        self.protect_with_pkey(vm_space, perms, None)
+    }
+
+    pub(super) fn protect_with_pkey(
+        self,
+        vm_space: &VmSpace,
+        perms: VmPerms,
+        pkey: Option<u8>,
+    ) -> Self {
         let range = self.range();
+        let target_pkey = pkey.unwrap_or(self.pkey) & 0xF;
 
         let mut cursor = vm_space.cursor_mut(&range).unwrap();
 
-        let op = |p: &mut PageProperty| p.flags = perms.into();
+        let op = |p: &mut PageProperty| {
+            p.flags = perms.into();
+            p.set_pkey(target_pkey);
+        };
         while cursor.virt_addr() < range.end {
             if let Some(va) = cursor.protect_next(range.end - cursor.virt_addr(), op) {
                 cursor.flusher().issue_tlb_flush(TlbFlushOp::Range(va));
@@ -439,7 +470,11 @@ impl VmMapping {
         }
         cursor.flusher().dispatch_tlb_flush();
 
-        Self { perms, ..self }
+        Self {
+            perms,
+            pkey: target_pkey,
+            ..self
+        }
     }
 }
 

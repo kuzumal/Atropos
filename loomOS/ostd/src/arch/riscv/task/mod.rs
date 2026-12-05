@@ -12,6 +12,9 @@ pub(crate) struct TaskContext {
     pub regs: CalleeRegs,
     pub pc: usize,
     pub fsbase: usize,
+    /// Per-thread Intel-style MPK PKRU value (saved/restored when MPK is active).
+    /// Placed after `fsbase` so `switch.S` assembly offsets are unchanged.
+    pub pkru: u32,
 }
 
 /// Callee-saved registers.
@@ -73,6 +76,7 @@ impl TaskContext {
             regs: CalleeRegs::new(),
             pc: 0,
             fsbase: 0,
+            pkru: 0,
         }
     }
 

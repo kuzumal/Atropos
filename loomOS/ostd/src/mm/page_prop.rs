@@ -33,6 +33,15 @@ impl PageProperty {
             priv_flags: PrivilegedPageFlags::empty(),
         }
     }
+    /// Returns the 4-bit MPK protection key (0..=15) stored in privileged flags.
+    pub fn pkey(&self) -> u8 {
+        (self.priv_flags.bits() >> 2) & 0xF
+    }
+    /// Sets the 4-bit MPK protection key (0..=15) stored in privileged flags.
+    pub fn set_pkey(&mut self, pkey: u8) {
+        let bits = (self.priv_flags.bits() & !0x3C) | (((pkey & 0xF) << 2) & 0x3C);
+        self.priv_flags = PrivilegedPageFlags::from_bits_truncate(bits);
+    }
 }
 
 
@@ -125,6 +134,11 @@ bitflags! {
         const USER      = 0b00000001;
         /// Global page that won't be evicted from TLB with normal TLB flush.
         const GLOBAL    = 0b00000010;
+        /// 4-bit MPK protection key bits (PKEY[3:0] -> bits [5:2]).
+        const PKEY_0    = 0b00000100;
+        const PKEY_1    = 0b00001000;
+        const PKEY_2    = 0b00010000;
+        const PKEY_3    = 0b00100000;
 
         /// (TEE only) If the page is shared with the host.
         /// Otherwise the page is ensured confidential and not visible outside the guest.

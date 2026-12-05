@@ -81,6 +81,11 @@ pub(super) fn switch_to_task(next_task: Arc<Task>) {
     //    context and the next task context.
     // 2. The next task context is a valid task context.
     unsafe {
+        #[cfg(target_arch = "riscv64")]
+        if crate::arch::mm::mpk_is_active() {
+            (*current_task_ctx_ptr).pkru = crate::arch::mm::mpk_read_pkru();
+            crate::arch::mm::mpk_write_pkru((*next_task_ctx_ptr).pkru);
+        }
         // This function may not return, for example, when the current task exits. So make sure
         // that all variables on the stack can be forgotten without causing resource leakage.
         context_switch(current_task_ctx_ptr, next_task_ctx_ptr);

@@ -86,6 +86,23 @@ impl<R: TRights> Vmar<TRightSet<R>> {
         self.0.protect(perms, range)
     }
 
+    pub fn protect_with_pkey(&self, perms: VmPerms, range: Range<usize>, pkey: u8) -> Result<()> {
+        self.check_rights(perms.into())?;
+        self.0.protect_with_pkey(perms, range, pkey)
+    }
+
+    pub fn pkey_alloc(&self) -> Result<u8> {
+        self.0.pkey_alloc()
+    }
+
+    pub fn pkey_free(&self, pkey: u8) -> Result<()> {
+        self.0.pkey_free(pkey)
+    }
+
+    pub fn pkey_is_allocated(&self, pkey: u8) -> bool {
+        self.0.pkey_is_allocated(pkey)
+    }
+
     /// Clears all mappings.
     ///
     /// After being cleared, this vmar will become an empty vmar

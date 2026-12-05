@@ -328,6 +328,16 @@ class FireSimAtroposV2Config extends Config(
   new WithAtroposV2ConfigTweaks ++
   new chipyard.LoopbackNICRocketSV484CoreConfig)
 
+// AtroposMPK: 4-core Sv48 Rocket + 4GiB DRAM + LoopbackNIC + Intel-style MPK baseline
+// (16 protection keys in PTE[62:59], 32-bit PKRU, wrpkru/rdpkru + upkru CSR).
+// Standalone baseline: segment-based and schedule-based isolation are disabled.
+class FireSimAtroposMPKConfig extends Config(
+  new chipyard.WithMPK ++
+  new WithNoThreadletDebug ++
+  new WithAtroposV2FireSimBridges ++
+  new WithAtroposV2ConfigTweaks ++
+  new chipyard.LoopbackNICRocketSV484CoreConfig)
+
 class FireSimLoopbackNICRocket4GiBDRAMSV488CoreConfig extends Config(
   new freechips.rocketchip.subsystem.WithExtMemSize((1 << 30) * 4L) ++
   new FireSimLoopbackNICRocketSV488CoreConfig)

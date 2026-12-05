@@ -37,6 +37,8 @@ object ThreadInstructions {
   def THREAD_DCACHE_MWAIT         = BitPat("b0010100??????????000000000001011")
   def THREAD_ERET         = BitPat("b00000000000000000001000000001011")
   def BTB_FLUSH           = BitPat("b00110100000000000000000000001011")
+  def WRPKRU              = BitPat("b001101100000?????000000000001011")
+  def RDPKRU              = BitPat("b00111000000000000000?????0001011")
 }
 
 import ThreadInstructions._
@@ -70,12 +72,14 @@ class ThreadCtrlSigs(implicit val p: Parameters) extends Bundle {
   val register_event_wakeup = Bool()
   val set_ctx_base = Bool()
   val btb_flush = Bool()
+  val wrpkru = Bool()
+  val rdpkru = Bool()
 
   def toSeq: Seq[Bool] = Seq(legal, init, create, halt, test, 
     ctx_write, set_prior, set_slice, set_deadline, get_prior, current, yields, status, wakeup, 
     csr_set, enable, disable, dcache_print_enable, dcache_print_disable,
     dcache_monitor_set, dcache_monitor_clear, syn_print, set_base, eret,
-    pass, register_event_wakeup, set_ctx_base, btb_flush)
+    pass, register_event_wakeup, set_ctx_base, btb_flush, wrpkru, rdpkru)
 }
 
 class ThreadInstCtrlSigs(implicit val p: Parameters) extends Bundle {
@@ -89,7 +93,7 @@ class ThreadInstCtrlSigs(implicit val p: Parameters) extends Bundle {
 	                //  legal   |      |      ctx_write  |   |    |         |   wakeup      |   | syn_print    |
 	                //   | init |      |   test |        |   |    |  yields |    |  csr_set |   |   | dcache_en/dis | set_base |
 	                //   |  |   |      |     |  |        |   |    |    |    |    |   |      |   |   |      |      |  |       |
-		                List(N, X,  X,     X,    X, X,       X,  X,  X,   X,   X,   X,   X,  X,     X,  X,  X, X,       X, X, X,   X, X, X, X, X, X, X)
+		                List(N, X,  X,     X,    X, X,       X,  X,  X,   X,   X,   X,   X,  X,     X,  X,  X, X,       X, X, X,   X, X, X, X, X, X, X, X, X)
 
   def decode(inst: UInt, table: Iterable[(BitPat, List[BitPat])]) = {
     val decoder = DecodeLogic(inst, default, table)
@@ -128,35 +132,39 @@ class ThreadDecode(implicit val p: Parameters) extends DecodeConstants {
     THREAD_SET_BASE    -> List(Y,N,N,N,N,N,N,Y,A2_X,   A1_X,   IMM_X, DW_X,  FN_X,     N,M_X,        N,N,N,N,N,N,N,CSR.N,N,N,N,N),
     THREAD_ERET        -> List(Y,N,N,N,N,N,N,N,A2_X,   A1_X,   IMM_X, DW_X,  FN_X,     N,M_X,        N,N,N,N,N,N,N,CSR.N,N,N,N,N),
     BTB_FLUSH          -> List(Y,N,N,N,N,N,N,N,A2_X,   A1_X,   IMM_X, DW_X,  FN_X,     N,M_X,        N,N,N,N,N,N,N,CSR.N,N,N,N,N),
+    WRPKRU             -> List(Y,N,N,N,N,N,N,Y,A2_ZERO,A1_RS1, IMM_X, DW_XPR,FN_ADD,   N,M_X,        N,N,N,N,N,N,N,CSR.N,N,N,N,N),
+    RDPKRU             -> List(Y,N,N,N,N,N,N,N,A2_X,   A1_X,   IMM_X, DW_X,  FN_X,     N,M_X,        N,N,N,N,N,N,Y,CSR.N,N,N,N,N),
   )
 }
 
 class ThreadDecodeSelf(implicit val p: Parameters) extends DecodeConstants {
   val table: Array[(BitPat, List[BitPat])] = Array(
-    THREAD_INIT        -> List(Y, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
-    THREAD_CREATE      -> List(Y, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
-    THREAD_HALT        -> List(Y, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
-    THREAD_TEST        -> List(Y, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
-    THREAD_CTX_WRITE   -> List(Y, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
-    THREAD_SET_PROI    -> List(Y, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
-    THREAD_SET_SLICE   -> List(Y, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
-    THREAD_SET_DEADLINE-> List(Y, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
-    THREAD_PASS        -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N),
-    THREAD_SET_CTX_BASE -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N),
-    THREAD_CURRENT     -> List(Y, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
-    THREAD_YIELD       -> List(Y, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
-    THREAD_WAKEUP      -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
-    THREAD_CSR_SET     -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N),
-    THREAD_SYNPRINT_EN -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N),
-    THREAD_SYNPRINT_DIS-> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N),
-    THREAD_DCACHE_PRINT_EN  -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N),
-    THREAD_DCACHE_PRINT_DIS -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N),
-    THREAD_DCACHE_MONITOR_SET   -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N),
-    THREAD_DCACHE_MONITOR_CLEAR -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N),
-    THREAD_DCACHE_MWAIT         -> List(Y, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N),
-    THREAD_SYN_PRINT   -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N),
-    THREAD_SET_BASE    -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N),
-    THREAD_ERET        -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N),
-    BTB_FLUSH          -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y),
+    THREAD_INIT        -> List(Y, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
+    THREAD_CREATE      -> List(Y, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
+    THREAD_HALT        -> List(Y, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
+    THREAD_TEST        -> List(Y, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
+    THREAD_CTX_WRITE   -> List(Y, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
+    THREAD_SET_PROI    -> List(Y, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
+    THREAD_SET_SLICE   -> List(Y, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
+    THREAD_SET_DEADLINE-> List(Y, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
+    THREAD_PASS        -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N),
+    THREAD_SET_CTX_BASE -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N),
+    THREAD_CURRENT     -> List(Y, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
+    THREAD_YIELD       -> List(Y, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
+    THREAD_WAKEUP      -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
+    THREAD_CSR_SET     -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
+    THREAD_SYNPRINT_EN -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N),
+    THREAD_SYNPRINT_DIS-> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N, N),
+    THREAD_DCACHE_PRINT_EN  -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N, N),
+    THREAD_DCACHE_PRINT_DIS -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N, N),
+    THREAD_DCACHE_MONITOR_SET   -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N),
+    THREAD_DCACHE_MONITOR_CLEAR -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N),
+    THREAD_DCACHE_MWAIT         -> List(Y, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N, N, N),
+    THREAD_SYN_PRINT   -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N, N),
+    THREAD_SET_BASE    -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N, N),
+    THREAD_ERET        -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N, N, N, N, N),
+    BTB_FLUSH          -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N, N),
+    WRPKRU             -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y, N),
+    RDPKRU             -> List(Y, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N, Y),
   )
 }

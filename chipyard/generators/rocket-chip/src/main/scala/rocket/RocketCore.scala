@@ -66,6 +66,7 @@ case class RocketCoreParams(
   override val useSegIsolation: Boolean = true,
   override val nSegRegs: Int = 8,
   override val useSecSched: Boolean = true,
+  override val useMPK: Boolean = false,
 ) extends CoreParams {
   val lgPauseCycles = 5
   val haveFSDirty = false
@@ -545,6 +546,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     id_raddr1_illegal && id_ctrl.rxs1 ||
     id_waddr_illegal && id_ctrl.wxd ||
     id_ctrl.rocc && csr.io.decode(0).rocc_illegal ||
+    (!usingMPK).B && id_ctrl.thread.legal && (id_ctrl.thread.wrpkru || id_ctrl.thread.rdpkru) ||
     id_csr_en && (csr.io.decode(0).read_illegal || !id_csr_ren && csr.io.decode(0).write_illegal) ||
     !ibuf.io.inst(0).bits.rvc && (id_system_insn && csr.io.decode(0).system_illegal)
   val id_virtual_insn = id_ctrl.legal &&
@@ -712,6 +714,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   val bypass_sources_without_x0: IndexedSeq[(Bool, UInt, UInt)] = IndexedSeq(
     (ex_reg_valid && ex_ctrl.wxd && ex_ctrl.thread.legal && ex_ctrl.thread.create, ex_waddr, tm.io.ret.bits.thread),
     (ex_reg_valid && ex_ctrl.wxd && ex_ctrl.thread.legal && ex_ctrl.thread.current, ex_waddr, mem_thread),
+    (ex_reg_valid && ex_ctrl.wxd && ex_ctrl.thread.legal && ex_ctrl.thread.rdpkru, ex_waddr, csr.io.pkru.pad(xLen)),
     (ex_reg_valid && ex_ctrl.wxd && !ex_thread_ctx_write_drop, ex_waddr, mem_reg_wdata),
     (mem_reg_valid && mem_ctrl.wxd && !mem_ctrl.mem && !mem_thread_ctx_write_drop, mem_waddr, wb_reg_wdata),
     (mem_reg_valid && mem_ctrl.wxd && !mem_thread_ctx_write_drop, mem_waddr, dcache_bypass_data))
@@ -820,7 +823,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
         ex_ctrl.sel_alu2 := A2_ZERO
       }
     }
-    ex_reg_flush_pipe := id_ctrl.fence_i || id_csr_flush || (id_ctrl.thread.legal && id_ctrl.thread.btb_flush)
+    ex_reg_flush_pipe := id_ctrl.fence_i || id_csr_flush || (id_ctrl.thread.legal && (id_ctrl.thread.btb_flush || id_ctrl.thread.wrpkru))
     ex_reg_load_use := id_load_use
     ex_reg_hls := usingHypervisor.B && id_system_insn && id_ctrl.mem_cmd.isOneOf(M_XRD, M_XWR, M_HLVX)
     ex_reg_mem_size := Mux(usingHypervisor.B && id_system_insn, id_inst(0)(27, 26), id_inst(0)(13, 12))
@@ -904,7 +907,11 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     mem_thread_current_wdata,
     Mux(mem_ctrl.thread.ctx_write,
     mem_thread_ctx_write_wdata,
-    0.U))
+    Mux(mem_ctrl.thread.rdpkru,
+    csr.io.pkru.pad(xLen),
+    Mux(mem_ctrl.thread.wrpkru,
+    mem_thread_rs0,
+    0.U))))
 
   val mem_thread_ctrl_valid = mem_reg_valid && mem_ctrl.thread.legal
 
@@ -1337,6 +1344,8 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
 
   val wb_valid = wb_reg_valid && !replay_wb && !wb_xcpt
   val wb_btb_flush = wb_valid && wb_ctrl.thread.legal && wb_ctrl.thread.btb_flush
+  csr.io.mpk_wr_en := wb_valid && wb_ctrl.thread.legal && wb_ctrl.thread.wrpkru
+  csr.io.mpk_wr_data := wb_reg_wdata(31, 0)
   secUnit.foreach { sc =>
     sc.io.btb_flush_inc   := wb_btb_flush
     sc.io.nonret_trap_ack := wb_nonret_trap && !replay_wb
@@ -1491,6 +1500,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   io.ptw.hstatus := csr.io.hstatus
   io.ptw.gstatus := csr.io.gstatus
   io.ptw.pmp := csr.io.pmp
+  io.ptw.pkru := csr.io.pkru
   csr.io.rw.addr := wb_reg_inst(31,20)
   csr.io.rw.cmd := CSR.maskCmd(wb_reg_valid, wb_ctrl.csr)
   csr.io.rw.wdata := wb_reg_wdata

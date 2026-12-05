@@ -7,7 +7,11 @@ mod interval_set;
 mod static_cap;
 pub mod vm_mapping;
 
-use core::{num::NonZeroUsize, ops::Range};
+use core::{
+    num::NonZeroUsize,
+    ops::Range,
+    sync::atomic::{AtomicU16, Ordering},
+};
 
 use align_ext::AlignExt;
 use aster_rights::Rights;
@@ -115,6 +119,8 @@ pub(super) struct Vmar_ {
     size: usize,
     /// The attached `VmSpace`
     vm_space: Arc<VmSpace>,
+    /// 16-bit allocation bitmap for MPK protection keys (bit 0 always reserved for default key 0).
+    pkey_alloc_mask: AtomicU16,
 }
 
 struct VmarInner {
@@ -245,6 +251,7 @@ impl Vmar_ {
             base,
             size,
             vm_space,
+            pkey_alloc_mask: AtomicU16::new(1u16),
         })
     }
 
@@ -260,23 +267,82 @@ impl Vmar_ {
     fn protect(&self, perms: VmPerms, range: Range<usize>) -> Result<()> {
         assert!(range.start % PAGE_SIZE == 0);
         assert!(range.end % PAGE_SIZE == 0);
-        self.do_protect_inner(perms, range)?;
+        self.do_protect_inner(perms, range, None)?;
         Ok(())
     }
 
+    fn protect_with_pkey(&self, perms: VmPerms, range: Range<usize>, pkey: u8) -> Result<()> {
+        assert!(range.start % PAGE_SIZE == 0);
+        assert!(range.end % PAGE_SIZE == 0);
+        self.do_protect_inner(perms, range, Some(pkey & 0xF))?;
+        Ok(())
+    }
+
+    fn pkey_alloc(&self) -> Result<u8> {
+        loop {
+            let cur = self.pkey_alloc_mask.load(Ordering::Acquire);
+            let mut chosen: Option<u8> = None;
+            for k in 1u8..16u8 {
+                if (cur & (1u16 << k)) == 0 {
+                    chosen = Some(k);
+                    break;
+                }
+            }
+            let Some(k) = chosen else {
+                return_errno_with_message!(Errno::ENOSPC, "no free MPK protection keys");
+            };
+            let next = cur | (1u16 << k);
+            if self
+                .pkey_alloc_mask
+                .compare_exchange(cur, next, Ordering::AcqRel, Ordering::Acquire)
+                .is_ok()
+            {
+                return Ok(k);
+            }
+        }
+    }
+
+    fn pkey_free(&self, pkey: u8) -> Result<()> {
+        if pkey == 0 || pkey >= 16 {
+            return_errno_with_message!(Errno::EINVAL, "invalid MPK protection key");
+        }
+        let bit = 1u16 << pkey;
+        let prev = self.pkey_alloc_mask.fetch_and(!bit, Ordering::AcqRel);
+        if (prev & bit) == 0 {
+            return_errno_with_message!(Errno::EINVAL, "MPK protection key not allocated");
+        }
+        Ok(())
+    }
+
+    fn pkey_is_allocated(&self, pkey: u8) -> bool {
+        if pkey >= 16 {
+            return false;
+        }
+        (self.pkey_alloc_mask.load(Ordering::Acquire) & (1u16 << pkey)) != 0
+    }
+
     // Do real protect. The protected range is ensured to be mapped.
-    fn do_protect_inner(&self, perms: VmPerms, range: Range<usize>) -> Result<()> {
+    fn do_protect_inner(
+        &self,
+        perms: VmPerms,
+        range: Range<usize>,
+        pkey: Option<u8>,
+    ) -> Result<()> {
         let mut inner = self.inner.write();
         let vm_space = self.vm_space();
 
         let mut protect_mappings = Vec::new();
 
         for vm_mapping in inner.vm_mappings.find(&range) {
-            protect_mappings.push((vm_mapping.map_to_addr(), vm_mapping.perms()));
+            protect_mappings.push((
+                vm_mapping.map_to_addr(),
+                vm_mapping.perms(),
+                vm_mapping.pkey(),
+            ));
         }
 
-        for (vm_mapping_addr, vm_mapping_perms) in protect_mappings {
-            if perms == vm_mapping_perms {
+        for (vm_mapping_addr, vm_mapping_perms, vm_mapping_pkey) in protect_mappings {
+            if perms == vm_mapping_perms && (pkey.is_none() || pkey == Some(vm_mapping_pkey)) {
                 continue;
             }
             let vm_mapping = inner.vm_mappings.remove(&vm_mapping_addr).unwrap();
@@ -286,7 +352,7 @@ impl Vmar_ {
             // Protects part of the taken `VmMapping`.
             let (left, taken, right) = vm_mapping.split_range(&intersected_range)?;
 
-            let taken = taken.protect(vm_space.as_ref(), perms);
+            let taken = taken.protect_with_pkey(vm_space.as_ref(), perms, pkey);
             inner.vm_mappings.insert(taken);
 
             // And put the rest back.
@@ -379,6 +445,9 @@ impl Vmar_ {
             new_space.register_page_fault_handler(handle_page_fault_wrapper);
             Vmar_::new(vmar_inner, Arc::new(new_space), self.base, self.size)
         };
+        new_vmar_
+            .pkey_alloc_mask
+            .store(self.pkey_alloc_mask.load(Ordering::Acquire), Ordering::Release);
 
         {
             let inner = self.inner.read();

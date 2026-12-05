@@ -57,7 +57,7 @@ use crate::syscall::{
     mknod::sys_mknodat,
     mmap::sys_mmap,
     mount::sys_mount,
-    mprotect::sys_mprotect,
+    mprotect::{sys_mprotect, sys_pkey_alloc, sys_pkey_free, sys_pkey_mprotect},
     msync::sys_msync,
     munmap::sys_munmap,
     nanosleep::{sys_clock_nanosleep, sys_nanosleep},
@@ -274,6 +274,9 @@ impl_syscall_nums_and_dispatch_fn! {
     SYS_EXECVEAT = 281           => sys_execveat(args[..5], &mut user_ctx);
     SYS_PREADV2 = 286            => sys_preadv2(args[..5]);
     SYS_PWRITEV2 = 287           => sys_pwritev2(args[..5]);
+    SYS_PKEY_MPROTECT = 288      => sys_pkey_mprotect(args[..4]);
+    SYS_PKEY_ALLOC = 289         => sys_pkey_alloc(args[..2]);
+    SYS_PKEY_FREE = 290          => sys_pkey_free(args[..1]);
     SYS_TIMER_GETTIME = 408      => sys_timer_gettime(args[..2]);
     SYS_TIMER_SETTIME = 409      => sys_timer_settime(args[..4]);
     SYS_UTIMENSAT = 412          => sys_utimensat(args[..4]);

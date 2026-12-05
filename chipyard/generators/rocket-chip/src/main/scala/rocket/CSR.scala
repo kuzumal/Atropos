@@ -300,6 +300,9 @@ class CSRFileIO(hasBeu: Boolean)(implicit p: Parameters) extends CoreBundle
   val pmp = Output(Vec(nPMPs, new PMP))
   val seg = usingSegIsolation.option(Flipped(new SegmentCSRIO))
   val sec = usingSecSched.option(Flipped(new SecSchedCSRIO))
+  val pkru = Output(UInt(32.W))
+  val mpk_wr_en = Input(Bool())
+  val mpk_wr_data = Input(UInt(32.W))
   val counters = Vec(nPerfCounters, new PerfCounterIO)
   val csrw_counter = Output(UInt(CSR.nCtr.W))
   val inhibit_cycle = Output(Bool())
@@ -495,6 +498,12 @@ class CSRFile(
   val reg_tselect = Reg(UInt(log2Up(nBreakpoints).W))
   val reg_bp = Reg(Vec(1 << log2Up(nBreakpoints), new BP))
   val reg_pmp = Reg(Vec(nPMPs, new PMPReg))
+
+  require(!(usingMPK && (usingSegIsolation || usingSecSched)),
+    "AtroposMPK baseline must not be combined with SegIsolation or SecSched")
+  val reg_pkru = usingMPK.option(RegInit(0.U(32.W)))
+  val reg_pkru_wr_cnt = usingMPK.option(RegInit(0.U(xLen.W)))
+  io.pkru := reg_pkru.getOrElse(0.U(32.W))
 
   val reg_mie = Reg(UInt(xLen.W))
   val (reg_mideleg, read_mideleg) = {
@@ -874,6 +883,18 @@ class CSRFile(
     read_mapping += SecCSRs.usec_stat_nonret_preempt -> sec.stat_nonret_preempt
     read_mapping += SecCSRs.usec_stat_cache_hit      -> sec.stat_cache_hit
     read_mapping += SecCSRs.usec_stat_cache_refill   -> sec.stat_cache_refill
+  }
+
+  if (usingMPK) {
+    // MPK baseline CSRs (mutually exclusive with SegIsolation/SecSched):
+    //   0x800 (upkru):     U/S/M R/W 32-bit PKRU register
+    //   0x5C0 (spkru):     S/M   R/W alias for PKRU
+    //   0xCC0 (upkru_cnt): U/S/M R/O PKRU update counter (wrpkru + CSR writes)
+    //   0x5E0 (spkru_cnt): S/M   R/W PKRU update counter
+    read_mapping += 0x800 -> reg_pkru.get.pad(xLen)
+    read_mapping += 0x5C0 -> reg_pkru.get.pad(xLen)
+    read_mapping += 0xCC0 -> reg_pkru_wr_cnt.get
+    read_mapping += 0x5E0 -> reg_pkru_wr_cnt.get
   }
 
   // implementation-defined CSRs
@@ -1633,6 +1654,21 @@ class CSRFile(
         reg_vxsat.get := wdata
         reg_vxrm.get := wdata >> 1
       }
+    }
+    if (usingMPK) {
+      when (decoded_addr(0x800) || decoded_addr(0x5C0)) {
+        reg_pkru.get := wdata(31, 0)
+        reg_pkru_wr_cnt.get := reg_pkru_wr_cnt.get + 1.U
+      }
+      when (decoded_addr(0x5E0)) {
+        reg_pkru_wr_cnt.get := wdata
+      }
+    }
+  }
+  if (usingMPK) {
+    when (io.mpk_wr_en) {
+      reg_pkru.get := io.mpk_wr_data
+      reg_pkru_wr_cnt.get := reg_pkru_wr_cnt.get + 1.U
     }
   }
 

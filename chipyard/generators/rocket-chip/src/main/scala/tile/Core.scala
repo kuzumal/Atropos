@@ -89,6 +89,7 @@ trait CoreParams {
   def useSegIsolation: Boolean = false
   def nSegRegs: Int = 8
   def useSecSched: Boolean = false
+  def useMPK: Boolean = false
 }
 
 trait HasCoreParameters extends HasTileParameters {
@@ -124,6 +125,7 @@ trait HasCoreParameters extends HasTileParameters {
   val usingSegIsolation = coreParams.useSegIsolation
   val nSegRegs = coreParams.nSegRegs
   val usingSecSched = coreParams.useSecSched
+  val usingMPK = coreParams.useMPK
   val nPerfCounters = coreParams.nPerfCounters
   val mtvecInit = coreParams.mtvecInit
   val mtvecWritable = coreParams.mtvecWritable

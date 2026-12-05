@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
 
 use alloc::fmt;
-use core::ops::Range;
+use core::{
+    ops::Range,
+    sync::atomic::{AtomicBool, Ordering},
+};
 
 pub(crate) use util::{__memcpy_fallible, __memset_fallible};
 
@@ -114,11 +117,64 @@ pub fn current_page_table_paddr() -> Paddr {
 
 impl PageTableEntry {
     const PHYS_ADDR_MASK: usize = 0x003F_FFFF_FFFF_FC00;
+    /// 4-bit Intel-style MPK protection key in Sv48/Sv39 leaf PTE bits [62:59].
+    const PKEY_SHIFT: usize = 59;
+    const PKEY_MASK: usize = 0xFusize << 59;
 
     fn new_paddr(paddr: Paddr) -> Self {
         let ppn = paddr >> 12;
         Self(ppn << 10)
     }
+}
+
+/// Tracks whether MPK syscalls have been used on this boot so non-MPK bitstreams
+/// (AtroposV1/AtroposV2) never execute MPK CSR instructions.
+static MPK_ACTIVE: AtomicBool = AtomicBool::new(false);
+
+/// Mark MPK as active in the kernel (called by `pkey_alloc` / `pkey_mprotect`).
+pub fn mpk_mark_active() {
+    MPK_ACTIVE.store(true, Ordering::Release);
+}
+
+/// Returns true if MPK has been activated.
+#[inline]
+pub fn mpk_is_active() -> bool {
+    MPK_ACTIVE.load(Ordering::Acquire)
+}
+
+/// Read the 32-bit PKRU register via CSR 0x800 (`upkru`).
+/// Caller must ensure hardware supports MPK (`mpk_is_active()`).
+#[inline]
+pub fn mpk_read_pkru() -> u32 {
+    let val: usize;
+    unsafe {
+        core::arch::asm!("csrr {}, 0x800", out(reg) val, options(nomem, nostack));
+    }
+    val as u32
+}
+
+/// Write the 32-bit PKRU register via CSR 0x800 (`upkru`).
+/// Caller must ensure hardware supports MPK (`mpk_is_active()`).
+#[inline]
+pub fn mpk_write_pkru(val: u32) {
+    let v = val as usize;
+    unsafe {
+        core::arch::asm!("csrw 0x800, {}", in(reg) v, options(nomem, nostack));
+    }
+}
+
+/// Check if an access to a mapped user page with `pkey` violates current PKRU.
+/// Safe to call unconditionally: returns `false` with zero CSR reads when MPK is inactive.
+#[inline]
+pub fn mpk_is_fault(pkey: u8, is_write: bool) -> bool {
+    if !mpk_is_active() {
+        return false;
+    }
+    let pkru = mpk_read_pkru();
+    let shift = ((pkey & 0xF) as u32) * 2;
+    let ad = ((pkru >> shift) & 1) != 0;
+    let wd = ((pkru >> (shift + 1)) & 1) != 0;
+    ad || (is_write && wd)
 }
 
 /// Parse a bit-flag bits `val` in the representation of `from` to `to` in bits.
@@ -157,10 +213,12 @@ impl PageTableEntryTrait for PageTableEntry {
             | parse_flags!(self.0, PageTableFlags::EXECUTABLE, PageFlags::X)
             | parse_flags!(self.0, PageTableFlags::ACCESSED, PageFlags::ACCESSED)
             | parse_flags!(self.0, PageTableFlags::DIRTY, PageFlags::DIRTY);
+        let pkey_bits = ((self.0 & Self::PKEY_MASK) >> Self::PKEY_SHIFT) << 2;
         let priv_flags = parse_flags!(self.0, PageTableFlags::USER, PrivFlags::USER)
-            | parse_flags!(self.0, PageTableFlags::GLOBAL, PrivFlags::GLOBAL);
+            | parse_flags!(self.0, PageTableFlags::GLOBAL, PrivFlags::GLOBAL)
+            | pkey_bits;
 
-        let cache = if self.0 & PageTableFlags::PBMT_IO.bits() != 0 {
+        let cache = if !mpk_is_active() && (self.0 & PageTableFlags::PBMT_IO.bits() != 0) {
             CachePolicy::Uncacheable
         } else {
             CachePolicy::Writeback
@@ -202,7 +260,8 @@ impl PageTableEntryTrait for PageTableEntry {
             _ => panic!("unsupported cache policy"),
         }
 
-        self.0 = (self.0 & Self::PHYS_ADDR_MASK) | flags;
+        let pkey_bits = ((prop.pkey() as usize) & 0xF) << Self::PKEY_SHIFT;
+        self.0 = (self.0 & Self::PHYS_ADDR_MASK) | flags | pkey_bits;
     }
 
     fn is_last(&self, level: PagingLevel) -> bool {

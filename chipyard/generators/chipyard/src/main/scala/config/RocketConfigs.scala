@@ -2,7 +2,7 @@ package chipyard
 
 import org.chipsalliance.cde.config.{Config}
 import freechips.rocketchip.prci.{AsynchronousCrossing}
-import freechips.rocketchip.subsystem.{InCluster}
+import freechips.rocketchip.subsystem.{InCluster, InSubsystem, RocketTileAttachParams, TilesLocated}
 
 // --------------
 // Rocket Configs
@@ -144,4 +144,26 @@ class WithIceNICRocketConfig extends Config(
   new icenet.WithIceNIC ++
   new freechips.rocketchip.rocket.WithSV48 ++
   new freechips.rocketchip.rocket.WithNHugeCores(2) ++
+  new chipyard.config.AbstractConfig)
+
+// Standalone Intel-style MPK baseline (16 protection keys in Sv48/Sv39 leaf PTE[62:59],
+// 32-bit PKRU register, wrpkru/rdpkru instructions & upkru CSR). Mutually exclusive with
+// Atropos segment-based and schedule-based isolation.
+class WithMPK extends Config((site, here, up) => {
+  case TilesLocated(InSubsystem) => up(TilesLocated(InSubsystem), site) map {
+    case tp: RocketTileAttachParams => tp.copy(tileParams = tp.tileParams.copy(
+      core = tp.tileParams.core.copy(
+        useMPK = true,
+        useSegIsolation = false,
+        useSecSched = false
+      )
+    ))
+    case other => other
+  }
+})
+
+class MPKRocketConfig extends Config(
+  new chipyard.WithMPK ++
+  new freechips.rocketchip.rocket.WithSV48 ++
+  new freechips.rocketchip.rocket.WithNHugeCores(1) ++
   new chipyard.config.AbstractConfig)
