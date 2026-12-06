@@ -154,6 +154,7 @@ class WithMPK extends Config((site, here, up) => {
     case tp: RocketTileAttachParams => tp.copy(tileParams = tp.tileParams.copy(
       core = tp.tileParams.core.copy(
         useMPK = true,
+        useMMP = false,
         useSegIsolation = false,
         useSecSched = false
       )
@@ -164,6 +165,31 @@ class WithMPK extends Config((site, here, up) => {
 
 class MPKRocketConfig extends Config(
   new chipyard.WithMPK ++
+  new freechips.rocketchip.rocket.WithSV48 ++
+  new freechips.rocketchip.rocket.WithNHugeCores(1) ++
+  new chipyard.config.AbstractConfig)
+
+// Standalone Mondrian Memory Protection (MMP) baseline (Witchel et al., ASPLOS '02):
+// 4-byte word-granularity compressed radix Permissions Table, 32-entry PDID-tagged PLB,
+// DCache-backed hardware table walker, mmp.switch/mmp.rdpdid/mmp.flush instructions & CSRs.
+// Mutually exclusive with Atropos (SegIsolation/SecSched) and MPK.
+class WithMMP(nPLBEntries: Int = 32) extends Config((site, here, up) => {
+  case TilesLocated(InSubsystem) => up(TilesLocated(InSubsystem), site) map {
+    case tp: RocketTileAttachParams => tp.copy(tileParams = tp.tileParams.copy(
+      core = tp.tileParams.core.copy(
+        useMMP = true,
+        nMMPPLBEntries = nPLBEntries,
+        useMPK = false,
+        useSegIsolation = false,
+        useSecSched = false
+      )
+    ))
+    case other => other
+  }
+})
+
+class MMPRocketConfig extends Config(
+  new chipyard.WithMMP(32) ++
   new freechips.rocketchip.rocket.WithSV48 ++
   new freechips.rocketchip.rocket.WithNHugeCores(1) ++
   new chipyard.config.AbstractConfig)

@@ -56,6 +56,7 @@ use crate::syscall::{
     mkdir::sys_mkdirat,
     mknod::sys_mknodat,
     mmap::sys_mmap,
+    mmp_ctl::sys_mmp_ctl,
     mount::sys_mount,
     mprotect::{sys_mprotect, sys_pkey_alloc, sys_pkey_free, sys_pkey_mprotect},
     msync::sys_msync,
@@ -284,4 +285,5 @@ impl_syscall_nums_and_dispatch_fn! {
     SYS_CLONE3 = 435             => sys_clone3(args[..2], &user_ctx);
     SYS_SEG_CTL = 460            => sys_seg_ctl(args[..5]);
     SYS_SEC_SCHED = 461          => sys_sec_sched(args[..5]);
+    SYS_MMP_CTL = 462            => sys_mmp_ctl(args[..5]);
 }

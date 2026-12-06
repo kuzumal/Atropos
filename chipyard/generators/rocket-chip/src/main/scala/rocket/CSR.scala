@@ -300,6 +300,7 @@ class CSRFileIO(hasBeu: Boolean)(implicit p: Parameters) extends CoreBundle
   val pmp = Output(Vec(nPMPs, new PMP))
   val seg = usingSegIsolation.option(Flipped(new SegmentCSRIO))
   val sec = usingSecSched.option(Flipped(new SecSchedCSRIO))
+  val mmp = usingMMP.option(Flipped(new MMPCSRIO))
   val pkru = Output(UInt(32.W))
   val mpk_wr_en = Input(Bool())
   val mpk_wr_data = Input(UInt(32.W))
@@ -499,8 +500,8 @@ class CSRFile(
   val reg_bp = Reg(Vec(1 << log2Up(nBreakpoints), new BP))
   val reg_pmp = Reg(Vec(nPMPs, new PMPReg))
 
-  require(!(usingMPK && (usingSegIsolation || usingSecSched)),
-    "AtroposMPK baseline must not be combined with SegIsolation or SecSched")
+  require(Seq(usingSegIsolation || usingSecSched, usingMPK, usingMMP).count(identity) <= 1,
+    "Atropos (SegIsolation/SecSched), MPK, and MMP are mutually exclusive isolation configurations")
   val reg_pkru = usingMPK.option(RegInit(0.U(32.W)))
   val reg_pkru_wr_cnt = usingMPK.option(RegInit(0.U(xLen.W)))
   io.pkru := reg_pkru.getOrElse(0.U(32.W))
@@ -897,6 +898,34 @@ class CSRFile(
     read_mapping += 0x5E0 -> reg_pkru_wr_cnt.get
   }
 
+  io.mmp.foreach { mmp =>
+    // Supervisor custom R/W CSRs (0x5C0..0x5C3, 0x5E0..0x5E5)
+    read_mapping += MMPCSRs.smmp_ctl             -> mmp.ctl
+    read_mapping += MMPCSRs.smmp_pdid            -> mmp.pdid
+    read_mapping += MMPCSRs.smmp_pmtb            -> mmp.pmtb
+    read_mapping += MMPCSRs.smmp_flush           -> 0.U(xLen.W)
+    read_mapping += MMPCSRs.smmp_stat_hit        -> mmp.stat_hit
+    read_mapping += MMPCSRs.smmp_stat_miss       -> mmp.stat_miss
+    read_mapping += MMPCSRs.smmp_stat_walk_loads -> mmp.stat_walk_loads
+    read_mapping += MMPCSRs.smmp_stat_dom_switch -> mmp.stat_dom_switch
+    read_mapping += MMPCSRs.smmp_stat_plb_flush  -> mmp.stat_plb_flush
+    read_mapping += MMPCSRs.smmp_stat_fault      -> mmp.stat_fault
+
+    // User custom R/W CSRs (0x800..0x803; writes gated by smmp_ctl.USER_CFG in U-mode)
+    read_mapping += MMPCSRs.ummp_ctl             -> mmp.ctl
+    read_mapping += MMPCSRs.ummp_pdid            -> mmp.pdid
+    read_mapping += MMPCSRs.ummp_pmtb            -> mmp.pmtb
+    read_mapping += MMPCSRs.ummp_flush           -> 0.U(xLen.W)
+
+    // User custom R/O performance counters (0xCC0..0xCC5)
+    read_mapping += MMPCSRs.ummp_stat_hit        -> mmp.stat_hit
+    read_mapping += MMPCSRs.ummp_stat_miss       -> mmp.stat_miss
+    read_mapping += MMPCSRs.ummp_stat_walk_loads -> mmp.stat_walk_loads
+    read_mapping += MMPCSRs.ummp_stat_dom_switch -> mmp.stat_dom_switch
+    read_mapping += MMPCSRs.ummp_stat_plb_flush  -> mmp.stat_plb_flush
+    read_mapping += MMPCSRs.ummp_stat_fault      -> mmp.stat_fault
+  }
+
   // implementation-defined CSRs
   def generateCustomCSR(csr: CustomCSR, csr_io: CustomCSRIO) = {
     require(csr.mask >= 0 && csr.mask.bitLength <= xLen)
@@ -1044,7 +1073,11 @@ class CSRFile(
       addr === SecCSRs.usec_xcall_budget.U ||
       ((reg_mstatus.prv === PRV.U.U) && !io.sec.map(_.user_cfg_en).getOrElse(false.B))
     )
-    io_dec.write_illegal := addr(11,10).andR || user_seg_write_illegal || user_sec_write_illegal
+    val is_user_mmp_csr = usingMMP.B &&
+      addr >= MMPCSRs.ummp_ctl.U && addr <= MMPCSRs.ummp_flush.U
+    val user_mmp_write_illegal = is_user_mmp_csr && (reg_mstatus.prv === PRV.U.U) &&
+      !io.mmp.map(_.user_cfg).getOrElse(false.B)
+    io_dec.write_illegal := addr(11,10).andR || user_seg_write_illegal || user_sec_write_illegal || user_mmp_write_illegal
     io_dec.write_flush := {
       val addr_m = addr | (PRV.M.U << CSR.modeLSB)
       !(addr_m >= CSRs.mscratch.U && addr_m <= CSRs.mtval.U)
@@ -1351,6 +1384,12 @@ class CSRFile(
     sec.waddr       := io.rw.addr
     sec.wdata       := wdata
     sec.w_from_user := reg_mstatus.prv === PRV.U.U
+  }
+  io.mmp.foreach { mmp =>
+    mmp.wen         := csr_wen && !io.exception
+    mmp.waddr       := io.rw.addr
+    mmp.wdata       := wdata
+    mmp.w_from_user := reg_mstatus.prv === PRV.U.U
   }
   io.csrw_counter := Mux(coreParams.haveBasicCounters.B && csr_wen && (io.rw.addr.inRange(CSRs.mcycle.U, (CSRs.mcycle + CSR.nCtr).U) || io.rw.addr.inRange(CSRs.mcycleh.U, (CSRs.mcycleh + CSR.nCtr).U)), UIntToOH(io.rw.addr(log2Ceil(CSR.nCtr+nPerfCounters)-1, 0)), 0.U)
   when (csr_wen) {

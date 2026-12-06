@@ -90,6 +90,8 @@ trait CoreParams {
   def nSegRegs: Int = 8
   def useSecSched: Boolean = false
   def useMPK: Boolean = false
+  def useMMP: Boolean = false
+  def nMMPPLBEntries: Int = 32
 }
 
 trait HasCoreParameters extends HasTileParameters {
@@ -126,6 +128,8 @@ trait HasCoreParameters extends HasTileParameters {
   val nSegRegs = coreParams.nSegRegs
   val usingSecSched = coreParams.useSecSched
   val usingMPK = coreParams.useMPK
+  val usingMMP = coreParams.useMMP
+  val nMMPPLBEntries = coreParams.nMMPPLBEntries
   val nPerfCounters = coreParams.nPerfCounters
   val mtvecInit = coreParams.mtvecInit
   val mtvecWritable = coreParams.mtvecWritable

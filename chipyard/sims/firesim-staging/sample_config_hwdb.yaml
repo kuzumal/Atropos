@@ -141,3 +141,9 @@ AtroposMPK:
     deploy_quintuplet_override: null
     deploy_makefrag_override: ../../generators/firechip/chip/src/main/makefrag/firesim
     custom_runtime_config: null
+
+AstroposMMP:
+    bitstream_tar: file:///home/qxh/Atropos/chipyard/sims/firesim/deploy/results-build/2026-12-05--20-21-35-AstroposMMP/cl_xilinx_vcu118-firesim-FireSim-FireSimAstroposMMPConfig-BaseXilinxVCU118Config/firesim.tar.gz
+    deploy_quintuplet_override: null
+    deploy_makefrag_override: ../../generators/firechip/chip/src/main/makefrag/firesim
+    custom_runtime_config: null

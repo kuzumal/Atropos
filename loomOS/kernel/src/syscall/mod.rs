@@ -67,6 +67,7 @@ mod madvise;
 mod mkdir;
 mod mknod;
 mod mmap;
+mod mmp_ctl;
 mod mount;
 mod mprotect;
 mod msync;

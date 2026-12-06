@@ -67,6 +67,8 @@ case class RocketCoreParams(
   override val nSegRegs: Int = 8,
   override val useSecSched: Boolean = true,
   override val useMPK: Boolean = false,
+  override val useMMP: Boolean = false,
+  override val nMMPPLBEntries: Int = 32,
 ) extends CoreParams {
   val lgPauseCycles = 5
   val haveFSDirty = false
@@ -155,6 +157,7 @@ trait HasRocketCoreIO extends HasRocketCoreParameters {
     val dmem = new HellaCacheIO
     val seg_dmem = Option.when(coreParams.useSegIsolation)(new HellaCacheIO)
     val sec_dmem = Option.when(coreParams.useSecSched)(new HellaCacheIO)
+    val mmp_dmem = Option.when(coreParams.useMMP)(new HellaCacheIO)
     val ptw = Flipped(new DatapathPTWIO())
     val fpu = Flipped(new FPUCoreIO())
     val rocc = Flipped(new RoCCCoreIO(nTotalRoCCCSRs))
@@ -474,6 +477,26 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     }
   }
   val sec_busy = secUnit.map(_.io.busy).getOrElse(false.B)
+  val mmpUnit = Option.when(usingMMP)(Module(new MMPUnit))
+  mmpUnit.foreach { mu =>
+    csr.io.mmp.get <> mu.io.csr
+    io.mmp_dmem.get <> mu.io.dmem
+  }
+  val mmp_busy = mmpUnit.map(_.io.busy).getOrElse(false.B)
+  val ex_reg_mmp_if_fault = RegInit(false.B)
+  val mem_reg_mmp_if_fault = RegInit(false.B)
+  val wb_reg_mmp_if_fault = RegInit(false.B)
+  val ex_reg_mmp_if_fault_code = RegInit(0.U(8.W))
+  val mem_reg_mmp_if_fault_code = RegInit(0.U(8.W))
+  val wb_reg_mmp_if_fault_code = RegInit(0.U(8.W))
+  val ex_reg_mmp_if_hit = RegInit(false.B)
+  val mem_reg_mmp_if_hit = RegInit(false.B)
+  val wb_reg_mmp_if_hit = RegInit(false.B)
+  val wb_reg_mmp_ae_ld = RegInit(false.B)
+  val wb_reg_mmp_ae_st = RegInit(false.B)
+  val wb_reg_mmp_mem_fault_code = RegInit(0.U(8.W))
+  val wb_reg_mmp_mem_hit = RegInit(false.B)
+  val wb_reg_mmp_pmtb = RegInit(0.U(xLen.W))
   val ex_reg_seg_if_fault = RegInit(false.B)
   val mem_reg_seg_if_fault = RegInit(false.B)
   val wb_reg_seg_if_fault = RegInit(false.B)
@@ -547,6 +570,8 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     id_waddr_illegal && id_ctrl.wxd ||
     id_ctrl.rocc && csr.io.decode(0).rocc_illegal ||
     (!usingMPK).B && id_ctrl.thread.legal && (id_ctrl.thread.wrpkru || id_ctrl.thread.rdpkru) ||
+    (!usingMMP).B && id_ctrl.thread.legal && (id_ctrl.thread.mmp_switch || id_ctrl.thread.mmp_rdpdid || id_ctrl.thread.mmp_flush) ||
+    usingMMP.B && id_ctrl.thread.legal && (id_ctrl.thread.mmp_switch || id_ctrl.thread.mmp_flush) && (csr.io.status.prv === PRV.U.U) && !mmpUnit.map(_.io.user_cfg).getOrElse(false.B) ||
     id_csr_en && (csr.io.decode(0).read_illegal || !id_csr_ren && csr.io.decode(0).write_illegal) ||
     !ibuf.io.inst(0).bits.rvc && (id_system_insn && csr.io.decode(0).system_illegal)
   val id_virtual_insn = id_ctrl.legal &&
@@ -655,6 +680,28 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   val id_seg_if_fault_code = Mux(id_seg_if_range_hit, SegCSRs.FAULT_EXEC_PERM.U(8.W), SegCSRs.FAULT_EXEC_MISS.U(8.W))
   val id_seg_if_hit        = id_seg_if_check_valid && id_seg_if_enforced && id_seg_if_hit_raw
 
+  // MMP check for instruction fetch (ID stage, X permission when smmp_ctl.EXEC_EN == 1)
+  mmpUnit.foreach { mu =>
+    mu.io.if_req.valid        := id_seg_if_check_valid
+    mu.io.if_req.addr         := ibuf.io.pc.sextTo(xLen)
+    mu.io.if_req.access_bytes := id_seg_if_bytes
+    mu.io.if_req.is_read      := false.B
+    mu.io.if_req.is_write     := false.B
+    mu.io.if_req.is_exec      := true.B
+    mu.io.if_req.prv          := csr.io.status.prv
+  }
+  val id_mmp_if_enforced   = mmpUnit.map(_.io.if_resp.enforced).getOrElse(false.B)
+  val id_mmp_if_plb_hit    = mmpUnit.map(_.io.if_resp.plb_hit).getOrElse(true.B)
+  val id_mmp_if_perm_ok    = mmpUnit.map(_.io.if_resp.perm_ok).getOrElse(true.B)
+  val id_mmp_if_pmtb_valid = mmpUnit.map(_.io.if_resp.pmtb_valid).getOrElse(false.B)
+  val id_mmp_if_miss       = id_seg_if_check_valid && id_mmp_if_enforced && !id_mmp_if_perm_ok
+  val id_mmp_if_need_walk  = id_seg_if_check_valid && id_mmp_if_enforced && !id_mmp_if_plb_hit && id_mmp_if_pmtb_valid
+  val id_mmp_if_stall      = mmp_busy || (id_mmp_if_miss && (id_seg_pipe_busy || id_mmp_if_need_walk))
+  val id_mmp_if_fault      = id_mmp_if_miss && !id_seg_pipe_busy && !id_mmp_if_need_walk && !mmp_busy
+  val id_mmp_if_walk_fire  = id_mmp_if_need_walk && !id_seg_pipe_busy && !mmp_busy
+  val id_mmp_if_fault_code = Mux(id_mmp_if_pmtb_valid, MMPCSRs.FAULT_EXEC.U(8.W), MMPCSRs.FAULT_PMTB.U(8.W))
+  val id_mmp_if_hit        = id_seg_if_check_valid && id_mmp_if_enforced && id_mmp_if_perm_ok
+
   val id_xcpt0 = ibuf.io.inst(0).bits.xcpt0
   val id_xcpt1 = ibuf.io.inst(0).bits.xcpt1
   val (id_xcpt, id_cause) = checkExceptions(List(
@@ -663,7 +710,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     (bpu.io.xcpt_if,   Causes.breakpoint.U),
     (id_xcpt0.pf.inst, Causes.fetch_page_fault.U),
     (id_xcpt0.gf.inst, Causes.fetch_guest_page_fault.U),
-    (id_xcpt0.ae.inst || id_seg_if_fault, Causes.fetch_access.U),
+    (id_xcpt0.ae.inst || id_seg_if_fault || id_mmp_if_fault, Causes.fetch_access.U),
     (id_xcpt1.pf.inst, Causes.fetch_page_fault.U),
     (id_xcpt1.gf.inst, Causes.fetch_guest_page_fault.U),
     (id_xcpt1.ae.inst, Causes.fetch_access.U),
@@ -715,6 +762,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     (ex_reg_valid && ex_ctrl.wxd && ex_ctrl.thread.legal && ex_ctrl.thread.create, ex_waddr, tm.io.ret.bits.thread),
     (ex_reg_valid && ex_ctrl.wxd && ex_ctrl.thread.legal && ex_ctrl.thread.current, ex_waddr, mem_thread),
     (ex_reg_valid && ex_ctrl.wxd && ex_ctrl.thread.legal && ex_ctrl.thread.rdpkru, ex_waddr, csr.io.pkru.pad(xLen)),
+    (ex_reg_valid && ex_ctrl.wxd && ex_ctrl.thread.legal && ex_ctrl.thread.mmp_rdpdid, ex_waddr, mmpUnit.map(_.io.cur_pdid.pad(xLen)).getOrElse(0.U)),
     (ex_reg_valid && ex_ctrl.wxd && !ex_thread_ctx_write_drop, ex_waddr, mem_reg_wdata),
     (mem_reg_valid && mem_ctrl.wxd && !mem_ctrl.mem && !mem_thread_ctx_write_drop, mem_waddr, wb_reg_wdata),
     (mem_reg_valid && mem_ctrl.wxd && !mem_thread_ctx_write_drop, mem_waddr, dcache_bypass_data))
@@ -795,6 +843,9 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   ex_reg_seg_if_fault := !ctrl_killd && id_seg_if_fault
   ex_reg_seg_if_fault_code := id_seg_if_fault_code
   ex_reg_seg_if_hit := !ctrl_killd && id_seg_if_hit && !id_xcpt
+  ex_reg_mmp_if_fault := !ctrl_killd && id_mmp_if_fault
+  ex_reg_mmp_if_fault_code := id_mmp_if_fault_code
+  ex_reg_mmp_if_hit := !ctrl_killd && id_mmp_if_hit && !id_xcpt
   when (!ctrl_killd || (id_valid && ibuf.io.inst(0).bits.replay)) { 
     ex_thread := id_thread
     ex_slot := threadToSlot(id_thread)
@@ -818,12 +869,12 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
         ex_ctrl.sel_alu2 := A2_SIZE
         ex_reg_rvc := true.B
       }
-      when (bpu.io.xcpt_if || id_xcpt0.asUInt.orR || id_seg_if_fault) { // badaddr := PC
+      when (bpu.io.xcpt_if || id_xcpt0.asUInt.orR || id_seg_if_fault || id_mmp_if_fault) { // badaddr := PC
         ex_ctrl.sel_alu1 := A1_PC
         ex_ctrl.sel_alu2 := A2_ZERO
       }
     }
-    ex_reg_flush_pipe := id_ctrl.fence_i || id_csr_flush || (id_ctrl.thread.legal && (id_ctrl.thread.btb_flush || id_ctrl.thread.wrpkru))
+    ex_reg_flush_pipe := id_ctrl.fence_i || id_csr_flush || (id_ctrl.thread.legal && (id_ctrl.thread.btb_flush || id_ctrl.thread.wrpkru || id_ctrl.thread.mmp_switch || id_ctrl.thread.mmp_flush))
     ex_reg_load_use := id_load_use
     ex_reg_hls := usingHypervisor.B && id_system_insn && id_ctrl.mem_cmd.isOneOf(M_XRD, M_XWR, M_HLVX)
     ex_reg_mem_size := Mux(usingHypervisor.B && id_system_insn, id_inst(0)(27, 26), id_inst(0)(13, 12))
@@ -909,9 +960,11 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     mem_thread_ctx_write_wdata,
     Mux(mem_ctrl.thread.rdpkru,
     csr.io.pkru.pad(xLen),
-    Mux(mem_ctrl.thread.wrpkru,
+    Mux(mem_ctrl.thread.mmp_rdpdid,
+    mmpUnit.map(_.io.cur_pdid.pad(xLen)).getOrElse(0.U),
+    Mux(mem_ctrl.thread.wrpkru || mem_ctrl.thread.mmp_switch || mem_ctrl.thread.mmp_flush,
     mem_thread_rs0,
-    0.U))))
+    0.U)))))
 
   val mem_thread_ctrl_valid = mem_reg_valid && mem_ctrl.thread.legal
 
@@ -1106,6 +1159,9 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     mem_reg_seg_if_fault := ex_reg_seg_if_fault
     mem_reg_seg_if_fault_code := ex_reg_seg_if_fault_code
     mem_reg_seg_if_hit := ex_reg_seg_if_hit
+    mem_reg_mmp_if_fault := ex_reg_mmp_if_fault
+    mem_reg_mmp_if_fault_code := ex_reg_mmp_if_fault_code
+    mem_reg_mmp_if_hit := ex_reg_mmp_if_hit
 
     mem_reg_cause := ex_cause
     mem_reg_inst := ex_reg_inst
@@ -1194,9 +1250,37 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     su.io.walk_req.bits.is_exec      := !mem_seg_walk_fire
   }
 
-  val replay_mem  = dcache_kill_mem || mem_reg_replay || fpu_kill_mem || vec_kill_mem || vec_kill_all || mem_seg_replay
+  // MMP check for data memory accesses (MEM stage, 4-byte word granularity R/W/AMO)
+  mmpUnit.foreach { mu =>
+    mu.io.mem_req.valid        := mem_seg_check_valid
+    mu.io.mem_req.addr         := mem_reg_wdata
+    mu.io.mem_req.access_bytes := mem_seg_bytes
+    mu.io.mem_req.is_read      := mem_reg_load
+    mu.io.mem_req.is_write     := mem_reg_store
+    mu.io.mem_req.is_exec      := false.B
+    mu.io.mem_req.prv          := csr.io.status.dprv
+  }
+  val mem_mmp_enforced   = mmpUnit.map(_.io.mem_resp.enforced).getOrElse(false.B)
+  val mem_mmp_plb_hit    = mmpUnit.map(_.io.mem_resp.plb_hit).getOrElse(true.B)
+  val mem_mmp_perm_ok    = mmpUnit.map(_.io.mem_resp.perm_ok).getOrElse(true.B)
+  val mem_mmp_pmtb_valid = mmpUnit.map(_.io.mem_resp.pmtb_valid).getOrElse(false.B)
+  val mem_mmp_miss       = mem_seg_check_valid && mem_mmp_enforced && !mem_mmp_perm_ok
+  val mem_mmp_need_walk  = mem_seg_check_valid && mem_mmp_enforced && !mem_mmp_plb_hit && mem_mmp_pmtb_valid
+  val mem_mmp_fault      = mem_mmp_miss && !mem_mmp_need_walk
+  val mem_mmp_replay     = mem_mmp_need_walk
+  val mem_mmp_walk_fire  = mem_mmp_need_walk && !mmp_busy
+  val mem_mmp_fault_code = Mux(!mem_mmp_pmtb_valid, MMPCSRs.FAULT_PMTB.U(8.W),
+    Mux(mem_reg_store, MMPCSRs.FAULT_STORE.U(8.W), MMPCSRs.FAULT_LOAD.U(8.W)))
+  val mem_mmp_hit        = mem_seg_check_valid && mem_mmp_enforced && mem_mmp_perm_ok
+
+  mmpUnit.foreach { mu =>
+    mu.io.walk_req.valid     := mem_mmp_walk_fire || id_mmp_if_walk_fire
+    mu.io.walk_req.bits.addr := Mux(mem_mmp_walk_fire, mem_reg_wdata, ibuf.io.pc.sextTo(xLen))
+  }
+
+  val replay_mem  = dcache_kill_mem || mem_reg_replay || fpu_kill_mem || vec_kill_mem || vec_kill_all || mem_seg_replay || mem_mmp_replay
   div.io.kill := killm_common && RegNext(div.io.req.fire)
-  val ctrl_killm = killm_common || mem_xcpt || fpu_kill_mem || vec_kill_mem || mem_seg_replay
+  val ctrl_killm = killm_common || mem_xcpt || fpu_kill_mem || vec_kill_mem || mem_seg_replay || mem_mmp_replay
 
   // writeback stage
   wb_reg_valid := !ctrl_killm
@@ -1235,6 +1319,14 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     wb_reg_seg_ae_st := mem_seg_fault && mem_reg_store
     wb_reg_seg_mem_fault_code := mem_seg_fault_code
     wb_reg_seg_mem_hit := mem_seg_hit
+    wb_reg_mmp_if_fault := mem_reg_mmp_if_fault
+    wb_reg_mmp_if_fault_code := mem_reg_mmp_if_fault_code
+    wb_reg_mmp_if_hit := mem_reg_mmp_if_hit
+    wb_reg_mmp_ae_ld := mem_mmp_fault && mem_reg_load && !mem_reg_store
+    wb_reg_mmp_ae_st := mem_mmp_fault && mem_reg_store
+    wb_reg_mmp_mem_fault_code := mem_mmp_fault_code
+    wb_reg_mmp_mem_hit := mem_mmp_hit
+    wb_reg_mmp_pmtb := mem_thread_rs1
   }
 
   when (intr_print_active) {
@@ -1254,8 +1346,8 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     (wb_reg_valid && wb_ctrl.mem && coreDmem.s2_xcpt.pf.ld, Causes.load_page_fault.U),
     (wb_reg_valid && wb_ctrl.mem && coreDmem.s2_xcpt.gf.st, Causes.store_guest_page_fault.U),
     (wb_reg_valid && wb_ctrl.mem && coreDmem.s2_xcpt.gf.ld, Causes.load_guest_page_fault.U),
-    (wb_reg_valid && wb_ctrl.mem && (coreDmem.s2_xcpt.ae.st || wb_reg_seg_ae_st), Causes.store_access.U),
-    (wb_reg_valid && wb_ctrl.mem && (coreDmem.s2_xcpt.ae.ld || wb_reg_seg_ae_ld), Causes.load_access.U),
+    (wb_reg_valid && wb_ctrl.mem && (coreDmem.s2_xcpt.ae.st || wb_reg_seg_ae_st || wb_reg_mmp_ae_st), Causes.store_access.U),
+    (wb_reg_valid && wb_ctrl.mem && (coreDmem.s2_xcpt.ae.ld || wb_reg_seg_ae_ld || wb_reg_mmp_ae_ld), Causes.load_access.U),
     (wb_reg_valid && wb_ctrl.mem && coreDmem.s2_xcpt.ma.st, Causes.misaligned_store.U),
     (wb_reg_valid && wb_ctrl.mem && coreDmem.s2_xcpt.ma.ld, Causes.misaligned_load.U)
   ))
@@ -1358,6 +1450,20 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     su.io.fault_commit.valid := wb_seg_if_fault_commit || wb_seg_mem_fault_commit
     su.io.fault_commit.bits  := Mux(wb_seg_if_fault_commit, wb_reg_seg_if_fault_code, wb_reg_seg_mem_fault_code)
     su.io.hit_inc := Mux(wb_valid, wb_reg_seg_if_hit.asUInt +& (wb_ctrl.mem && wb_reg_seg_mem_hit).asUInt, 0.U)
+  }
+  mmpUnit.foreach { mu =>
+    mu.io.switch_en   := wb_valid && wb_ctrl.thread.legal && wb_ctrl.thread.mmp_switch
+    mu.io.switch_pdid := wb_reg_wdata(15, 0)
+    mu.io.switch_pmtb := wb_reg_mmp_pmtb
+    mu.io.flush_en    := wb_valid && wb_ctrl.thread.legal && wb_ctrl.thread.mmp_flush
+    mu.io.flush_arg   := wb_reg_wdata
+    val wb_mmp_if_fault_commit = wb_reg_xcpt && wb_reg_mmp_if_fault
+    val wb_mmp_mem_fault_commit = wb_reg_valid && !wb_reg_xcpt && wb_ctrl.mem &&
+      (wb_reg_mmp_ae_st || wb_reg_mmp_ae_ld) &&
+      !coreDmem.s2_xcpt.pf.asUInt.orR && !coreDmem.s2_xcpt.gf.asUInt.orR && !coreDmem.s2_xcpt.ae.asUInt.orR
+    mu.io.fault_commit.valid := wb_mmp_if_fault_commit || wb_mmp_mem_fault_commit
+    mu.io.fault_commit.bits  := Mux(wb_mmp_if_fault_commit, wb_reg_mmp_if_fault_code, wb_reg_mmp_mem_fault_code)
+    mu.io.hit_inc := Mux(wb_valid, wb_reg_mmp_if_hit.asUInt +& (wb_ctrl.mem && wb_reg_mmp_mem_hit).asUInt, 0.U)
   }
   when (wb_valid && wb_ctrl.thread.legal && wb_ctrl.thread.dcache_print_enable && !dcache_print_enable) {
     dcache_print_enable := true.B
@@ -1663,6 +1769,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     id_do_fence ||
     csr.io.csr_stall ||
     id_seg_if_stall ||
+    id_mmp_if_stall ||
     sec_busy ||
     id_reg_pause ||
     io.traceStall
@@ -1794,7 +1901,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   coreDmem.s1_data.data := (if (fLen == 0) mem_reg_rs2 else Mux(mem_ctrl.fp, Fill(coreDataBits / fLen, io.fpu.store_data), mem_reg_rs2))
   coreDmem.s1_data.mask := DontCare
 
-  coreDmem.s1_kill := killm_common || mem_ldst_xcpt || fpu_kill_mem || vec_kill_mem || mem_seg_miss
+  coreDmem.s1_kill := killm_common || mem_ldst_xcpt || fpu_kill_mem || vec_kill_mem || mem_seg_miss || mem_mmp_miss
   coreDmem.s2_kill := false.B
   // don't let D$ go to sleep if we're probably going to use it soon
   coreDmem.keep_clock_enabled := id_valid && id_ctrl.mem && !csr.io.csr_stall

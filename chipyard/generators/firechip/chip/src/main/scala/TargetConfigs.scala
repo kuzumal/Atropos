@@ -338,6 +338,17 @@ class FireSimAtroposMPKConfig extends Config(
   new WithAtroposV2ConfigTweaks ++
   new chipyard.LoopbackNICRocketSV484CoreConfig)
 
+// AstroposMMP: 4-core Sv48 Rocket + 4GiB DRAM + LoopbackNIC + Mondrian Memory Protection (MMP)
+// standalone baseline (4-byte word-granularity compressed radix Permissions Table, 32-entry
+// PDID-tagged PLB, DCache walker, mmp.switch/mmp.rdpdid/mmp.flush).
+// Mutually exclusive with Atropos (SegIsolation/SecSched) and MPK.
+class FireSimAstroposMMPConfig extends Config(
+  new chipyard.WithMMP(32) ++
+  new WithNoThreadletDebug ++
+  new WithAtroposV2FireSimBridges ++
+  new WithAtroposV2ConfigTweaks ++
+  new chipyard.LoopbackNICRocketSV484CoreConfig)
+
 class FireSimLoopbackNICRocket4GiBDRAMSV488CoreConfig extends Config(
   new freechips.rocketchip.subsystem.WithExtMemSize((1 << 30) * 4L) ++
   new FireSimLoopbackNICRocketSV488CoreConfig)
