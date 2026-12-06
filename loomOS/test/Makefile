@@ -104,11 +104,15 @@ $(INITRAMFS)/etc:
 	@cp $(CUR_DIR)/etc/* $@
 
 # Install busybox into /bin and /usr/bin.
+.PHONY: $(INITRAMFS)/bin
 $(INITRAMFS)/bin:
 	@mkdir -p $@
 ifeq ($(ARCH), riscv64)
 	@# RISC-V: busybox 改为内嵌到内核镜像，由内核在 rootfs 初始化后写入 /usr/bin/busybox。
-	@true
+	@if [ -f $(CUR_DIR)/download_from_host.sh ]; then \
+		cp -f $(CUR_DIR)/download_from_host.sh $@/download_from_host.sh && \
+		chmod +x $@/download_from_host.sh; \
+	fi
 else
 	@# x86_64：使用 busybox 的 --install 选项
 	@$(BUSYBOX_PATH) --install -s $@
@@ -140,6 +144,8 @@ $(INITRAMFS)/usr/local:
 		if [ -f $(NGINX_OVERLAY)/seg_security_test ]; then cp -f $(NGINX_OVERLAY)/seg_security_test $@/nginx/ && chmod +x $@/nginx/seg_security_test; fi; \
 		if [ -f $(NGINX_OVERLAY)/sec_stat ]; then cp -f $(NGINX_OVERLAY)/sec_stat $@/nginx/ && chmod +x $@/nginx/sec_stat; fi; \
 		if [ -f $(NGINX_OVERLAY)/sec_sched_fpga_test ]; then cp -f $(NGINX_OVERLAY)/sec_sched_fpga_test $@/nginx/ && chmod +x $@/nginx/sec_sched_fpga_test; fi; \
+		if [ -f $(NGINX_OVERLAY)/mmp_test ]; then cp -f $(NGINX_OVERLAY)/mmp_test $@/nginx/ && chmod +x $@/nginx/mmp_test; fi; \
+		if [ -f $(NGINX_OVERLAY)/mmp_stat ]; then cp -f $(NGINX_OVERLAY)/mmp_stat $@/nginx/ && chmod +x $@/nginx/mmp_stat; fi; \
 	fi
 
 .PHONY: $(INITRAMFS)/test

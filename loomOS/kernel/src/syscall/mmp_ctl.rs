@@ -154,6 +154,8 @@ pub fn sys_mmp_ctl(
             Ok(SyscallReturn::Return(0))
         }
         MMP_OP_SET_CTL => {
+            // Allow U-mode rdcycle/rdtime/rdinstret for low-overhead MMP microbenchmarking.
+            unsafe { core::arch::asm!("csrs scounteren, {}", in(reg) 0x7u64, options(nomem, nostack)) };
             let allowed = MMP_CTL_EN | MMP_CTL_EXEC_EN | MMP_CTL_USER_CFG;
             let cur = hw::read_ctl() & !allowed;
             hw::write_ctl(cur | (a1 & allowed));

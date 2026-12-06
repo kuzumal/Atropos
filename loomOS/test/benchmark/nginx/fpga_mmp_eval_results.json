@@ -1,0 +1,654 @@
+{
+  "mmp_test": {
+    "passed": true,
+    "output": "\n=== AstroposMMP Userspace Test ===\n\n[PASS] mmp_pool_init: va=0x7ffffff99000 pa=0x82400000 size=262144\n\n[user] unexpected exception=StoreFault sepc=0x1078c sp=0x7ffffff98d70 stval=0x7ffffffd9004 sstatus=0x8000000200006000\n\n[seg-fault] pid=3 exc=StoreFault addr=0x7ffffffd9004 sepc=0x1078c fcode=0\n\n[PASS] 4-byte word[1] RO: write trapped (sig=7)\n\n[user] unexpected exception=LoadFault sepc=0x10794 sp=0x7ffffff98d70 stval=0x7ffffffd9008 sstatus=0x8000000200006000\n\n[seg-fault] pid=4 exc=LoadFault addr=0x7ffffffd9008 sepc=0x10794 fcode=0\n\n[PASS] 4-byte word[2] NONE (same cache line as RW word[0],[3]): read trapped (sig=7)\n\n[PASS] adjacent public words[0,1,3] R/RW succeeded while word[2] isolated\n\n[PASS] trusted domain PDID=2 read secret word[2]=0x5ec4e742\n\n[PASS] mmp.switch latency: 219999 cycles / 20000 switches = 10.99 cycles/switch (dMiss=0)\n\n[INFO] HW stats: hit=40747 miss=9 walk_loads=24 switches=20006 flushes=3 faults=2\n\n=== ALL ASTROPOS MMP USERSPACE TESTS PASSED ===\n\n"
+  },
+  "modes": {
+    "0": {
+      "label": "No-Security Baseline (MMP OFF)",
+      "sizes": {
+        "0": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.69,
+            "mean_ms": 2373.671,
+            "transfer_kbps": 0.41,
+            "time_taken_s": 11.868
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "walk_loads": 0,
+            "walk_per_miss": 0.0,
+            "dom_switch": 0,
+            "plb_flush": 0,
+            "fault": 0
+          }
+        },
+        "1": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.68,
+            "mean_ms": 2374.135,
+            "transfer_kbps": 2.1,
+            "time_taken_s": 11.871
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "walk_loads": 0,
+            "walk_per_miss": 0.0,
+            "dom_switch": 0,
+            "plb_flush": 0,
+            "fault": 0
+          }
+        },
+        "4": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.62,
+            "mean_ms": 2471.588,
+            "transfer_kbps": 6.88,
+            "time_taken_s": 12.358
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "walk_loads": 0,
+            "walk_per_miss": 0.0,
+            "dom_switch": 0,
+            "plb_flush": 0,
+            "fault": 0
+          }
+        },
+        "16": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.4,
+            "mean_ms": 2860.353,
+            "transfer_kbps": 22.72,
+            "time_taken_s": 14.302
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "walk_loads": 0,
+            "walk_per_miss": 0.0,
+            "dom_switch": 0,
+            "plb_flush": 0,
+            "fault": 0
+          }
+        },
+        "64": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.9,
+            "mean_ms": 4419.933,
+            "transfer_kbps": 58.15,
+            "time_taken_s": 22.1
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "walk_loads": 0,
+            "walk_per_miss": 0.0,
+            "dom_switch": 0,
+            "plb_flush": 0,
+            "fault": 0
+          }
+        },
+        "128": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.62,
+            "mean_ms": 6483.16,
+            "transfer_kbps": 79.13,
+            "time_taken_s": 32.416
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "walk_loads": 0,
+            "walk_per_miss": 0.0,
+            "dom_switch": 0,
+            "plb_flush": 0,
+            "fault": 0
+          }
+        }
+      },
+      "sw_stats": {},
+      "hw_total": {
+        "hw_hit": 0,
+        "hw_miss": 0,
+        "hit_rate": 100.0,
+        "walk_loads": 0,
+        "walk_per_miss": 0.0,
+        "dom_switch": 0,
+        "plb_flush": 0,
+        "hw_fault": 0,
+        "ctl": 256,
+        "pdid": 2,
+        "pmtb": 2185232384
+      }
+    },
+    "1": {
+      "label": "MMP Persistent Domain (Warm PLB)",
+      "sizes": {
+        "0": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.68,
+            "mean_ms": 2378.804,
+            "transfer_kbps": 0.41,
+            "time_taken_s": 11.894
+          },
+          "delta_hw": {
+            "hit": 33322479,
+            "miss": 811,
+            "hit_rate": 99.9976,
+            "walk_loads": 3767,
+            "walk_per_miss": 4.64,
+            "dom_switch": 96,
+            "plb_flush": 48,
+            "fault": 0
+          }
+        },
+        "1": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.68,
+            "mean_ms": 2380.573,
+            "transfer_kbps": 2.1,
+            "time_taken_s": 11.903
+          },
+          "delta_hw": {
+            "hit": 33870419,
+            "miss": 975,
+            "hit_rate": 99.9971,
+            "walk_loads": 4587,
+            "walk_per_miss": 4.7,
+            "dom_switch": 96,
+            "plb_flush": 48,
+            "fault": 0
+          }
+        },
+        "4": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.61,
+            "mean_ms": 2477.691,
+            "transfer_kbps": 6.86,
+            "time_taken_s": 12.388
+          },
+          "delta_hw": {
+            "hit": 35506689,
+            "miss": 1774,
+            "hit_rate": 99.995,
+            "walk_loads": 8375,
+            "walk_per_miss": 4.72,
+            "dom_switch": 96,
+            "plb_flush": 48,
+            "fault": 0
+          }
+        },
+        "16": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.4,
+            "mean_ms": 2861.578,
+            "transfer_kbps": 22.71,
+            "time_taken_s": 14.308
+          },
+          "delta_hw": {
+            "hit": 42108989,
+            "miss": 2209,
+            "hit_rate": 99.9948,
+            "walk_loads": 10356,
+            "walk_per_miss": 4.69,
+            "dom_switch": 136,
+            "plb_flush": 68,
+            "fault": 0
+          }
+        },
+        "64": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.9,
+            "mean_ms": 4432.912,
+            "transfer_kbps": 57.98,
+            "time_taken_s": 22.165
+          },
+          "delta_hw": {
+            "hit": 68505532,
+            "miss": 7141,
+            "hit_rate": 99.9896,
+            "walk_loads": 33579,
+            "walk_per_miss": 4.7,
+            "dom_switch": 256,
+            "plb_flush": 128,
+            "fault": 0
+          }
+        },
+        "128": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.61,
+            "mean_ms": 6516.194,
+            "transfer_kbps": 78.73,
+            "time_taken_s": 32.581
+          },
+          "delta_hw": {
+            "hit": 103692683,
+            "miss": 12244,
+            "hit_rate": 99.9882,
+            "walk_loads": 57625,
+            "walk_per_miss": 4.71,
+            "dom_switch": 416,
+            "plb_flush": 208,
+            "fault": 0
+          }
+        }
+      },
+      "sw_stats": {
+        "mode": 1,
+        "calls": 553,
+        "bytes": 4420989,
+        "pd_creations": 1,
+        "pd_create_cyc": 4196870,
+        "avg_pd_create_cyc": 4196870,
+        "switch_cyc": 24066,
+        "avg_switch_cyc": 43,
+        "cipher_cyc": 518916742,
+        "avg_cipher_cyc": 938366,
+        "teardown_cyc": 29618,
+        "avg_teardown_cyc": 53,
+        "avg_pd_table_bytes": 0,
+        "pool_oom": 0,
+        "hw_hit": 317230377,
+        "hw_miss": 25240,
+        "hit_rate_x100": 9999,
+        "walk_loads": 118681,
+        "dom_switch": 1107,
+        "plb_flush": 554,
+        "hw_fault": 0
+      },
+      "hw_total": {
+        "hw_hit": 317539527,
+        "hw_miss": 25240,
+        "hit_rate": 0.9999,
+        "walk_loads": 118681,
+        "walk_per_miss": 4.7,
+        "dom_switch": 1107,
+        "plb_flush": 554,
+        "hw_fault": 0,
+        "ctl": 265,
+        "pdid": 1,
+        "pmtb": 2191523840
+      }
+    },
+    "2": {
+      "label": "MMP Short-Lived Thread (Fresh PDID / Cold PLB)",
+      "sizes": {
+        "0": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.68,
+            "mean_ms": 2379.718,
+            "transfer_kbps": 0.41,
+            "time_taken_s": 11.899
+          },
+          "delta_hw": {
+            "hit": 33322842,
+            "miss": 807,
+            "hit_rate": 99.9976,
+            "walk_loads": 3747,
+            "walk_per_miss": 4.64,
+            "dom_switch": 96,
+            "plb_flush": 48,
+            "fault": 0
+          }
+        },
+        "1": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.68,
+            "mean_ms": 2376.133,
+            "transfer_kbps": 2.1,
+            "time_taken_s": 11.881
+          },
+          "delta_hw": {
+            "hit": 33870914,
+            "miss": 976,
+            "hit_rate": 99.9971,
+            "walk_loads": 4592,
+            "walk_per_miss": 4.7,
+            "dom_switch": 96,
+            "plb_flush": 48,
+            "fault": 0
+          }
+        },
+        "4": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.61,
+            "mean_ms": 2484.666,
+            "transfer_kbps": 6.84,
+            "time_taken_s": 12.423
+          },
+          "delta_hw": {
+            "hit": 35508863,
+            "miss": 1858,
+            "hit_rate": 99.9948,
+            "walk_loads": 8782,
+            "walk_per_miss": 4.73,
+            "dom_switch": 96,
+            "plb_flush": 48,
+            "fault": 0
+          }
+        },
+        "16": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.39,
+            "mean_ms": 2868.092,
+            "transfer_kbps": 22.66,
+            "time_taken_s": 14.34
+          },
+          "delta_hw": {
+            "hit": 42107047,
+            "miss": 2269,
+            "hit_rate": 99.9946,
+            "walk_loads": 10646,
+            "walk_per_miss": 4.69,
+            "dom_switch": 136,
+            "plb_flush": 68,
+            "fault": 0
+          }
+        },
+        "64": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.9,
+            "mean_ms": 4436.584,
+            "transfer_kbps": 57.93,
+            "time_taken_s": 22.183
+          },
+          "delta_hw": {
+            "hit": 68507160,
+            "miss": 7078,
+            "hit_rate": 99.9897,
+            "walk_loads": 33299,
+            "walk_per_miss": 4.7,
+            "dom_switch": 256,
+            "plb_flush": 128,
+            "fault": 0
+          }
+        },
+        "128": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.61,
+            "mean_ms": 6521.944,
+            "transfer_kbps": 78.66,
+            "time_taken_s": 32.61
+          },
+          "delta_hw": {
+            "hit": 103690854,
+            "miss": 12334,
+            "hit_rate": 99.9881,
+            "walk_loads": 57974,
+            "walk_per_miss": 4.7,
+            "dom_switch": 416,
+            "plb_flush": 208,
+            "fault": 0
+          }
+        }
+      },
+      "sw_stats": {
+        "mode": 2,
+        "calls": 553,
+        "bytes": 4420989,
+        "pd_creations": 554,
+        "pd_create_cyc": 4243781,
+        "avg_pd_create_cyc": 7660,
+        "switch_cyc": 24817,
+        "avg_switch_cyc": 44,
+        "cipher_cyc": 518951244,
+        "avg_cipher_cyc": 938429,
+        "teardown_cyc": 43476,
+        "avg_teardown_cyc": 78,
+        "avg_pd_table_bytes": 0,
+        "pool_oom": 0,
+        "hw_hit": 317230987,
+        "hw_miss": 25408,
+        "hit_rate_x100": 9999,
+        "walk_loads": 119432,
+        "dom_switch": 1107,
+        "plb_flush": 554,
+        "hw_fault": 0
+      },
+      "hw_total": {
+        "hw_hit": 317539771,
+        "hw_miss": 25408,
+        "hit_rate": 0.9999,
+        "walk_loads": 119432,
+        "walk_per_miss": 4.7,
+        "dom_switch": 1107,
+        "plb_flush": 554,
+        "hw_fault": 0,
+        "ctl": 265,
+        "pdid": 1,
+        "pmtb": 2194669568
+      }
+    },
+    "3": {
+      "label": "MMP Short-Lived Thread (Full PD Create + Cold PLB)",
+      "sizes": {
+        "0": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.64,
+            "mean_ms": 2439.166,
+            "transfer_kbps": 0.4,
+            "time_taken_s": 12.196
+          },
+          "delta_hw": {
+            "hit": 33812603,
+            "miss": 815,
+            "hit_rate": 99.9976,
+            "walk_loads": 3787,
+            "walk_per_miss": 4.65,
+            "dom_switch": 96,
+            "plb_flush": 48,
+            "fault": 0
+          }
+        },
+        "1": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.64,
+            "mean_ms": 2441.132,
+            "transfer_kbps": 2.05,
+            "time_taken_s": 12.206
+          },
+          "delta_hw": {
+            "hit": 34367156,
+            "miss": 971,
+            "hit_rate": 99.9972,
+            "walk_loads": 4567,
+            "walk_per_miss": 4.7,
+            "dom_switch": 96,
+            "plb_flush": 48,
+            "fault": 0
+          }
+        },
+        "4": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.57,
+            "mean_ms": 2546.656,
+            "transfer_kbps": 6.67,
+            "time_taken_s": 12.733
+          },
+          "delta_hw": {
+            "hit": 36003069,
+            "miss": 1327,
+            "hit_rate": 99.9963,
+            "walk_loads": 6206,
+            "walk_per_miss": 4.68,
+            "dom_switch": 96,
+            "plb_flush": 48,
+            "fault": 0
+          }
+        },
+        "16": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.35,
+            "mean_ms": 2957.078,
+            "transfer_kbps": 21.98,
+            "time_taken_s": 14.785
+          },
+          "delta_hw": {
+            "hit": 42815816,
+            "miss": 2171,
+            "hit_rate": 99.9949,
+            "walk_loads": 10140,
+            "walk_per_miss": 4.67,
+            "dom_switch": 136,
+            "plb_flush": 68,
+            "fault": 0
+          }
+        },
+        "64": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.87,
+            "mean_ms": 4603.892,
+            "transfer_kbps": 55.82,
+            "time_taken_s": 23.019
+          },
+          "delta_hw": {
+            "hit": 69842950,
+            "miss": 7093,
+            "hit_rate": 99.9898,
+            "walk_loads": 33370,
+            "walk_per_miss": 4.7,
+            "dom_switch": 256,
+            "plb_flush": 128,
+            "fault": 0
+          }
+        },
+        "128": {
+          "ab": {
+            "complete": 20,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.59,
+            "mean_ms": 6800.292,
+            "transfer_kbps": 75.44,
+            "time_taken_s": 34.001
+          },
+          "delta_hw": {
+            "hit": 105872047,
+            "miss": 12433,
+            "hit_rate": 99.9883,
+            "walk_loads": 58387,
+            "walk_per_miss": 4.7,
+            "dom_switch": 416,
+            "plb_flush": 208,
+            "fault": 0
+          }
+        }
+      },
+      "sw_stats": {
+        "mode": 3,
+        "calls": 553,
+        "bytes": 4420989,
+        "pd_creations": 553,
+        "pd_create_cyc": 73490852,
+        "avg_pd_create_cyc": 132894,
+        "switch_cyc": 12842,
+        "avg_switch_cyc": 23,
+        "cipher_cyc": 520414283,
+        "avg_cipher_cyc": 941074,
+        "teardown_cyc": 79059,
+        "avg_teardown_cyc": 142,
+        "avg_pd_table_bytes": 45215,
+        "pool_oom": 0,
+        "hw_hit": 322986124,
+        "hw_miss": 24896,
+        "hit_rate_x100": 9999,
+        "walk_loads": 116849,
+        "dom_switch": 1107,
+        "plb_flush": 554,
+        "hw_fault": 0
+      },
+      "hw_total": {
+        "hw_hit": 323294873,
+        "hw_miss": 24896,
+        "hit_rate": 0.9999,
+        "walk_loads": 116849,
+        "walk_per_miss": 4.69,
+        "dom_switch": 1107,
+        "plb_flush": 554,
+        "hw_fault": 0,
+        "ctl": 265,
+        "pdid": 1,
+        "pmtb": 2198863872
+      }
+    }
+  }
+}

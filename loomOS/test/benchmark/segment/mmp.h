@@ -38,6 +38,12 @@ extern "C" {
 #ifndef __NR_mmp_ctl
 #define __NR_mmp_ctl 462
 #endif
+#ifndef __NR_sched_setaffinity
+#define __NR_sched_setaffinity 122
+#endif
+#ifndef __NR_sched_yield
+#define __NR_sched_yield 124
+#endif
 
 #define MMP_OP_ALLOC_POOL  0ULL
 #define MMP_OP_SET_CTL     1ULL
@@ -149,6 +155,21 @@ static inline int mmp_reset_stats(void) {
 
 static inline int mmp_get_stats(mmp_stats_t *st) {
     return (int)mmp_syscall(MMP_OP_GET_STATS, (uint64_t)(uintptr_t)st, 0, 0, 0);
+}
+
+/* Pin calling thread to CPU 0 so per-hart MMP CSRs/PLB stay consistent on SMP. */
+static inline void mmp_pin_cpu0(void) {
+    uint64_t mask = 1ULL;
+    register long a0 __asm__("a0") = 0;
+    register long a1 __asm__("a1") = (long)sizeof(mask);
+    register long a2 __asm__("a2") = (long)(uintptr_t)&mask;
+    register long a7 __asm__("a7") = __NR_sched_setaffinity;
+    __asm__ volatile("ecall" : "+r"(a0) : "r"(a1), "r"(a2), "r"(a7) : "memory");
+    for (int i = 0; i < 4; i++) {
+        register long y0 __asm__("a0") = 0;
+        register long y7 __asm__("a7") = __NR_sched_yield;
+        __asm__ volatile("ecall" : "+r"(y0) : "r"(y7) : "memory");
+    }
 }
 
 /* ---------- Userspace Compressed Radix Permissions Table Builder ---------- */
@@ -284,6 +305,14 @@ static inline int mmp_set_perm(mmp_domain_t *dom, const void *addr, size_t len, 
         if (!l1) return -1;
         uint64_t *l2 = mmp_ensure_table(dom->pool, &l1[i1]);
         if (!l2) return -1;
+
+        /* Full 2MiB super-block fast path: keep compressed uniform L2 entry! */
+        if ((cur & 0x1FFFFFULL) == 0 && (end - cur) >= 0x200000ULL) {
+            l2[i2] = mmp_entry_uniform(perm);
+            cur += 0x200000ULL;
+            continue;
+        }
+
         uint64_t *l3 = mmp_ensure_table(dom->pool, &l2[i2]);
         if (!l3) return -1;
 
