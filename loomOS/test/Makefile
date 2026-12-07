@@ -113,6 +113,10 @@ ifeq ($(ARCH), riscv64)
 		cp -f $(CUR_DIR)/download_from_host.sh $@/download_from_host.sh && \
 		chmod +x $@/download_from_host.sh; \
 	fi
+	@if [ -f $(CUR_DIR)/host_fetch ]; then \
+		cp -f $(CUR_DIR)/host_fetch $@/host_fetch && \
+		chmod +x $@/host_fetch; \
+	fi
 else
 	@# x86_64：使用 busybox 的 --install 选项
 	@$(BUSYBOX_PATH) --install -s $@

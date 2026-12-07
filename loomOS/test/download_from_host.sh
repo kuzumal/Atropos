@@ -6,7 +6,7 @@
 #
 # Start the host server once (in another host terminal):
 #   /home/qxh/Atropos/script/host_file_server.sh
-# (or: python3 -m http.server 18080 --bind 172.16.0.1 --directory /)
+# (or managed automatically by /home/qxh/Atropos/script/fpga_session.py start)
 #
 # Optional environment overrides:
 #   HOST_IP=172.16.0.1   (default: 172.16.0.1)
@@ -42,27 +42,38 @@ if [ -n "$DST_DIR" ] && [ ! -d "$DST_DIR" ]; then
 fi
 
 URL="http://${HOST_IP}:${HOST_PORT}/${SRC_REL}"
-TMP="${DST}.download_tmp"
 
-# Retry up to 3 times to handle smoltcp initial ARP resolution on first packet
+# Note: LoomOS ramfs does not implement renameat2 (mv), so write directly to DST.
+if [ -f "$DST" ]; then
+    busybox rm -f "$DST"
+fi
+
 OK=0
-for ATTEMPT in 1 2 3; do
-    if busybox wget -q -O "$TMP" "$URL"; then
+if [ -x /bin/host_fetch ]; then
+    if /bin/host_fetch "$HOST_IP" "$HOST_PORT" "$SRC_REL" "$DST"; then
         OK=1
-        break
     fi
-    if [ -f "$TMP" ]; then
-        busybox rm -f "$TMP"
-    fi
-done
+else
+    for ATTEMPT in 1 2 3; do
+        if busybox wget -q -O "$DST" "$URL"; then
+            OK=1
+            break
+        fi
+        if [ -f "$DST" ]; then
+            busybox rm -f "$DST"
+        fi
+    done
+fi
 
 if [ "$OK" -ne 1 ]; then
+    if [ -f "$DST" ]; then
+        busybox rm -f "$DST"
+    fi
     echo "[download_from_host] FAILED to fetch ${URL}"
     echo "  Make sure host server is running: /home/qxh/Atropos/script/host_file_server.sh"
     exit 1
 fi
 
-busybox mv -f "$TMP" "$DST" || exit 1
 if [ "${NO_CHMOD:-0}" != "1" ]; then
     busybox chmod +x "$DST"
 fi
