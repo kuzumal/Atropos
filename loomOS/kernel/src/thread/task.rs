@@ -71,6 +71,8 @@ pub fn create_new_user_task(
         };
 
         loop {
+            #[cfg(target_arch = "riscv64")]
+            crate::syscall::seg_ctl::sync_thread_segment_context(current_posix_thread);
             let return_reason = user_mode.execute(has_kernel_event_fn);
             let user_ctx = user_mode.context_mut();
             let mut syscall_number = None;

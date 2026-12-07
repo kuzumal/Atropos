@@ -98,7 +98,7 @@ mod rt_sigsuspend;
 mod sched_affinity;
 mod sched_yield;
 mod select;
-mod seg_ctl;
+pub mod seg_ctl;
 mod sec_sched;
 mod semctl;
 mod semget;

@@ -68,9 +68,11 @@ pub fn handle_exception(ctx: &Context, context: &UserContext) {
                 ostd::arch::riscv::segment::write_ctl(
                     ctl & !ostd::arch::riscv::segment::SEG_CTL_EN,
                 );
+                crate::syscall::seg_ctl::disable_thread_segment_on_fault(ctx.posix_thread);
                 ostd::early_println!(
-                    "[seg-fault] pid={} exc={:?} addr=0x{:x} sepc=0x{:x} fcode={}",
+                    "[seg-fault] pid={} tid={} exc={:?} addr=0x{:x} sepc=0x{:x} fcode={}",
                     ctx.process.pid(),
+                    ctx.posix_thread.tid(),
                     trap_info.code,
                     trap_info.page_fault_addr,
                     context.instruction_pointer(),

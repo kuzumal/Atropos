@@ -171,6 +171,8 @@ impl PosixThreadBuilder {
                     prof_clock,
                     virtual_timer_manager,
                     prof_timer_manager,
+                    has_seg_domain: core::sync::atomic::AtomicBool::new(false),
+                    seg_domain: SpinLock::new(crate::syscall::seg_ctl::ThreadSegDomain::default()),
                 }
             };
 

@@ -16,7 +16,8 @@ int main(int argc, char **argv) {
     }
     uint64_t total = st.hit + st.miss;
     uint64_t hit_x10000 = total ? (st.hit * 10000ULL) / total : 10000ULL;
-    printf("hw_hit=%llu hw_miss=%llu hit_rate=%llu.%02llu%% hw_refill=%llu hw_spill=%llu hw_fault=%llu tbl_len=%llu ctl=0x%llx\n",
+    long ctx_sw = seg_syscall(7ULL, 0, 0, 0, 0);
+    printf("hw_hit=%llu hw_miss=%llu hit_rate=%llu.%02llu%% hw_refill=%llu hw_spill=%llu hw_fault=%llu tbl_len=%llu ctl=0x%llx seg_ctx_switches=%ld\n",
            (unsigned long long)st.hit,
            (unsigned long long)st.miss,
            (unsigned long long)(hit_x10000 / 100ULL),
@@ -25,6 +26,7 @@ int main(int argc, char **argv) {
            (unsigned long long)st.spill,
            (unsigned long long)st.fault,
            (unsigned long long)st.tbl_len,
-           (unsigned long long)st.ctl);
+           (unsigned long long)st.ctl,
+           ctx_sw);
     return 0;
 }

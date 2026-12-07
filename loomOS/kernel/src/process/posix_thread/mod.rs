@@ -2,7 +2,7 @@
 
 #![allow(dead_code)]
 
-use core::sync::atomic::{AtomicU32, Ordering};
+use core::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
 use aster_rights::{ReadOp, WriteOp};
 use ostd::sync::Waker;
@@ -78,6 +78,10 @@ pub struct PosixThread {
 
     /// A manager that manages timers based on the profiling clock of the current thread.
     prof_timer_manager: Arc<TimerManager>,
+
+    /// Per-thread hardware Segment Isolation domain state (Atropos RISC-V).
+    has_seg_domain: AtomicBool,
+    seg_domain: SpinLock<crate::syscall::seg_ctl::ThreadSegDomain>,
 }
 
 impl PosixThread {
@@ -92,6 +96,18 @@ impl PosixThread {
     /// Returns the thread id
     pub fn tid(&self) -> Tid {
         self.tid
+    }
+
+    pub fn has_seg_domain(&self) -> bool {
+        self.has_seg_domain.load(Ordering::Acquire)
+    }
+
+    pub fn set_has_seg_domain(&self, enabled: bool) {
+        self.has_seg_domain.store(enabled, Ordering::Release);
+    }
+
+    pub fn seg_domain(&self) -> &SpinLock<crate::syscall::seg_ctl::ThreadSegDomain> {
+        &self.seg_domain
     }
 
     pub fn thread_name(&self) -> &Mutex<Option<ThreadName>> {
