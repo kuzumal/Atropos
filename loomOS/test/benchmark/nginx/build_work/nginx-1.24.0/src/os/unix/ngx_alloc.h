@@ -16,7 +16,8 @@
 void *ngx_alloc(size_t size, ngx_log_t *log);
 void *ngx_calloc(size_t size, ngx_log_t *log);
 
-#define ngx_free          free
+void ngx_mt_arena_free(void *ptr);
+#define ngx_free          ngx_mt_arena_free
 
 
 /*

@@ -9,6 +9,7 @@
 #include <ngx_core.h>
 #include <ngx_event.h>
 #include <ngx_channel.h>
+#include <ngx_mt_seg.h>
 
 
 static void ngx_start_worker_processes(ngx_cycle_t *cycle, ngx_int_t n,
@@ -28,9 +29,9 @@ static void ngx_cache_manager_process_handler(ngx_event_t *ev);
 static void ngx_cache_loader_process_handler(ngx_event_t *ev);
 
 
-ngx_uint_t    ngx_process;
-ngx_uint_t    ngx_worker;
-ngx_pid_t     ngx_pid;
+__thread ngx_uint_t    ngx_process;
+__thread ngx_uint_t    ngx_worker;
+__thread ngx_pid_t     ngx_pid;
 ngx_pid_t     ngx_parent;
 
 sig_atomic_t  ngx_reap;
@@ -39,7 +40,7 @@ sig_atomic_t  ngx_sigalrm;
 sig_atomic_t  ngx_terminate;
 sig_atomic_t  ngx_quit;
 sig_atomic_t  ngx_debug_quit;
-ngx_uint_t    ngx_exiting;
+__thread ngx_uint_t    ngx_exiting;
 sig_atomic_t  ngx_reconfigure;
 sig_atomic_t  ngx_reopen;
 
@@ -179,6 +180,21 @@ ngx_master_process_cycle(ngx_cycle_t *cycle)
         }
 
         if (ngx_terminate) {
+            if (ngx_mt_mode != NGX_MT_MODE_FORK) {
+                ngx_mt_stop_worker_threads();
+                ngx_master_process_exit(cycle);
+            } else {
+                /* In fork() mode on LoomOS (no setitimer), terminate all child
+                 * worker PIDs directly so ports release cleanly. */
+                ngx_int_t ci;
+                for (ci = 0; ci < ngx_last_process; ci++) {
+                    if (ngx_processes[ci].pid > 0) {
+                        kill(ngx_processes[ci].pid, SIGKILL);
+                    }
+                }
+                ngx_master_process_exit(cycle);
+            }
+
             if (delay == 0) {
                 delay = 50;
             }
@@ -201,6 +217,11 @@ ngx_master_process_cycle(ngx_cycle_t *cycle)
         }
 
         if (ngx_quit) {
+            if (ngx_mt_mode != NGX_MT_MODE_FORK) {
+                ngx_mt_stop_worker_threads();
+                ngx_master_process_exit(cycle);
+            }
+
             ngx_signal_worker_processes(cycle,
                                         ngx_signal_value(NGX_SHUTDOWN_SIGNAL));
             ngx_close_listening_sockets(cycle);
@@ -333,11 +354,41 @@ ngx_single_process_cycle(ngx_cycle_t *cycle)
 
 
 static void
+ngx_worker_thread_loop(ngx_cycle_t *wcycle, int worker_id)
+{
+    (void) worker_id;
+    for ( ;; ) {
+        if (ngx_terminate || ngx_quit) {
+            break;
+        }
+        ngx_process_events_and_timers(wcycle);
+    }
+}
+
+
+static void
 ngx_start_worker_processes(ngx_cycle_t *cycle, ngx_int_t n, ngx_int_t type)
 {
     ngx_int_t  i;
 
+    if (ngx_mt_mode == NGX_MT_MODE_PTHREAD
+        || ngx_mt_mode == NGX_MT_MODE_SEG_ISO)
+    {
+        ngx_log_error(NGX_LOG_NOTICE, cycle->log, 0,
+                      "start worker threads (mode=%d, n=%i)",
+                      ngx_mt_mode, n);
+        if (ngx_mt_start_worker_threads(cycle, (int) n,
+                                        ngx_worker_thread_loop) != 0)
+        {
+            ngx_log_error(NGX_LOG_EMERG, cycle->log, 0,
+                          "ngx_mt_start_worker_threads() failed");
+            exit(2);
+        }
+        return;
+    }
+
     ngx_log_error(NGX_LOG_NOTICE, cycle->log, 0, "start worker processes");
+    ngx_mt_begin_spawn_timer((int) n);
 
     for (i = 0; i < n; i++) {
 
@@ -346,6 +397,8 @@ ngx_start_worker_processes(ngx_cycle_t *cycle, ngx_int_t n, ngx_int_t type)
 
         ngx_pass_open_channel(cycle);
     }
+
+    ngx_mt_wait_fork_workers_ready((int) n);
 }
 
 
@@ -704,6 +757,7 @@ ngx_worker_process_cycle(ngx_cycle_t *cycle, void *data)
     ngx_worker = worker;
 
     ngx_worker_process_init(cycle, worker);
+    ngx_mt_fork_worker_ready();
 
     ngx_setproctitle("worker process");
 

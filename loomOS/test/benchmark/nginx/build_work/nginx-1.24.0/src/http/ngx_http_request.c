@@ -8,6 +8,7 @@
 #include <ngx_config.h>
 #include <ngx_core.h>
 #include <ngx_http.h>
+#include <ngx_mt_seg.h>
 
 
 static void ngx_http_wait_request_handler(ngx_event_t *ev);
@@ -513,6 +514,8 @@ ngx_http_create_request(ngx_connection_t *c)
     if (r == NULL) {
         return NULL;
     }
+
+    ngx_mt_note_request();
 
     c->requests++;
 

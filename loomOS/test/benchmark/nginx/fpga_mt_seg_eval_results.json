@@ -1,0 +1,431 @@
+{
+  "sectest": {
+    "passed": true,
+    "output": "\n\n -p /usr/local/nginx -c /usr/local/nginx/conf/nginx_mt.conf\n\n[user] unexpected exception=LoadFault sepc=0x80034 sp=0xf9b248 stval=0xf9c000 sstatus=0x8000000200006000\n\n[seg-fault] pid=4 tid=5 exc=LoadFault addr=0xf9c000 sepc=0x80034 fcode=1\n\n[user] unexpected exception=StoreFault sepc=0x7fd88 sp=0xf9b248 stval=0xf9c000 sstatus=0x8000000200006000\n\n[seg-fault] pid=4 tid=5 exc=StoreFault addr=0xf9c000 sepc=0x7fd88 fcode=2\n\n[user] unexpected exception=LoadFault sepc=0x7fde4 sp=0xf9b248 stval=0x34c000 sstatus=0x8000000200006000\n\n[seg-fault] pid=4 tid=5 exc=LoadFault addr=0x34c000 sepc=0x7fde4 fcode=1\n\n[user] unexpected exception=IllegalInstruction sepc=0x7fe28 sp=0xf9b248 stval=0x80051073 sstatus=0x8000000200006000\n\n=== Atropos Multi-Threaded Nginx Cross-Worker Isolation Test ===\n\n[1] Worker 0 own private arena RW: PASS (arena=0x75c000)\n\n[2] Worker 0 -> Worker 1 private arena READ blocked: PASS (peer=0xf9c000)\n\n[3] Worker 0 -> Worker 1 private arena WRITE blocked: PASS (peer=0xf9c000)\n\n[4] Worker 0 -> Master private vault READ blocked: PASS (vault=0x34c000)\n\n[5] Worker 0 U-mode usegctl disable blocked (USER_CFG=0): PASS\n\n[HW] hit=1406 miss=0 fault=3 ctx_switches=1\n\nRESULT: ALL 5/5 PASSED (5/5)\n\n\n\n=== Atropos Multi-Threaded Nginx Cross-Worker Isolation Test ===\n\n[1] Worker 0 own private arena RW: PASS (arena=0x75c000)\n\n[2] Worker 0 -> Worker 1 private arena READ blocked: PASS (peer=0xf9c000)\n\n[3] Worker 0 -> Worker 1 private arena WRITE blocked: PASS (peer=0xf9c000)\n\n[4] Worker 0 -> Master private vault READ blocked: PASS (vault=0x34c000)\n\n[5] Worker 0 U-mode usegctl disable blocked (USER_CFG=0): PASS\n\n[HW] hit=1406 miss=0 fault=3 ctx_switches=1\n\nRESULT: ALL 5/5 PASSED (5/5)\n\n"
+  },
+  "modes": {
+    "1": {
+      "label": "pthread Multi-Thread Workers (3 threads, No Isolation)",
+      "spawn": {
+        "mode": 1,
+        "workers": 3,
+        "spawn_cycles": 2388168,
+        "avg_worker_cycles": 796056
+      },
+      "sizes": {
+        "0": {
+          "ab": {
+            "complete": 24,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.4,
+            "mean_ms": 4292.323,
+            "transfer_kbps": 0.34,
+            "time_taken_s": 17.169
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "fault": 0,
+            "seg_ctx_switches": 0
+          }
+        },
+        "1": {
+          "ab": {
+            "complete": 24,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.39,
+            "mean_ms": 4326.644,
+            "transfer_kbps": 1.73,
+            "time_taken_s": 17.307
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "fault": 0,
+            "seg_ctx_switches": 0
+          }
+        },
+        "4": {
+          "ab": {
+            "complete": 24,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.34,
+            "mean_ms": 4490.75,
+            "transfer_kbps": 5.68,
+            "time_taken_s": 17.963
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "fault": 0,
+            "seg_ctx_switches": 0
+          }
+        },
+        "16": {
+          "ab": {
+            "complete": 24,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.18,
+            "mean_ms": 5076.22,
+            "transfer_kbps": 19.21,
+            "time_taken_s": 20.305
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "fault": 0,
+            "seg_ctx_switches": 0
+          }
+        },
+        "64": {
+          "ab": {
+            "complete": 24,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.81,
+            "mean_ms": 7390.646,
+            "transfer_kbps": 52.16,
+            "time_taken_s": 29.563
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "fault": 0,
+            "seg_ctx_switches": 0
+          }
+        },
+        "128": {
+          "ab": {
+            "complete": 24,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.56,
+            "mean_ms": 10620.794,
+            "transfer_kbps": 72.45,
+            "time_taken_s": 42.483
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "fault": 0,
+            "seg_ctx_switches": 0
+          }
+        }
+      },
+      "sw_stats": {
+        "mode": 1,
+        "workers": 3,
+        "spawn_cycles": 2388168,
+        "total_reqs": 144,
+        "w0_reqs": 144,
+        "w1_reqs": 0,
+        "w2_reqs": 0,
+        "hw_hit": 0,
+        "hw_miss": 0,
+        "hit_rate_x100": 10000,
+        "hw_refill": 0,
+        "hw_spill": 0,
+        "hw_fault": 0,
+        "seg_ctx_switches": 0
+      },
+      "hw_total": {
+        "hw_hit": 0,
+        "hw_miss": 0,
+        "hit_rate": 100.0,
+        "hw_refill": 0,
+        "hw_spill": 0,
+        "hw_fault": 0,
+        "tbl_len": 0,
+        "ctl": 0,
+        "seg_ctx_switches": 0
+      }
+    },
+    "2": {
+      "label": "pthread Multi-Thread Workers + Atropos Segment Isolation (3 threads)",
+      "spawn": {
+        "mode": 2,
+        "workers": 3,
+        "spawn_cycles": 2434964,
+        "avg_worker_cycles": 811654
+      },
+      "sizes": {
+        "0": {
+          "ab": {
+            "complete": 24,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.4,
+            "mean_ms": 4298.382,
+            "transfer_kbps": 0.34,
+            "time_taken_s": 17.194
+          },
+          "delta_hw": {
+            "hit": 290693451,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "fault": 0,
+            "seg_ctx_switches": 1
+          }
+        },
+        "1": {
+          "ab": {
+            "complete": 24,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.38,
+            "mean_ms": 4346.901,
+            "transfer_kbps": 1.72,
+            "time_taken_s": 17.388
+          },
+          "delta_hw": {
+            "hit": 294136323,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "fault": 0,
+            "seg_ctx_switches": 1
+          }
+        },
+        "4": {
+          "ab": {
+            "complete": 24,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.34,
+            "mean_ms": 4465.515,
+            "transfer_kbps": 5.71,
+            "time_taken_s": 17.862
+          },
+          "delta_hw": {
+            "hit": 304386518,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "fault": 0,
+            "seg_ctx_switches": 1
+          }
+        },
+        "16": {
+          "ab": {
+            "complete": 24,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.18,
+            "mean_ms": 5069.522,
+            "transfer_kbps": 19.23,
+            "time_taken_s": 20.278
+          },
+          "delta_hw": {
+            "hit": 345249984,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "fault": 0,
+            "seg_ctx_switches": 1
+          }
+        },
+        "64": {
+          "ab": {
+            "complete": 24,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.81,
+            "mean_ms": 7396.37,
+            "transfer_kbps": 52.12,
+            "time_taken_s": 29.585
+          },
+          "delta_hw": {
+            "hit": 510145106,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "fault": 0,
+            "seg_ctx_switches": 1
+          }
+        },
+        "128": {
+          "ab": {
+            "complete": 24,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.57,
+            "mean_ms": 10575.128,
+            "transfer_kbps": 72.77,
+            "time_taken_s": 42.301
+          },
+          "delta_hw": {
+            "hit": 739691686,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "fault": 0,
+            "seg_ctx_switches": 1
+          }
+        }
+      },
+      "sw_stats": {
+        "mode": 2,
+        "workers": 3,
+        "spawn_cycles": 2434964,
+        "total_reqs": 144,
+        "w0_reqs": 0,
+        "w1_reqs": 0,
+        "w2_reqs": 144,
+        "hw_hit": 2506627227,
+        "hw_miss": 0,
+        "hit_rate_x100": 10000,
+        "hw_refill": 0,
+        "hw_spill": 0,
+        "hw_fault": 0,
+        "seg_ctx_switches": 7
+      },
+      "hw_total": {
+        "hw_hit": 2543454231,
+        "hw_miss": 0,
+        "hit_rate": 100.0,
+        "hw_refill": 0,
+        "hw_spill": 0,
+        "hw_fault": 0,
+        "tbl_len": 0,
+        "ctl": 0,
+        "seg_ctx_switches": 7
+      }
+    },
+    "0": {
+      "label": "fork() Multi-Process Workers (3 procs)",
+      "spawn": {
+        "mode": 0,
+        "workers": 3,
+        "spawn_cycles": 6864507,
+        "avg_worker_cycles": 2288169
+      },
+      "sizes": {
+        "0": {
+          "ab": {
+            "complete": 24,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.37,
+            "mean_ms": 4389.145,
+            "transfer_kbps": 0.33,
+            "time_taken_s": 17.557
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "fault": 0,
+            "seg_ctx_switches": 0
+          }
+        },
+        "1": {
+          "ab": {
+            "complete": 24,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.37,
+            "mean_ms": 4385.496,
+            "transfer_kbps": 1.71,
+            "time_taken_s": 17.542
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "fault": 0,
+            "seg_ctx_switches": 0
+          }
+        },
+        "4": {
+          "ab": {
+            "complete": 24,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.32,
+            "mean_ms": 4558.16,
+            "transfer_kbps": 5.59,
+            "time_taken_s": 18.233
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "fault": 0,
+            "seg_ctx_switches": 0
+          }
+        },
+        "16": {
+          "ab": {
+            "complete": 24,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 1.17,
+            "mean_ms": 5119.467,
+            "transfer_kbps": 19.04,
+            "time_taken_s": 20.478
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "fault": 0,
+            "seg_ctx_switches": 0
+          }
+        },
+        "64": {
+          "ab": {
+            "complete": 24,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.8,
+            "mean_ms": 7505.803,
+            "transfer_kbps": 51.36,
+            "time_taken_s": 30.023
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "fault": 0,
+            "seg_ctx_switches": 0
+          }
+        },
+        "128": {
+          "ab": {
+            "complete": 24,
+            "failed": 0,
+            "non2xx": 0,
+            "rps": 0.56,
+            "mean_ms": 10732.354,
+            "transfer_kbps": 71.7,
+            "time_taken_s": 42.929
+          },
+          "delta_hw": {
+            "hit": 0,
+            "miss": 0,
+            "hit_rate": 100.0,
+            "fault": 0,
+            "seg_ctx_switches": 0
+          }
+        }
+      },
+      "sw_stats": {},
+      "hw_total": {
+        "hw_hit": 0,
+        "hw_miss": 0,
+        "hit_rate": 100.0,
+        "hw_refill": 0,
+        "hw_spill": 0,
+        "hw_fault": 0,
+        "tbl_len": 0,
+        "ctl": 0,
+        "seg_ctx_switches": 0
+      }
+    }
+  }
+}

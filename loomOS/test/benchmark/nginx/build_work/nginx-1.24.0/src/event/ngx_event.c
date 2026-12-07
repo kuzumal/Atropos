@@ -52,9 +52,9 @@ ngx_atomic_t         *ngx_accept_mutex_ptr;
 ngx_shmtx_t           ngx_accept_mutex;
 ngx_uint_t            ngx_use_accept_mutex;
 ngx_uint_t            ngx_accept_events;
-ngx_uint_t            ngx_accept_mutex_held;
+__thread ngx_uint_t   ngx_accept_mutex_held;
 ngx_msec_t            ngx_accept_mutex_delay;
-ngx_int_t             ngx_accept_disabled;
+__thread ngx_int_t    ngx_accept_disabled;
 ngx_uint_t            ngx_use_exclusive_accept;
 
 

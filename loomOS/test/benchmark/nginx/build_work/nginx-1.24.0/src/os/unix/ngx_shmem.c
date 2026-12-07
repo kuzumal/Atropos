@@ -7,6 +7,7 @@
 
 #include <ngx_config.h>
 #include <ngx_core.h>
+#include <ngx_mt_seg.h>
 
 
 #if (NGX_HAVE_MAP_ANON)
@@ -23,6 +24,8 @@ ngx_shm_alloc(ngx_shm_t *shm)
                       "mmap(MAP_ANON|MAP_SHARED, %uz) failed", shm->size);
         return NGX_ERROR;
     }
+
+    ngx_mt_register_shm(shm->addr, shm->size);
 
     return NGX_OK;
 }

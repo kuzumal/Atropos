@@ -79,7 +79,7 @@ extern int            ngx_argc;
 extern char         **ngx_argv;
 extern char         **ngx_os_argv;
 
-extern ngx_pid_t      ngx_pid;
+extern __thread ngx_pid_t      ngx_pid;
 extern ngx_pid_t      ngx_parent;
 extern ngx_socket_t   ngx_channel;
 extern ngx_int_t      ngx_process_slot;

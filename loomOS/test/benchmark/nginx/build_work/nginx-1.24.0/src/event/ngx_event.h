@@ -459,9 +459,9 @@ extern ngx_atomic_t          *ngx_accept_mutex_ptr;
 extern ngx_shmtx_t            ngx_accept_mutex;
 extern ngx_uint_t             ngx_use_accept_mutex;
 extern ngx_uint_t             ngx_accept_events;
-extern ngx_uint_t             ngx_accept_mutex_held;
+extern __thread ngx_uint_t    ngx_accept_mutex_held;
 extern ngx_msec_t             ngx_accept_mutex_delay;
-extern ngx_int_t              ngx_accept_disabled;
+extern __thread ngx_int_t     ngx_accept_disabled;
 extern ngx_uint_t             ngx_use_exclusive_accept;
 
 

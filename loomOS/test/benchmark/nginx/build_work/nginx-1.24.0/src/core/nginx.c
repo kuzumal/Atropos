@@ -8,6 +8,7 @@
 #include <ngx_config.h>
 #include <ngx_core.h>
 #include <nginx.h>
+#include <ngx_mt_seg.h>
 
 
 static void ngx_show_version_info(void);
@@ -203,6 +204,8 @@ main(int argc, char *const *argv)
     ngx_core_conf_t  *ccf;
 
     ngx_debug_init();
+
+    ngx_mt_init_master();
 
     if (ngx_strerror_init() != NGX_OK) {
         return 1;

@@ -7,6 +7,7 @@
 
 #include <ngx_config.h>
 #include <ngx_core.h>
+#include <ngx_mt_seg.h>
 
 
 ngx_uint_t  ngx_pagesize;
@@ -19,7 +20,7 @@ ngx_alloc(size_t size, ngx_log_t *log)
 {
     void  *p;
 
-    p = malloc(size);
+    p = ngx_mt_arena_alloc(size);
     if (p == NULL) {
         ngx_log_error(NGX_LOG_EMERG, log, ngx_errno,
                       "malloc(%uz) failed", size);
@@ -54,7 +55,8 @@ ngx_memalign(size_t alignment, size_t size, ngx_log_t *log)
     void  *p;
     int    err;
 
-    err = posix_memalign(&p, alignment, size);
+    p = ngx_mt_arena_memalign(alignment, size);
+    err = (p == NULL) ? ENOMEM : 0;
 
     if (err) {
         ngx_log_error(NGX_LOG_EMERG, log, err,
