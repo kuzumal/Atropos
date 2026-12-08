@@ -86,6 +86,18 @@ pub(super) fn switch_to_task(next_task: Arc<Task>) {
             (*current_task_ctx_ptr).pkru = crate::arch::mm::mpk_read_pkru();
             crate::arch::mm::mpk_write_pkru((*next_task_ctx_ptr).pkru);
         }
+        #[cfg(target_arch = "riscv64")]
+        if crate::arch::mm::mmp_is_active() {
+            let (ctl, pdid, pmtb) = crate::arch::mm::mmp_read_state();
+            (*current_task_ctx_ptr).mmp_ctl = ctl;
+            (*current_task_ctx_ptr).mmp_pdid = pdid;
+            (*current_task_ctx_ptr).mmp_pmtb = pmtb;
+            crate::arch::mm::mmp_write_state(
+                (*next_task_ctx_ptr).mmp_ctl,
+                (*next_task_ctx_ptr).mmp_pdid,
+                (*next_task_ctx_ptr).mmp_pmtb,
+            );
+        }
         // This function may not return, for example, when the current task exits. So make sure
         // that all variables on the stack can be forgotten without causing resource leakage.
         context_switch(current_task_ctx_ptr, next_task_ctx_ptr);

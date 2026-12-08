@@ -108,6 +108,9 @@ pub fn sys_pkey_alloc(flags: u32, access_rights: u32, ctx: &Context) -> Result<S
 
     #[cfg(target_arch = "riscv64")]
     {
+        unsafe {
+            core::arch::asm!("csrs scounteren, {}", in(reg) 0x7u64, options(nomem, nostack));
+        }
         ostd::arch::mpk_mark_active();
         let shift = (pkey as u32) * 2;
         let cur = ostd::arch::mpk_read_pkru();

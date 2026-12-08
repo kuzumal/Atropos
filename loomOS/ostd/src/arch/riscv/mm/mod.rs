@@ -177,6 +177,44 @@ pub fn mpk_is_fault(pkey: u8, is_write: bool) -> bool {
     ad || (is_write && wd)
 }
 
+/// Tracks whether AstroposMMP syscalls have been used on this boot so non-MMP bitstreams
+/// (AtroposV2 / AtroposMPK) never execute MMP CSR context-switch instructions.
+static MMP_ACTIVE: AtomicBool = AtomicBool::new(false);
+
+/// Mark MMP as active in the kernel (called by `SYS_MMP_CTL` when enabling MMP).
+pub fn mmp_mark_active() {
+    MMP_ACTIVE.store(true, Ordering::Release);
+}
+
+/// Returns true if MMP has been activated.
+#[inline]
+pub fn mmp_is_active() -> bool {
+    MMP_ACTIVE.load(Ordering::Acquire)
+}
+
+/// Read current hardware MMP control, PDID, and PMTB CSRs (`0x5C0`, `0x5C1`, `0x5C2`).
+#[inline]
+pub fn mmp_read_state() -> (u64, u64, u64) {
+    let (ctl, pdid, pmtb): (u64, u64, u64);
+    unsafe {
+        core::arch::asm!("csrr {}, 0x5C0", out(reg) ctl, options(nomem, nostack));
+        core::arch::asm!("csrr {}, 0x5C1", out(reg) pdid, options(nomem, nostack));
+        core::arch::asm!("csrr {}, 0x5C2", out(reg) pmtb, options(nomem, nostack));
+    }
+    (ctl, pdid, pmtb)
+}
+
+/// Atomically swap hardware MMP `(pmtb, pdid, ctl)` on thread context switch.
+#[inline]
+pub fn mmp_write_state(ctl: u64, pdid: u64, pmtb: u64) {
+    unsafe {
+        core::arch::asm!("csrw 0x5C0, {}", in(reg) 0u64, options(nomem, nostack));
+        core::arch::asm!("csrw 0x5C2, {}", in(reg) pmtb, options(nomem, nostack));
+        core::arch::asm!("csrw 0x5C1, {}", in(reg) pdid, options(nomem, nostack));
+        core::arch::asm!("csrw 0x5C0, {}", in(reg) ctl, options(nomem, nostack));
+    }
+}
+
 /// Parse a bit-flag bits `val` in the representation of `from` to `to` in bits.
 macro_rules! parse_flags {
     ($val:expr, $from:expr, $to:expr) => {

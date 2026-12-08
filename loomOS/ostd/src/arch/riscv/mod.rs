@@ -9,7 +9,10 @@ pub(crate) mod ex_table;
 pub mod iommu;
 pub(crate) mod irq;
 pub(crate) mod mm;
-pub use mm::{mpk_is_active, mpk_is_fault, mpk_mark_active, mpk_read_pkru, mpk_write_pkru};
+pub use mm::{
+    mmp_is_active, mmp_mark_active, mmp_read_state, mmp_write_state, mpk_is_active, mpk_is_fault,
+    mpk_mark_active, mpk_read_pkru, mpk_write_pkru,
+};
 pub(crate) mod pci;
 pub mod qemu;
 pub mod segment;

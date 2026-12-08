@@ -3,7 +3,7 @@
 //! segment isolation (8 hardware segment registers + protected memory segment
 //! table spill), plus per-thread hardware segment domain context switching.
 
-use core::sync::atomic::{AtomicU32, AtomicU64, Ordering};
+use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 
 use super::SyscallReturn;
 use crate::{prelude::*, process::posix_thread::PosixThread};
@@ -45,6 +45,7 @@ struct UserSegEntry {
 }
 
 const MAX_SEG_CPUS: usize = 16;
+static SEG_IS_ACTIVE: AtomicBool = AtomicBool::new(false);
 static ACTIVE_SEG_TID: [AtomicU32; MAX_SEG_CPUS] = [const { AtomicU32::new(0) }; MAX_SEG_CPUS];
 static SEG_CTX_SWITCHES: AtomicU64 = AtomicU64::new(0);
 
@@ -94,6 +95,10 @@ mod hw {
 #[inline]
 pub fn sync_thread_segment_context(posix_thread: &PosixThread) {
     use ostd::arch::riscv::segment;
+
+    if !SEG_IS_ACTIVE.load(Ordering::Acquire) {
+        return;
+    }
 
     let cpu = hw::cur_cpu_idx();
     let tid = posix_thread.tid();
@@ -152,6 +157,7 @@ pub fn sys_seg_ctl(
     {
         use ostd::arch::riscv::segment;
 
+        SEG_IS_ACTIVE.store(true, Ordering::Release);
         hw::ensure_spill_table();
 
         match op {

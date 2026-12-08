@@ -15,6 +15,10 @@ pub(crate) struct TaskContext {
     /// Per-thread Intel-style MPK PKRU value (saved/restored when MPK is active).
     /// Placed after `fsbase` so `switch.S` assembly offsets are unchanged.
     pub pkru: u32,
+    /// Per-thread AstroposMMP hardware domain state (saved/restored when MMP is active).
+    pub mmp_ctl: u64,
+    pub mmp_pdid: u64,
+    pub mmp_pmtb: u64,
 }
 
 /// Callee-saved registers.
@@ -77,6 +81,9 @@ impl TaskContext {
             pc: 0,
             fsbase: 0,
             pkru: 0,
+            mmp_ctl: 0,
+            mmp_pdid: 0,
+            mmp_pmtb: 0,
         }
     }
 

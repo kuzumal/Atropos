@@ -62,7 +62,8 @@ pub fn handle_exception(ctx: &Context, context: &UserContext) {
         if matches!(
             trap_info.code,
             Exception::InstructionFault | Exception::LoadFault | Exception::StoreFault
-        ) {
+        ) && !ostd::arch::mpk_is_active()
+        {
             let ctl = ostd::arch::riscv::segment::read_ctl();
             if (ctl & ostd::arch::riscv::segment::SEG_CTL_EN) != 0 {
                 ostd::arch::riscv::segment::write_ctl(
