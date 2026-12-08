@@ -1,0 +1,1782 @@
+{
+  "v2": {
+    "bitstream": "/home/qxh/Atropos/chipyard/sims/firesim/deploy/results-build/2026-12-04--13-32-54-AtroposV2/cl_xilinx_vcu118-firesim-FireSim-FireSimAtroposV2Config-BaseXilinxVCU118Config/xilinx_vcu118/firesim.bit",
+    "sectest": {
+      "passed": true,
+      "rc": 0,
+      "output": "[user] unexpected exception=LoadFault sepc=0x8561c sp=0x7ffffff55118 stval=0xf45000 sstatus=0x8000000200006000\n[seg-fault] pid=9 tid=10 exc=LoadFault addr=0xf45000 sepc=0x8561c fcode=1\n[user] unexpected exception=LoadFault sepc=0x85680 sp=0x7ffffff55118 stval=0x7ffffff01000 sstatus=0x8000000200006000\n[seg-fault] pid=9 tid=10 exc=LoadFault addr=0x7ffffff01000 sepc=0x85680 fcode=1\n[user] unexpected exception=LoadFault sepc=0x857b8 sp=0x7ffffff55118 stval=0x76d0c0 sstatus=0x8000000200006000\n[seg-fault] pid=9 tid=10 exc=LoadFault addr=0x76d0c0 sepc=0x857b8 fcode=1\n=== SECTEST AtroposV2 (mode=1) ===\n[1] Worker 0 own arena RW: PASS\n[2] Worker 0 -> Worker 1 arena READ blocked (SIGBUS): PASS\n[3] Worker 0 -> Master vault READ blocked (SIGBUS): PASS\n[4] Same-4KB-page Req A -> Req B key READ blocked (SIGBUS): PASS\nRESULT: 4/4\n\n=== SECTEST AtroposV2 (mode=1) ===\n[1] Worker 0 own arena RW: PASS\n[2] Worker 0 -> Worker 1 arena READ blocked (SIGBUS): PASS\n[3] Worker 0 -> Master vault READ blocked (SIGBUS): PASS\n[4] Same-4KB-page Req A -> Req B key READ blocked (SIGBUS): PASS\nRESULT: 4/4"
+    },
+    "modes": {
+      "0": {
+        "label": "Baseline (3 MT Workers, No Isolation) [V2]",
+        "sizes": {
+          "0": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.74,
+              "mean_ms": 3446.687,
+              "transfer_kbps": 0.42,
+              "time_taken_s": 17.233
+            },
+            "cum_stats": {
+              "mode": 0,
+              "workers": 3,
+              "spawn_cyc": 0,
+              "total_reqs": 28,
+              "w0": 0,
+              "w1": 28,
+              "w2": 0
+            }
+          },
+          "1": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.72,
+              "mean_ms": 3491.737,
+              "transfer_kbps": 2.14,
+              "time_taken_s": 17.459
+            },
+            "cum_stats": {
+              "mode": 0,
+              "workers": 3,
+              "spawn_cyc": 0,
+              "total_reqs": 60,
+              "w0": 0,
+              "w1": 60,
+              "w2": 0
+            }
+          },
+          "4": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.65,
+              "mean_ms": 3646.73,
+              "transfer_kbps": 6.99,
+              "time_taken_s": 18.234
+            },
+            "cum_stats": {
+              "mode": 0,
+              "workers": 3,
+              "spawn_cyc": 0,
+              "total_reqs": 88,
+              "w0": 0,
+              "w1": 88,
+              "w2": 0
+            }
+          },
+          "16": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.41,
+              "mean_ms": 4240.47,
+              "transfer_kbps": 22.99,
+              "time_taken_s": 21.202
+            },
+            "cum_stats": {
+              "mode": 0,
+              "workers": 3,
+              "spawn_cyc": 0,
+              "total_reqs": 120,
+              "w0": 0,
+              "w1": 120,
+              "w2": 0
+            }
+          },
+          "64": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 0.91,
+              "mean_ms": 6598.877,
+              "transfer_kbps": 58.42,
+              "time_taken_s": 32.994
+            },
+            "cum_stats": {
+              "mode": 0,
+              "workers": 3,
+              "spawn_cyc": 0,
+              "total_reqs": 148,
+              "w0": 0,
+              "w1": 148,
+              "w2": 0
+            }
+          },
+          "128": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 0.62,
+              "mean_ms": 9727.543,
+              "transfer_kbps": 79.11,
+              "time_taken_s": 48.638
+            },
+            "cum_stats": {
+              "mode": 0,
+              "workers": 3,
+              "spawn_cyc": 0,
+              "total_reqs": 180,
+              "w0": 0,
+              "w1": 180,
+              "w2": 0
+            }
+          }
+        },
+        "final_stats": {
+          "mode": 0,
+          "workers": 3,
+          "spawn_cyc": 0,
+          "total_reqs": 180,
+          "w0": 0,
+          "w1": 180,
+          "w2": 0
+        }
+      },
+      "1": {
+        "label": "Atropos (Seg + SecSched Batched)",
+        "sizes": {
+          "0": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.74,
+              "mean_ms": 3450.935,
+              "transfer_kbps": 0.42,
+              "time_taken_s": 17.255
+            },
+            "cum_stats": {
+              "mode": 1,
+              "workers": 3,
+              "spawn_cyc": 2406561,
+              "total_reqs": 28,
+              "w0": 0,
+              "w1": 28,
+              "w2": 0,
+              "iso_calls": 70,
+              "iso_bytes": 11793,
+              "avg_setup": 168,
+              "avg_sched": 2575,
+              "avg_cipher": 26031,
+              "avg_td": 1796,
+              "hw_hit": 350193796,
+              "hw_miss": 0,
+              "hit_rate_x100": 10000,
+              "hw_fault": 0,
+              "ctx_sw": 1,
+              "move_ok": 70,
+              "move_conf": 0,
+              "reentry_ok": 70,
+              "reentry_blk": 0,
+              "btb_flush": 70,
+              "btb_saved": 0,
+              "cache_hit": 170,
+              "cache_refill": 110
+            }
+          },
+          "1": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.71,
+              "mean_ms": 3500.458,
+              "transfer_kbps": 2.14,
+              "time_taken_s": 17.502
+            },
+            "cum_stats": {
+              "mode": 1,
+              "workers": 3,
+              "spawn_cyc": 2406561,
+              "total_reqs": 60,
+              "w0": 0,
+              "w1": 60,
+              "w2": 0,
+              "iso_calls": 146,
+              "iso_bytes": 54237,
+              "avg_setup": 167,
+              "avg_sched": 2552,
+              "avg_cipher": 49658,
+              "avg_td": 1799,
+              "hw_hit": 645885977,
+              "hw_miss": 0,
+              "hit_rate_x100": 10000,
+              "hw_fault": 0,
+              "ctx_sw": 2,
+              "move_ok": 146,
+              "move_conf": 0,
+              "reentry_ok": 146,
+              "reentry_blk": 0,
+              "btb_flush": 146,
+              "btb_saved": 0,
+              "cache_hit": 355,
+              "cache_refill": 229
+            }
+          },
+          "4": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.65,
+              "mean_ms": 3645.513,
+              "transfer_kbps": 6.99,
+              "time_taken_s": 18.228
+            },
+            "cum_stats": {
+              "mode": 1,
+              "workers": 3,
+              "spawn_cyc": 2406561,
+              "total_reqs": 88,
+              "w0": 0,
+              "w1": 88,
+              "w2": 0,
+              "iso_calls": 214,
+              "iso_bytes": 174935,
+              "avg_setup": 168,
+              "avg_sched": 2616,
+              "avg_cipher": 101644,
+              "avg_td": 1830,
+              "hw_hit": 952279757,
+              "hw_miss": 0,
+              "hit_rate_x100": 10000,
+              "hw_fault": 0,
+              "ctx_sw": 3,
+              "move_ok": 214,
+              "move_conf": 0,
+              "reentry_ok": 214,
+              "reentry_blk": 0,
+              "btb_flush": 214,
+              "btb_saved": 0,
+              "cache_hit": 514,
+              "cache_refill": 342
+            }
+          },
+          "16": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.42,
+              "mean_ms": 4227.547,
+              "transfer_kbps": 23.06,
+              "time_taken_s": 21.138
+            },
+            "cum_stats": {
+              "mode": 1,
+              "workers": 3,
+              "spawn_cyc": 2406561,
+              "total_reqs": 120,
+              "w0": 0,
+              "w1": 120,
+              "w2": 0,
+              "iso_calls": 320,
+              "iso_bytes": 681312,
+              "avg_setup": 169,
+              "avg_sched": 2766,
+              "avg_cipher": 254276,
+              "avg_td": 1912,
+              "hw_hit": 1312265538,
+              "hw_miss": 0,
+              "hit_rate_x100": 10000,
+              "hw_fault": 0,
+              "ctx_sw": 4,
+              "move_ok": 320,
+              "move_conf": 0,
+              "reentry_ok": 320,
+              "reentry_blk": 0,
+              "btb_flush": 291,
+              "btb_saved": 58,
+              "cache_hit": 752,
+              "cache_refill": 528
+            }
+          },
+          "64": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 0.91,
+              "mean_ms": 6568.26,
+              "transfer_kbps": 58.69,
+              "time_taken_s": 32.841
+            },
+            "cum_stats": {
+              "mode": 1,
+              "workers": 3,
+              "spawn_cyc": 2406561,
+              "total_reqs": 151,
+              "w0": 0,
+              "w1": 151,
+              "w2": 0,
+              "iso_calls": 512,
+              "iso_bytes": 2647082,
+              "avg_setup": 165,
+              "avg_sched": 3014,
+              "avg_cipher": 607993,
+              "avg_td": 2034,
+              "hw_hit": 1875978991,
+              "hw_miss": 0,
+              "hit_rate_x100": 10000,
+              "hw_fault": 0,
+              "ctx_sw": 5,
+              "move_ok": 512,
+              "move_conf": 0,
+              "reentry_ok": 512,
+              "reentry_blk": 0,
+              "btb_flush": 365,
+              "btb_saved": 294,
+              "cache_hit": 1164,
+              "cache_refill": 884
+            }
+          },
+          "128": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 0.61,
+              "mean_ms": 9822.827,
+              "transfer_kbps": 78.34,
+              "time_taken_s": 49.114
+            },
+            "cum_stats": {
+              "mode": 1,
+              "workers": 3,
+              "spawn_cyc": 2406561,
+              "total_reqs": 180,
+              "w0": 0,
+              "w1": 180,
+              "w2": 0,
+              "iso_calls": 816,
+              "iso_bytes": 6499271,
+              "avg_setup": 163,
+              "avg_sched": 3213,
+              "avg_cipher": 932928,
+              "avg_td": 2127,
+              "hw_hit": 2712942521,
+              "hw_miss": 0,
+              "hit_rate_x100": 10000,
+              "hw_fault": 0,
+              "ctx_sw": 6,
+              "move_ok": 816,
+              "move_conf": 0,
+              "reentry_ok": 816,
+              "reentry_blk": 0,
+              "btb_flush": 463,
+              "btb_saved": 706,
+              "cache_hit": 1795,
+              "cache_refill": 1469
+            }
+          }
+        },
+        "final_stats": {
+          "mode": 1,
+          "workers": 3,
+          "spawn_cyc": 2406561,
+          "total_reqs": 180,
+          "w0": 0,
+          "w1": 180,
+          "w2": 0,
+          "iso_calls": 816,
+          "iso_bytes": 6499271,
+          "avg_setup": 163,
+          "avg_sched": 3213,
+          "avg_cipher": 932928,
+          "avg_td": 2127,
+          "hw_hit": 2712942521,
+          "hw_miss": 0,
+          "hit_rate_x100": 10000,
+          "hw_fault": 0,
+          "ctx_sw": 6,
+          "move_ok": 816,
+          "move_conf": 0,
+          "reentry_ok": 816,
+          "reentry_blk": 0,
+          "btb_flush": 463,
+          "btb_saved": 706,
+          "cache_hit": 1795,
+          "cache_refill": 1469
+        }
+      },
+      "2": {
+        "label": "Atropos (Seg + SecSched Unbatched)",
+        "sizes": {
+          "0": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.73,
+              "mean_ms": 3461.748,
+              "transfer_kbps": 0.42,
+              "time_taken_s": 17.309
+            },
+            "cum_stats": {
+              "mode": 2,
+              "workers": 3,
+              "spawn_cyc": 2390795,
+              "total_reqs": 28,
+              "w0": 0,
+              "w1": 0,
+              "w2": 28,
+              "iso_calls": 70,
+              "iso_bytes": 11793,
+              "avg_setup": 173,
+              "avg_sched": 2660,
+              "avg_cipher": 26359,
+              "avg_td": 1779,
+              "hw_hit": 350336124,
+              "hw_miss": 0,
+              "hit_rate_x100": 10000,
+              "hw_fault": 0,
+              "ctx_sw": 1,
+              "move_ok": 70,
+              "move_conf": 0,
+              "reentry_ok": 70,
+              "reentry_blk": 0,
+              "btb_flush": 140,
+              "btb_saved": 0,
+              "cache_hit": 173,
+              "cache_refill": 107
+            }
+          },
+          "1": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.72,
+              "mean_ms": 3498.168,
+              "transfer_kbps": 2.14,
+              "time_taken_s": 17.491
+            },
+            "cum_stats": {
+              "mode": 2,
+              "workers": 3,
+              "spawn_cyc": 2390795,
+              "total_reqs": 60,
+              "w0": 0,
+              "w1": 0,
+              "w2": 60,
+              "iso_calls": 146,
+              "iso_bytes": 54237,
+              "avg_setup": 170,
+              "avg_sched": 2597,
+              "avg_cipher": 49900,
+              "avg_td": 1818,
+              "hw_hit": 646027003,
+              "hw_miss": 0,
+              "hit_rate_x100": 10000,
+              "hw_fault": 0,
+              "ctx_sw": 2,
+              "move_ok": 146,
+              "move_conf": 0,
+              "reentry_ok": 146,
+              "reentry_blk": 0,
+              "btb_flush": 292,
+              "btb_saved": 0,
+              "cache_hit": 354,
+              "cache_refill": 230
+            }
+          },
+          "4": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.65,
+              "mean_ms": 3639.991,
+              "transfer_kbps": 7.0,
+              "time_taken_s": 18.2
+            },
+            "cum_stats": {
+              "mode": 2,
+              "workers": 3,
+              "spawn_cyc": 2390795,
+              "total_reqs": 88,
+              "w0": 0,
+              "w1": 0,
+              "w2": 88,
+              "iso_calls": 214,
+              "iso_bytes": 174935,
+              "avg_setup": 169,
+              "avg_sched": 2642,
+              "avg_cipher": 101860,
+              "avg_td": 1863,
+              "hw_hit": 952413741,
+              "hw_miss": 0,
+              "hit_rate_x100": 10000,
+              "hw_fault": 0,
+              "ctx_sw": 3,
+              "move_ok": 214,
+              "move_conf": 0,
+              "reentry_ok": 214,
+              "reentry_blk": 0,
+              "btb_flush": 428,
+              "btb_saved": 0,
+              "cache_hit": 517,
+              "cache_refill": 339
+            }
+          },
+          "16": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.42,
+              "mean_ms": 4232.16,
+              "transfer_kbps": 23.04,
+              "time_taken_s": 21.161
+            },
+            "cum_stats": {
+              "mode": 2,
+              "workers": 3,
+              "spawn_cyc": 2390795,
+              "total_reqs": 120,
+              "w0": 0,
+              "w1": 0,
+              "w2": 120,
+              "iso_calls": 320,
+              "iso_bytes": 681312,
+              "avg_setup": 170,
+              "avg_sched": 2755,
+              "avg_cipher": 254449,
+              "avg_td": 1952,
+              "hw_hit": 1312408538,
+              "hw_miss": 0,
+              "hit_rate_x100": 10000,
+              "hw_fault": 0,
+              "ctx_sw": 4,
+              "move_ok": 320,
+              "move_conf": 0,
+              "reentry_ok": 320,
+              "reentry_blk": 0,
+              "btb_flush": 640,
+              "btb_saved": 0,
+              "cache_hit": 747,
+              "cache_refill": 533
+            }
+          },
+          "64": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 0.91,
+              "mean_ms": 6565.086,
+              "transfer_kbps": 58.72,
+              "time_taken_s": 32.825
+            },
+            "cum_stats": {
+              "mode": 2,
+              "workers": 3,
+              "spawn_cyc": 2390795,
+              "total_reqs": 151,
+              "w0": 0,
+              "w1": 0,
+              "w2": 151,
+              "iso_calls": 512,
+              "iso_bytes": 2647082,
+              "avg_setup": 168,
+              "avg_sched": 2977,
+              "avg_cipher": 608172,
+              "avg_td": 2098,
+              "hw_hit": 1876119888,
+              "hw_miss": 0,
+              "hit_rate_x100": 10000,
+              "hw_fault": 0,
+              "ctx_sw": 5,
+              "move_ok": 512,
+              "move_conf": 0,
+              "reentry_ok": 512,
+              "reentry_blk": 0,
+              "btb_flush": 1024,
+              "btb_saved": 0,
+              "cache_hit": 1139,
+              "cache_refill": 909
+            }
+          },
+          "128": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 0.61,
+              "mean_ms": 9801.143,
+              "transfer_kbps": 78.51,
+              "time_taken_s": 49.006
+            },
+            "cum_stats": {
+              "mode": 2,
+              "workers": 3,
+              "spawn_cyc": 2390795,
+              "total_reqs": 180,
+              "w0": 0,
+              "w1": 0,
+              "w2": 180,
+              "iso_calls": 816,
+              "iso_bytes": 6499271,
+              "avg_setup": 165,
+              "avg_sched": 3164,
+              "avg_cipher": 933127,
+              "avg_td": 2227,
+              "hw_hit": 2713198366,
+              "hw_miss": 0,
+              "hit_rate_x100": 10000,
+              "hw_fault": 0,
+              "ctx_sw": 6,
+              "move_ok": 816,
+              "move_conf": 0,
+              "reentry_ok": 816,
+              "reentry_blk": 0,
+              "btb_flush": 1632,
+              "btb_saved": 0,
+              "cache_hit": 1721,
+              "cache_refill": 1543
+            }
+          }
+        },
+        "final_stats": {
+          "mode": 2,
+          "workers": 3,
+          "spawn_cyc": 2390795,
+          "total_reqs": 180,
+          "w0": 0,
+          "w1": 0,
+          "w2": 180,
+          "iso_calls": 816,
+          "iso_bytes": 6499271,
+          "avg_setup": 165,
+          "avg_sched": 3164,
+          "avg_cipher": 933127,
+          "avg_td": 2227,
+          "hw_hit": 2713198366,
+          "hw_miss": 0,
+          "hit_rate_x100": 10000,
+          "hw_fault": 0,
+          "ctx_sw": 6,
+          "move_ok": 816,
+          "move_conf": 0,
+          "reentry_ok": 816,
+          "reentry_blk": 0,
+          "btb_flush": 1632,
+          "btb_saved": 0,
+          "cache_hit": 1721,
+          "cache_refill": 1543
+        }
+      }
+    }
+  },
+  "mpk": {
+    "bitstream": "/home/qxh/Atropos/chipyard/sims/firesim/deploy/results-build/2026-12-05--11-07-41-AtroposMPK/cl_xilinx_vcu118-firesim-FireSim-FireSimAtroposMPKConfig-BaseXilinxVCU118Config/xilinx_vcu118/firesim.bit",
+    "sectest": {
+      "passed": true,
+      "rc": 0,
+      "output": "[pf] handler FAILED pid=9 exc=LoadPageFault addr=0xf45000 sepc=0x853dc ra=0x853d4 sp=0x7ffffffb7118 a0=0x0 a1=0x0 a2=0x7ffffffb7aa0\n[pf] handler FAILED pid=9 exc=StorePageFault addr=0xf45000 sepc=0x8542c ra=0x8541c sp=0x7ffffffb7118 a0=0x0 a1=0x0 a2=0x7ffffffb7aa0\n[pf] handler FAILED pid=9 exc=LoadPageFault addr=0x745018 sepc=0x8547c ra=0x85474 sp=0x7ffffffb7118 a0=0x0 a1=0x0 a2=0x7ffffffb7aa0\n=== SECTEST AtroposMPK (mode=4) ===\n[1] Worker 0 own arena RW: PASS\n[2] Worker 0 -> Worker 1 arena READ blocked (SIGSEGV/PKRU): PASS\n[3] Worker 0 -> Worker 1 arena WRITE blocked (SIGSEGV/PKRU): PASS\n[4] Per-Request strict PKRU -> Worker 0 arena blocked (SIGSEGV): PASS\nRESULT: 4/4\n\n=== SECTEST AtroposMPK (mode=4) ===\n[1] Worker 0 own arena RW: PASS\n[2] Worker 0 -> Worker 1 arena READ blocked (SIGSEGV/PKRU): PASS\n[3] Worker 0 -> Worker 1 arena WRITE blocked (SIGSEGV/PKRU): PASS\n[4] Per-Request strict PKRU -> Worker 0 arena blocked (SIGSEGV): PASS\nRESULT: 4/4"
+    },
+    "modes": {
+      "0": {
+        "label": "Baseline (3 MT Workers, No Isolation) [MPK]",
+        "sizes": {
+          "0": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.73,
+              "mean_ms": 3469.921,
+              "transfer_kbps": 0.42,
+              "time_taken_s": 17.35
+            },
+            "cum_stats": {
+              "mode": 0,
+              "workers": 3,
+              "spawn_cyc": 0,
+              "total_reqs": 28,
+              "w0": 28,
+              "w1": 0,
+              "w2": 0
+            }
+          },
+          "1": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.71,
+              "mean_ms": 3514.023,
+              "transfer_kbps": 2.13,
+              "time_taken_s": 17.57
+            },
+            "cum_stats": {
+              "mode": 0,
+              "workers": 3,
+              "spawn_cyc": 0,
+              "total_reqs": 60,
+              "w0": 60,
+              "w1": 0,
+              "w2": 0
+            }
+          },
+          "4": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.64,
+              "mean_ms": 3665.76,
+              "transfer_kbps": 6.95,
+              "time_taken_s": 18.329
+            },
+            "cum_stats": {
+              "mode": 0,
+              "workers": 3,
+              "spawn_cyc": 0,
+              "total_reqs": 88,
+              "w0": 88,
+              "w1": 0,
+              "w2": 0
+            }
+          },
+          "16": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.41,
+              "mean_ms": 4241.943,
+              "transfer_kbps": 22.98,
+              "time_taken_s": 21.21
+            },
+            "cum_stats": {
+              "mode": 0,
+              "workers": 3,
+              "spawn_cyc": 0,
+              "total_reqs": 120,
+              "w0": 120,
+              "w1": 0,
+              "w2": 0
+            }
+          },
+          "64": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 0.91,
+              "mean_ms": 6585.049,
+              "transfer_kbps": 58.54,
+              "time_taken_s": 32.925
+            },
+            "cum_stats": {
+              "mode": 0,
+              "workers": 3,
+              "spawn_cyc": 0,
+              "total_reqs": 148,
+              "w0": 148,
+              "w1": 0,
+              "w2": 0
+            }
+          },
+          "128": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 0.61,
+              "mean_ms": 9807.42,
+              "transfer_kbps": 78.46,
+              "time_taken_s": 49.037
+            },
+            "cum_stats": {
+              "mode": 0,
+              "workers": 3,
+              "spawn_cyc": 0,
+              "total_reqs": 180,
+              "w0": 180,
+              "w1": 0,
+              "w2": 0
+            }
+          }
+        },
+        "final_stats": {
+          "mode": 0,
+          "workers": 3,
+          "spawn_cyc": 0,
+          "total_reqs": 180,
+          "w0": 180,
+          "w1": 0,
+          "w2": 0
+        }
+      },
+      "3": {
+        "label": "MPK-Static (Cross-Worker pkey + wrpkru-only)",
+        "sizes": {
+          "0": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.73,
+              "mean_ms": 3472.39,
+              "transfer_kbps": 0.42,
+              "time_taken_s": 17.362
+            },
+            "cum_stats": {
+              "mode": 3,
+              "workers": 3,
+              "spawn_cyc": 2565557,
+              "total_reqs": 28,
+              "w0": 28,
+              "w1": 0,
+              "w2": 0,
+              "iso_calls": 70,
+              "iso_bytes": 11793,
+              "avg_setup": 0,
+              "avg_sched": 315,
+              "avg_cipher": 25987,
+              "avg_td": 8,
+              "upkru_cnt": 414,
+              "mprotect_calls": 0
+            }
+          },
+          "1": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.7,
+              "mean_ms": 3522.473,
+              "transfer_kbps": 2.13,
+              "time_taken_s": 17.612
+            },
+            "cum_stats": {
+              "mode": 3,
+              "workers": 3,
+              "spawn_cyc": 2565557,
+              "total_reqs": 60,
+              "w0": 60,
+              "w1": 0,
+              "w2": 0,
+              "iso_calls": 146,
+              "iso_bytes": 54237,
+              "avg_setup": 0,
+              "avg_sched": 201,
+              "avg_cipher": 49624,
+              "avg_td": 8,
+              "upkru_cnt": 593,
+              "mprotect_calls": 0
+            }
+          },
+          "4": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.63,
+              "mean_ms": 3673.45,
+              "transfer_kbps": 6.94,
+              "time_taken_s": 18.367
+            },
+            "cum_stats": {
+              "mode": 3,
+              "workers": 3,
+              "spawn_cyc": 2565557,
+              "total_reqs": 88,
+              "w0": 88,
+              "w1": 0,
+              "w2": 0,
+              "iso_calls": 214,
+              "iso_bytes": 174935,
+              "avg_setup": 0,
+              "avg_sched": 172,
+              "avg_cipher": 101543,
+              "avg_td": 8,
+              "upkru_cnt": 753,
+              "mprotect_calls": 0
+            }
+          },
+          "16": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.41,
+              "mean_ms": 4250.727,
+              "transfer_kbps": 22.94,
+              "time_taken_s": 21.254
+            },
+            "cum_stats": {
+              "mode": 3,
+              "workers": 3,
+              "spawn_cyc": 2565557,
+              "total_reqs": 120,
+              "w0": 120,
+              "w1": 0,
+              "w2": 0,
+              "iso_calls": 320,
+              "iso_bytes": 681312,
+              "avg_setup": 0,
+              "avg_sched": 153,
+              "avg_cipher": 254043,
+              "avg_td": 8,
+              "upkru_cnt": 989,
+              "mprotect_calls": 0
+            }
+          },
+          "64": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 0.91,
+              "mean_ms": 6585.813,
+              "transfer_kbps": 58.54,
+              "time_taken_s": 32.929
+            },
+            "cum_stats": {
+              "mode": 3,
+              "workers": 3,
+              "spawn_cyc": 2565557,
+              "total_reqs": 151,
+              "w0": 151,
+              "w1": 0,
+              "w2": 0,
+              "iso_calls": 512,
+              "iso_bytes": 2647082,
+              "avg_setup": 0,
+              "avg_sched": 138,
+              "avg_cipher": 607621,
+              "avg_td": 8,
+              "upkru_cnt": 1392,
+              "mprotect_calls": 0
+            }
+          },
+          "128": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 0.61,
+              "mean_ms": 9827.609,
+              "transfer_kbps": 78.3,
+              "time_taken_s": 49.138
+            },
+            "cum_stats": {
+              "mode": 3,
+              "workers": 3,
+              "spawn_cyc": 2565557,
+              "total_reqs": 180,
+              "w0": 180,
+              "w1": 0,
+              "w2": 0,
+              "iso_calls": 816,
+              "iso_bytes": 6499271,
+              "avg_setup": 0,
+              "avg_sched": 130,
+              "avg_cipher": 932453,
+              "avg_td": 8,
+              "upkru_cnt": 2020,
+              "mprotect_calls": 0
+            }
+          }
+        },
+        "final_stats": {
+          "mode": 3,
+          "workers": 3,
+          "spawn_cyc": 2565557,
+          "total_reqs": 180,
+          "w0": 180,
+          "w1": 0,
+          "w2": 0,
+          "iso_calls": 816,
+          "iso_bytes": 6499271,
+          "avg_setup": 0,
+          "avg_sched": 130,
+          "avg_cipher": 932453,
+          "avg_td": 8,
+          "upkru_cnt": 2020,
+          "mprotect_calls": 0
+        }
+      },
+      "4": {
+        "label": "MPK-Dynamic (Per-Request pkey_mprotect + wrpkru)",
+        "sizes": {
+          "0": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.68,
+              "mean_ms": 3565.083,
+              "transfer_kbps": 0.41,
+              "time_taken_s": 17.825
+            },
+            "cum_stats": {
+              "mode": 4,
+              "workers": 3,
+              "spawn_cyc": 2567522,
+              "total_reqs": 28,
+              "w0": 0,
+              "w1": 0,
+              "w2": 28,
+              "iso_calls": 70,
+              "iso_bytes": 11793,
+              "avg_setup": 29874,
+              "avg_sched": 10,
+              "avg_cipher": 58339,
+              "avg_td": 23594,
+              "upkru_cnt": 2262,
+              "mprotect_calls": 414
+            }
+          },
+          "1": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.66,
+              "mean_ms": 3614.944,
+              "transfer_kbps": 2.07,
+              "time_taken_s": 18.075
+            },
+            "cum_stats": {
+              "mode": 4,
+              "workers": 3,
+              "iso_calls": 81,
+              "iso_bytes": 44385,
+              "avg_setup": 28544,
+              "avg_sched": 8,
+              "avg_cipher": 101269,
+              "avg_td": 22253,
+              "upkru_cnt": 2571,
+              "mprotect_calls": 474
+            }
+          },
+          "4": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.59,
+              "mean_ms": 3767.276,
+              "transfer_kbps": 6.77,
+              "time_taken_s": 18.836
+            },
+            "cum_stats": {
+              "mode": 4,
+              "workers": 3,
+              "iso_calls": 149,
+              "iso_bytes": 168156,
+              "avg_setup": 29142,
+              "avg_sched": 9,
+              "avg_cipher": 170469,
+              "avg_td": 23085,
+              "upkru_cnt": 2735,
+              "mprotect_calls": 882
+            }
+          },
+          "16": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.36,
+              "mean_ms": 4415.279,
+              "transfer_kbps": 22.08,
+              "time_taken_s": 22.076
+            },
+            "cum_stats": {
+              "mode": 4,
+              "workers": 3,
+              "iso_calls": 256,
+              "iso_bytes": 686847,
+              "avg_setup": 30495,
+              "avg_sched": 10,
+              "avg_cipher": 356715,
+              "avg_td": 24888,
+              "upkru_cnt": 2971,
+              "mprotect_calls": 1464
+            }
+          },
+          "64": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 0.87,
+              "mean_ms": 6921.688,
+              "transfer_kbps": 55.7,
+              "time_taken_s": 34.608
+            },
+            "cum_stats": {
+              "mode": 4,
+              "workers": 3,
+              "iso_calls": 448,
+              "iso_bytes": 2668887,
+              "avg_setup": 31594,
+              "avg_sched": 10,
+              "avg_cipher": 744071,
+              "avg_td": 26428,
+              "upkru_cnt": 3374,
+              "mprotect_calls": 2536
+            }
+          },
+          "128": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 0.58,
+              "mean_ms": 10297.166,
+              "transfer_kbps": 74.73,
+              "time_taken_s": 51.486
+            },
+            "cum_stats": {
+              "mode": 4,
+              "workers": 3,
+              "iso_calls": 752,
+              "iso_bytes": 6504809,
+              "avg_setup": 32557,
+              "avg_sched": 10,
+              "avg_cipher": 1063039,
+              "avg_td": 27713,
+              "upkru_cnt": 4002,
+              "mprotect_calls": 4290
+            }
+          }
+        },
+        "final_stats": {
+          "mode": 4,
+          "workers": 3,
+          "iso_calls": 752,
+          "iso_bytes": 6504809,
+          "avg_setup": 32557,
+          "avg_sched": 10,
+          "avg_cipher": 1063039,
+          "avg_td": 27713,
+          "upkru_cnt": 4002,
+          "mprotect_calls": 4290
+        }
+      }
+    }
+  },
+  "mmp": {
+    "bitstream": "/home/qxh/Atropos/chipyard/sims/firesim/deploy/results-build/2026-12-05--20-21-35-AstroposMMP/cl_xilinx_vcu118-firesim-FireSim-FireSimAstroposMMPConfig-BaseXilinxVCU118Config/xilinx_vcu118/firesim.bit",
+    "sectest": {
+      "passed": true,
+      "rc": 0,
+      "output": "[user] unexpected exception=LoadFault sepc=0x858dc sp=0x7ffffffb7118 stval=0x1245000 sstatus=0x8000000200006000\n[seg-fault] pid=9 tid=10 exc=LoadFault addr=0x1245000 sepc=0x858dc fcode=0\n[user] unexpected exception=LoadFault sepc=0x8592c sp=0x7ffffffb7118 stval=0x7ffffff63000 sstatus=0x8000000200006000\n[seg-fault] pid=9 tid=10 exc=LoadFault addr=0x7ffffff63000 sepc=0x8592c fcode=0\n[user] unexpected exception=LoadFault sepc=0x85a34 sp=0x7ffffffb7118 stval=0xa6d0c0 sstatus=0x8000000200006000\n[seg-fault] pid=9 tid=10 exc=LoadFault addr=0xa6d0c0 sepc=0x85a34 fcode=0\n=== SECTEST AstroposMMP (mode=5) ===\n[1] Worker 0 own arena RW: PASS\n[2] Worker 0 -> Worker 1 arena READ blocked (SIGBUS/MMP): PASS\n[3] Worker 0 -> Master vault READ blocked (SIGBUS/MMP): PASS\n[4] Same-4KB-page Req A -> Req B 4B key READ blocked (SIGBUS/MMP): PASS\nRESULT: 4/4\n\n=== SECTEST AstroposMMP (mode=5) ===\n[1] Worker 0 own arena RW: PASS\n[2] Worker 0 -> Worker 1 arena READ blocked (SIGBUS/MMP): PASS\n[3] Worker 0 -> Master vault READ blocked (SIGBUS/MMP): PASS\n[4] Same-4KB-page Req A -> Req B 4B key READ blocked (SIGBUS/MMP): PASS\nRESULT: 4/4"
+    },
+    "modes": {
+      "0": {
+        "label": "Baseline (3 MT Workers, No Isolation) [MMP]",
+        "sizes": {
+          "0": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.67,
+              "mean_ms": 3594.137,
+              "transfer_kbps": 0.41,
+              "time_taken_s": 17.971
+            },
+            "cum_stats": {
+              "mode": 0,
+              "workers": 3,
+              "spawn_cyc": 0,
+              "total_reqs": 31,
+              "w0": 27,
+              "w1": 0,
+              "w2": 4
+            }
+          },
+          "1": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.71,
+              "mean_ms": 3508.706,
+              "transfer_kbps": 2.13,
+              "time_taken_s": 17.544
+            },
+            "cum_stats": {
+              "mode": 0,
+              "workers": 3,
+              "spawn_cyc": 0,
+              "total_reqs": 60,
+              "w0": 56,
+              "w1": 0,
+              "w2": 4
+            }
+          },
+          "4": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.64,
+              "mean_ms": 3660.258,
+              "transfer_kbps": 6.97,
+              "time_taken_s": 18.301
+            },
+            "cum_stats": {
+              "mode": 0,
+              "workers": 3,
+              "spawn_cyc": 0,
+              "total_reqs": 88,
+              "w0": 84,
+              "w1": 0,
+              "w2": 4
+            }
+          },
+          "16": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.42,
+              "mean_ms": 4221.795,
+              "transfer_kbps": 23.09,
+              "time_taken_s": 21.109
+            },
+            "cum_stats": {
+              "mode": 0,
+              "workers": 3,
+              "spawn_cyc": 0,
+              "total_reqs": 120,
+              "w0": 116,
+              "w1": 0,
+              "w2": 4
+            }
+          },
+          "64": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 0.91,
+              "mean_ms": 6563.48,
+              "transfer_kbps": 58.73,
+              "time_taken_s": 32.817
+            },
+            "cum_stats": {
+              "mode": 0,
+              "workers": 3,
+              "spawn_cyc": 0,
+              "total_reqs": 148,
+              "w0": 144,
+              "w1": 0,
+              "w2": 4
+            }
+          },
+          "128": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 0.61,
+              "mean_ms": 9796.132,
+              "transfer_kbps": 78.55,
+              "time_taken_s": 48.981
+            },
+            "cum_stats": {
+              "mode": 0,
+              "workers": 3,
+              "spawn_cyc": 0,
+              "total_reqs": 180,
+              "w0": 176,
+              "w1": 0,
+              "w2": 4
+            }
+          }
+        },
+        "final_stats": {
+          "mode": 0,
+          "workers": 3,
+          "spawn_cyc": 0,
+          "total_reqs": 180,
+          "w0": 176,
+          "w1": 0,
+          "w2": 4
+        }
+      },
+      "5": {
+        "label": "MMP-Reuse (Per-Worker Reusable Req PD + 4B Update)",
+        "sizes": {
+          "0": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.72,
+              "mean_ms": 3485.268,
+              "transfer_kbps": 0.42,
+              "time_taken_s": 17.426
+            },
+            "cum_stats": {
+              "mode": 5,
+              "workers": 3,
+              "spawn_cyc": 3703008,
+              "total_reqs": 28,
+              "w0": 0,
+              "w1": 0,
+              "w2": 28,
+              "iso_calls": 70,
+              "iso_bytes": 11793,
+              "avg_setup": 7587,
+              "avg_sched": 9,
+              "avg_cipher": 26694,
+              "avg_td": 9,
+              "hw_hit": 59966449,
+              "hw_miss": 9308,
+              "hit_rate_x100": 9998,
+              "walk_loads": 37957,
+              "dom_switch": 173,
+              "plb_flush": 76,
+              "hw_fault": 0,
+              "avg_pd_bytes": 0
+            }
+          },
+          "1": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.7,
+              "mean_ms": 3527.797,
+              "transfer_kbps": 2.12,
+              "time_taken_s": 17.639
+            },
+            "cum_stats": {
+              "mode": 5,
+              "workers": 3,
+              "spawn_cyc": 3703008,
+              "total_reqs": 60,
+              "w0": 0,
+              "w1": 0,
+              "w2": 60,
+              "iso_calls": 146,
+              "iso_bytes": 54237,
+              "avg_setup": 7578,
+              "avg_sched": 9,
+              "avg_cipher": 50258,
+              "avg_td": 9,
+              "hw_hit": 110562714,
+              "hw_miss": 19946,
+              "hit_rate_x100": 9998,
+              "walk_loads": 81520,
+              "dom_switch": 349,
+              "plb_flush": 152,
+              "hw_fault": 0,
+              "avg_pd_bytes": 0
+            }
+          },
+          "4": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.63,
+              "mean_ms": 3678.502,
+              "transfer_kbps": 6.93,
+              "time_taken_s": 18.393
+            },
+            "cum_stats": {
+              "mode": 5,
+              "workers": 3,
+              "spawn_cyc": 3703008,
+              "total_reqs": 88,
+              "w0": 0,
+              "w1": 0,
+              "w2": 88,
+              "iso_calls": 214,
+              "iso_bytes": 174935,
+              "avg_setup": 7726,
+              "avg_sched": 9,
+              "avg_cipher": 102191,
+              "avg_td": 9,
+              "hw_hit": 163199485,
+              "hw_miss": 30630,
+              "hit_rate_x100": 9998,
+              "walk_loads": 125291,
+              "dom_switch": 509,
+              "plb_flush": 220,
+              "hw_fault": 0,
+              "avg_pd_bytes": 0
+            }
+          },
+          "16": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.4,
+              "mean_ms": 4274.826,
+              "transfer_kbps": 22.81,
+              "time_taken_s": 21.374
+            },
+            "cum_stats": {
+              "mode": 5,
+              "workers": 3,
+              "spawn_cyc": 3703008,
+              "total_reqs": 120,
+              "w0": 0,
+              "w1": 0,
+              "w2": 120,
+              "iso_calls": 320,
+              "iso_bytes": 681312,
+              "avg_setup": 7424,
+              "avg_sched": 9,
+              "avg_cipher": 254870,
+              "avg_td": 9,
+              "hw_hit": 226224342,
+              "hw_miss": 44328,
+              "hit_rate_x100": 9998,
+              "walk_loads": 181759,
+              "dom_switch": 745,
+              "plb_flush": 326,
+              "hw_fault": 0,
+              "avg_pd_bytes": 0
+            }
+          },
+          "64": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 0.91,
+              "mean_ms": 6605.669,
+              "transfer_kbps": 58.36,
+              "time_taken_s": 33.028
+            },
+            "cum_stats": {
+              "mode": 5,
+              "workers": 3,
+              "spawn_cyc": 3703008,
+              "total_reqs": 151,
+              "w0": 0,
+              "w1": 0,
+              "w2": 151,
+              "iso_calls": 512,
+              "iso_bytes": 2647082,
+              "avg_setup": 6239,
+              "avg_sched": 9,
+              "avg_cipher": 608877,
+              "avg_td": 9,
+              "hw_hit": 328329417,
+              "hw_miss": 70643,
+              "hit_rate_x100": 9997,
+              "walk_loads": 295169,
+              "dom_switch": 1148,
+              "plb_flush": 430,
+              "hw_fault": 0,
+              "avg_pd_bytes": 0
+            }
+          },
+          "128": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 0.61,
+              "mean_ms": 9859.739,
+              "transfer_kbps": 78.05,
+              "time_taken_s": 49.299
+            },
+            "cum_stats": {
+              "mode": 5,
+              "workers": 3,
+              "spawn_cyc": 3703008,
+              "total_reqs": 180,
+              "w0": 0,
+              "w1": 0,
+              "w2": 180,
+              "iso_calls": 816,
+              "iso_bytes": 6499271,
+              "avg_setup": 4830,
+              "avg_sched": 9,
+              "avg_cipher": 933862,
+              "avg_td": 9,
+              "hw_hit": 482832401,
+              "hw_miss": 105090,
+              "hit_rate_x100": 9997,
+              "walk_loads": 441586,
+              "dom_switch": 1776,
+              "plb_flush": 529,
+              "hw_fault": 0,
+              "avg_pd_bytes": 0
+            }
+          }
+        },
+        "final_stats": {
+          "mode": 5,
+          "workers": 3,
+          "spawn_cyc": 3703008,
+          "total_reqs": 180,
+          "w0": 0,
+          "w1": 0,
+          "w2": 180,
+          "iso_calls": 816,
+          "iso_bytes": 6499271,
+          "avg_setup": 4830,
+          "avg_sched": 9,
+          "avg_cipher": 933862,
+          "avg_td": 9,
+          "hw_hit": 482832401,
+          "hw_miss": 105090,
+          "hit_rate_x100": 9997,
+          "walk_loads": 441586,
+          "dom_switch": 1776,
+          "plb_flush": 529,
+          "hw_fault": 0,
+          "avg_pd_bytes": 0
+        }
+      },
+      "6": {
+        "label": "MMP-Fresh (Fresh Per-Request PD + Cold PLB)",
+        "sizes": {
+          "0": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.69,
+              "mean_ms": 3556.675,
+              "transfer_kbps": 0.41,
+              "time_taken_s": 17.783
+            },
+            "cum_stats": {
+              "mode": 6,
+              "workers": 3,
+              "spawn_cyc": 3696429,
+              "total_reqs": 28,
+              "w0": 0,
+              "w1": 0,
+              "w2": 28,
+              "iso_calls": 70,
+              "iso_bytes": 11793,
+              "avg_setup": 114125,
+              "avg_sched": 11,
+              "avg_cipher": 27693,
+              "avg_td": 17,
+              "hw_hit": 60730115,
+              "hw_miss": 9242,
+              "hit_rate_x100": 9998,
+              "walk_loads": 37694,
+              "dom_switch": 172,
+              "plb_flush": 76,
+              "hw_fault": 0,
+              "avg_pd_bytes": 29615
+            }
+          },
+          "1": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.66,
+              "mean_ms": 3606.36,
+              "transfer_kbps": 2.08,
+              "time_taken_s": 18.032
+            },
+            "cum_stats": {
+              "mode": 6,
+              "workers": 3,
+              "spawn_cyc": 3696429,
+              "total_reqs": 60,
+              "w0": 0,
+              "w1": 0,
+              "w2": 60,
+              "iso_calls": 146,
+              "iso_bytes": 54237,
+              "avg_setup": 113892,
+              "avg_sched": 11,
+              "avg_cipher": 51243,
+              "avg_td": 17,
+              "hw_hit": 112113775,
+              "hw_miss": 19751,
+              "hit_rate_x100": 9998,
+              "walk_loads": 80750,
+              "dom_switch": 347,
+              "plb_flush": 152,
+              "hw_fault": 0,
+              "avg_pd_bytes": 29634
+            }
+          },
+          "4": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.6,
+              "mean_ms": 3761.49,
+              "transfer_kbps": 6.78,
+              "time_taken_s": 18.807
+            },
+            "cum_stats": {
+              "mode": 6,
+              "workers": 3,
+              "spawn_cyc": 3696429,
+              "total_reqs": 88,
+              "w0": 0,
+              "w1": 0,
+              "w2": 88,
+              "iso_calls": 214,
+              "iso_bytes": 174935,
+              "avg_setup": 114197,
+              "avg_sched": 11,
+              "avg_cipher": 103250,
+              "avg_td": 17,
+              "hw_hit": 165452234,
+              "hw_miss": 30214,
+              "hit_rate_x100": 9998,
+              "walk_loads": 123735,
+              "dom_switch": 507,
+              "plb_flush": 220,
+              "hw_fault": 0,
+              "avg_pd_bytes": 29646
+            }
+          },
+          "16": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 1.37,
+              "mean_ms": 4371.225,
+              "transfer_kbps": 22.3,
+              "time_taken_s": 21.856
+            },
+            "cum_stats": {
+              "mode": 6,
+              "workers": 3,
+              "spawn_cyc": 3696429,
+              "total_reqs": 120,
+              "w0": 0,
+              "w1": 0,
+              "w2": 120,
+              "iso_calls": 320,
+              "iso_bytes": 681312,
+              "avg_setup": 114504,
+              "avg_sched": 11,
+              "avg_cipher": 256157,
+              "avg_td": 17,
+              "hw_hit": 229583413,
+              "hw_miss": 43746,
+              "hit_rate_x100": 9998,
+              "walk_loads": 179409,
+              "dom_switch": 743,
+              "plb_flush": 326,
+              "hw_fault": 0,
+              "avg_pd_bytes": 29648
+            }
+          },
+          "64": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 0.88,
+              "mean_ms": 6847.795,
+              "transfer_kbps": 56.3,
+              "time_taken_s": 34.239
+            },
+            "cum_stats": {
+              "mode": 6,
+              "workers": 3,
+              "spawn_cyc": 3696429,
+              "total_reqs": 151,
+              "w0": 0,
+              "w1": 0,
+              "w2": 151,
+              "iso_calls": 512,
+              "iso_bytes": 2647082,
+              "avg_setup": 115205,
+              "avg_sched": 11,
+              "avg_cipher": 610742,
+              "avg_td": 17,
+              "hw_hit": 333739590,
+              "hw_miss": 70349,
+              "hit_rate_x100": 9997,
+              "walk_loads": 293791,
+              "dom_switch": 1147,
+              "plb_flush": 518,
+              "hw_fault": 0,
+              "avg_pd_bytes": 29653
+            }
+          },
+          "128": {
+            "ab": {
+              "complete": 30,
+              "failed": 0,
+              "non2xx": 0,
+              "rps": 0.59,
+              "mean_ms": 10234.045,
+              "transfer_kbps": 75.19,
+              "time_taken_s": 51.17
+            },
+            "cum_stats": {
+              "mode": 6,
+              "workers": 3,
+              "spawn_cyc": 3696429,
+              "total_reqs": 180,
+              "w0": 0,
+              "w1": 0,
+              "w2": 180,
+              "iso_calls": 816,
+              "iso_bytes": 6499271,
+              "avg_setup": 115453,
+              "avg_sched": 11,
+              "avg_cipher": 936281,
+              "avg_td": 17,
+              "hw_hit": 491597743,
+              "hw_miss": 105705,
+              "hit_rate_x100": 9997,
+              "walk_loads": 443514,
+              "dom_switch": 1775,
+              "plb_flush": 822,
+              "hw_fault": 0,
+              "avg_pd_bytes": 29627
+            }
+          }
+        },
+        "final_stats": {
+          "mode": 6,
+          "workers": 3,
+          "spawn_cyc": 3696429,
+          "total_reqs": 180,
+          "w0": 0,
+          "w1": 0,
+          "w2": 180,
+          "iso_calls": 816,
+          "iso_bytes": 6499271,
+          "avg_setup": 115453,
+          "avg_sched": 11,
+          "avg_cipher": 936281,
+          "avg_td": 17,
+          "hw_hit": 491597743,
+          "hw_miss": 105705,
+          "hit_rate_x100": 9997,
+          "walk_loads": 443514,
+          "dom_switch": 1775,
+          "plb_flush": 822,
+          "hw_fault": 0,
+          "avg_pd_bytes": 29627
+        }
+      }
+    }
+  }
+}
